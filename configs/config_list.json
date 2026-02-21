@@ -25,6 +25,14 @@
         ]
     },
     {
+        "model": "qwen-max-latest",
+        "api_key": "sk-hZapgo3KPoG3rcY7fLLt3v84G37h9mQYq93h5oJOxu7tNjzg",
+        "base_url": "https://xiaozhi.aifuture.icu/v1",
+        "tags": [
+            "qwen-max-latest"
+        ]
+    },
+    {
         "model": "llama3.1", 
         "api_key": "NotRequired",
         "base_url": "http://0.0.0.0:4000",
