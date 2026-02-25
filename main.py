@@ -3,6 +3,7 @@ import os
 import time
 import json
 import argparse
+import traceback
 
 import os.path as osp
 from tqdm import tqdm
@@ -29,7 +30,7 @@ def parse_args():
         "--model_name",
         type=str,
         default="x_gpt35_turbo",
-        choices=["x_gpt35_turbo", "x_gpt4_turbo", "x_gpt4o"],
+        choices=["x_gpt35_turbo", "x_gpt4_turbo", "x_gpt4o", "qwen-max-latest", "deepseek-chat"],
         help="the llm models",
     )
     parser.add_argument(
@@ -160,7 +161,8 @@ def process_single_case(args, dataset, idx, output_dir, model_config):
     )
     # case cost
     for agent in agents:
-        case_cost += agent.client.total_usage_summary["total_cost"]
+        usage_summary = getattr(getattr(agent, "client", None), "total_usage_summary", None) or {}
+        case_cost += usage_summary.get("total_cost", 0) or 0
     # Save the complete conversation
     conversation_path = osp.join(output_dir, conversation_name)
     with open(conversation_path, "w") as file:
@@ -169,8 +171,11 @@ def process_single_case(args, dataset, idx, output_dir, model_config):
         item
         for i, item in enumerate(output.chat_history)
         if item.get("name") == None
-        and '"Most Likely Diagnosis":' in item.get("content")
+        and '"Most Likely Diagnosis":' in (item.get("content") or "")
     ]
+
+    if not critic_output:
+        raise ValueError("No final diagnosis JSON found in chat history.")
 
     syn_report = critic_output[-1]["content"]
 
@@ -225,6 +230,7 @@ def main():
             process_single_case(args, dataset, idx, output_dir, model_config)
         except Exception as e:
             print(f"Failed to process case {idx} after all attempts: {str(e)}")
+            traceback.print_exc()
             continue
 
 

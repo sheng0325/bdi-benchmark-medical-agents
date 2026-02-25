@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TurnVerifiedRecord",
+  "type": "object",
+  "required": [
+    "run_id",
+    "case_id",
+    "stage",
+    "turn_id",
+    "speaker_id",
+    "speaker_role",
+    "content",
+    "model",
+    "architecture",
+    "beliefs",
+    "desires",
+    "intentions",
+    "extract_confidence",
+    "parser_status",
+    "belief_support",
+    "verified_evidence_ids",
+    "verification_score"
+  ],
+  "properties": {
+    "run_id": { "type": "string" },
+    "case_id": { "type": "string" },
+    "stage": { "type": "string" },
+    "turn_id": { "type": "integer" },
+    "speaker_id": { "type": "string" },
+    "speaker_role": { "type": "string" },
+    "content": { "type": "string" },
+    "model": { "type": "string" },
+    "architecture": { "type": "string" },
+    "beliefs": { "type": "array" },
+    "desires": { "type": "array" },
+    "intentions": { "type": "array" },
+    "extract_confidence": { "type": "number" },
+    "parser_status": { "type": "string" },
+    "belief_support": { "type": ["string", "null"], "enum": ["supported", "partial", "unsupported", null] },
+    "verified_evidence_ids": { "type": "array", "items": { "type": "string" } },
+    "verification_score": { "type": ["number", "null"] }
+  },
+  "additionalProperties": true
+}
+

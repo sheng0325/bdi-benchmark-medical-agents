@@ -1,0 +1,10 @@
+{
+  "input_path": "dataset/rare_disease_302.json",
+  "output_path": "data/bdi_cases.jsonl",
+  "total_cases": 302,
+  "total_stage_records": 604,
+  "total_evidence_sentences": 16243,
+  "median_sentence_length": 82,
+  "empty_section_ratio": 0.11230684326710817,
+  "parse_error_count": 10
+}

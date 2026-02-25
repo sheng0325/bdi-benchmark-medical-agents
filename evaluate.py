@@ -36,7 +36,7 @@ def parse_args():
         "--model_name",
         type=str,
         default="x_gpt4o",
-        choices=["x_gpt35_turbo", "x_gpt4_turbo", "x_gpt4o"],
+        choices=["x_gpt35_turbo", "x_gpt4_turbo", "x_gpt4o", "qwen-max-latest", "deepseek-chat"],
         help="the llm models",
     )
     parser.add_argument(
@@ -86,7 +86,7 @@ def load(data_path):
 @simple_retry(max_attempts=100, delay=1)
 def process_single_case(args, evaluate_dir, json_name, case_info, grond_truth, model_config,):
     
-    ROM_T_PPROMPT_TEMPLATE, MOST_PPROMPT_TEMPLATE, POSSI_PPROMPT_TEMPLATE= get_evaluate_prompts()
+    MOST_PPROMPT_TEMPLATE, POSSI_PPROMPT_TEMPLATE, ROM_T_PPROMPT_TEMPLATE = get_evaluate_prompts()
 
 
     teacher_system_message = """You are a medical expert, please evaluate the following possible diagnosis provided by the student."""

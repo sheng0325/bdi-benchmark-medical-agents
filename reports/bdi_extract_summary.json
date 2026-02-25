@@ -1,0 +1,10 @@
+{
+  "raw_traces_path": "data/bdi_raw_traces.jsonl",
+  "case_jsonl_path": "data/bdi_cases.jsonl",
+  "output_path": "data/bdi_extracted.jsonl",
+  "turns_total": 992,
+  "turns_success": 992,
+  "turns_error": 0,
+  "intention_other_count": 0,
+  "intention_other_rate": 0.0
+}

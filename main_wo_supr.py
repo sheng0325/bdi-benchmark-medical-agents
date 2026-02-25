@@ -32,14 +32,14 @@ def parse_args():
         "--query_model_name",
         type=str,
         default="x_gpt4o",
-        choices=["x_gpt35_turbo", "x_gpt4_turbo", "x_gpt4o"],
+        choices=["x_gpt35_turbo", "x_gpt4_turbo", "x_gpt4o", "qwen-max-latest", "deepseek-chat"],
         help="the llm models",
     )
     parser.add_argument(
         "--model_name",
         type=str,
         default="x_gpt35_turbo",
-        choices=["x_gpt35_turbo", "x_gpt4_turbo", "x_gpt4o"],
+        choices=["x_gpt35_turbo", "x_gpt4_turbo", "x_gpt4o", "qwen-max-latest", "deepseek-chat"],
         help="the llm models",
     )
     parser.add_argument(

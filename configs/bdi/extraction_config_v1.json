@@ -1,0 +1,15 @@
+{
+  "version": "bdi_extraction_config_v1",
+  "encoding": "utf-8",
+  "record_format": "jsonl",
+  "evidence_granularity": "sentence",
+  "intention_label_set": "bdi_intention_v1",
+  "support_tau": 0.7,
+  "partial_tau": 0.4,
+  "concept_merge_tau": 0.85,
+  "missing_value_policy": "use_null_only",
+  "retry_policy": {
+    "extract_retry_max": 3
+  }
+}
+

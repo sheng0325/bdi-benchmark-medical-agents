@@ -69,6 +69,51 @@ bash scripts/eval.sh
 ## Results
 Results will be saved in a folder named `outputs/`. 
 
+## BDI Extraction Pipeline (Format-First v1)
+
+The repository now includes a reproducible BDI extraction pipeline with frozen schemas and intention transitions.
+
+### CLI Sequence
+
+```bash
+python bdi_convert_cases.py \
+  --input dataset/rare_disease_302.json \
+  --output data/bdi_cases.jsonl \
+  --summary reports/bdi_case_conversion_summary.json
+
+python bdi_normalize_trace.py \
+  --input_dir output \
+  --output data/bdi_raw_traces.jsonl \
+  --summary reports/bdi_trace_normalize_summary.json
+
+python bdi_extract.py \
+  --raw_traces data/bdi_raw_traces.jsonl \
+  --cases data/bdi_cases.jsonl \
+  --output data/bdi_extracted.jsonl \
+  --summary reports/bdi_extract_summary.json
+
+python bdi_ground_verify.py \
+  --extracted data/bdi_extracted.jsonl \
+  --cases data/bdi_cases.jsonl \
+  --output data/bdi_verified.jsonl \
+  --summary reports/bdi_ground_verify_summary.json
+
+python bdi_audit_report.py \
+  --verified data/bdi_verified.jsonl \
+  --output reports/bdi_extraction_quality.json
+```
+
+### Versioned Assets
+
+- Extraction spec (CN): `docs/bdi_extraction_format_spec_zh.md`
+- Schemas:
+  - `schemas/case_bdi_record.schema.json`
+  - `schemas/turn_raw_record.schema.json`
+  - `schemas/turn_bdi_record.schema.json`
+  - `schemas/turn_verified_record.schema.json`
+- Intention transitions: `configs/bdi/intention_v1.json`
+- Extraction config: `configs/bdi/extraction_config_v1.json`
+
 ## Contributing
 
 We welcome contributions to this project. If you have suggestions for improvements or want to report issues, please feel free to open an issue or submit a pull request.

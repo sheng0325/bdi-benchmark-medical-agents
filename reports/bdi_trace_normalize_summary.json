@@ -1,0 +1,9 @@
+{
+  "input_dir": "output",
+  "output_path": "data/bdi_raw_traces.jsonl",
+  "conversation_files": 302,
+  "turn_records": 992,
+  "parse_error_files": 0,
+  "unknown_speaker_turns": 4,
+  "speaker_recovery_rate": 0.9959677419354839
+}

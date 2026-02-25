@@ -30,7 +30,17 @@
         "base_url": "https://xiaozhi.aifuture.icu/v1",
         "tags": [
             "qwen-max-latest"
-        ]
+        ],
+        "price": [0.5,1.0]
+    },
+        {
+        "model": "deepseek-chat",
+        "api_key": "sk-5c939ed2858c405b8fab66ff58888e33",
+        "base_url": "https://api.deepseek.com",
+        "tags": [
+            "deepseek-chat"
+        ],
+        "price": [2,3]
     },
     {
         "model": "llama3.1", 
