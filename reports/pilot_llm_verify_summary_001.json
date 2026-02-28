@@ -1,0 +1,22 @@
+{
+  "extracted_path": "data/pilot_bdi_extracted_llm_v1.jsonl",
+  "case_jsonl_path": "data/bdi_cases.jsonl",
+  "output_path": "data/pilot_bdi_verified_llm_v1_001.jsonl",
+  "turns_total": 86,
+  "beliefs_total": 579,
+  "beliefs_supported": 203,
+  "beliefs_partial": 167,
+  "beliefs_unsupported": 209,
+  "supported_rate": 0.35060449050086356,
+  "partial_rate": 0.28842832469775476,
+  "unsupported_rate": 0.3609671848013817,
+  "verify_method": "llm_v1",
+  "api_model": "deepseek-chat",
+  "api_provider": "deepseek",
+  "retry_total": 3,
+  "retry_avg_per_turn": 0.03488372093023256,
+  "json_repair_rate": 0.0,
+  "error_type_counts": {},
+  "pilot_case_count": 30,
+  "quality_profile": "high_precision"
+}

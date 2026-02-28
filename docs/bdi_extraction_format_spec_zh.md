@@ -9,6 +9,9 @@
 - 抽取配置版本：`configs/bdi/extraction_config_v1.json`
 - Evidence 粒度：句级
 - 关键阈值：`support_tau=0.70`，`concept_merge_tau=0.85`
+- 默认抽取模式：`llm`
+- 默认验证模式：`llm`
+- 模型配置：`configs/bdi/model_provider.yaml`（当前为 DeepSeek）
 
 ## 2. CLI 接口
 
@@ -17,6 +20,64 @@
 3. `python bdi_extract.py --raw_traces data/bdi_raw_traces.jsonl --cases data/bdi_cases.jsonl --output data/bdi_extracted.jsonl`
 4. `python bdi_ground_verify.py --extracted data/bdi_extracted.jsonl --cases data/bdi_cases.jsonl --output data/bdi_verified.jsonl`
 5. `python bdi_audit_report.py --verified data/bdi_verified.jsonl --output reports/bdi_extraction_quality.json`
+
+### API 抽取（默认）
+
+可选两种方式配置 API Key（DeepSeek）：
+
+方式A（环境变量）：
+
+```bash
+export DEEPSEEK_API_KEY="your_api_key"
+```
+
+方式B（直接写 YAML，不推荐但可用）：
+- 编辑 `configs/bdi/model_provider.yaml`
+- 填写：`api_key: "your_api_key"`
+
+```bash
+python bdi_extract.py \
+  --mode llm \
+  --model_config configs/bdi/model_provider.yaml \
+  --raw_traces data/bdi_raw_traces.jsonl \
+  --cases data/bdi_cases.jsonl \
+  --output data/bdi_extracted_llm_v1.jsonl \
+  --summary reports/bdi_extract_llm_v1_summary.json
+
+python bdi_ground_verify.py \
+  --mode llm \
+  --model_config configs/bdi/model_provider.yaml \
+  --extracted data/bdi_extracted_llm_v1.jsonl \
+  --cases data/bdi_cases.jsonl \
+  --output data/bdi_verified_llm_v1.jsonl \
+  --summary reports/bdi_verify_llm_v1_summary.json
+```
+
+### 30例试运行
+
+```bash
+python bdi_extract.py \
+  --mode llm \
+  --model_config configs/bdi/model_provider.yaml \
+  --raw_traces data/bdi_raw_traces.jsonl \
+  --cases data/bdi_cases.jsonl \
+  --output data/pilot_bdi_extracted_llm_v1.jsonl \
+  --max_cases 30 \
+  --summary reports/pilot_llm_extract_summary.json
+
+python bdi_ground_verify.py \
+  --mode llm \
+  --model_config configs/bdi/model_provider.yaml \
+  --extracted data/pilot_bdi_extracted_llm_v1.jsonl \
+  --cases data/bdi_cases.jsonl \
+  --output data/pilot_bdi_verified_llm_v1.jsonl \
+  --max_cases 30 \
+  --summary reports/pilot_llm_verify_summary.json
+
+python bdi_audit_report.py \
+  --verified data/pilot_bdi_verified_llm_v1.jsonl \
+  --output reports/pilot_llm_quality.json
+```
 
 ## 3. 四类 Schema
 
@@ -58,3 +119,12 @@
 本规范只负责“格式与可靠性”；不在本阶段输出模型优劣结论。  
 后续指标计算统一从 `data/bdi_verified.jsonl` 读取。
 
+## 8. 人工校准报告接口（50例双评审）
+
+```bash
+python bdi_human_calibration.py \
+  --human_labels data/human_labels_50cases.jsonl \
+  --predicted data/bdi_verified_llm_v1.jsonl \
+  --output_report reports/human_calibration_50cases.json \
+  --output_disagreements reports/human_llm_disagreement_cases.jsonl
+```

@@ -1,0 +1,18 @@
+{
+  "raw_traces_path": "data/bdi_raw_traces.jsonl",
+  "case_jsonl_path": "data/bdi_cases.jsonl",
+  "output_path": "data/pilot_bdi_extracted_llm_v1.jsonl",
+  "turns_total": 86,
+  "turns_success": 86,
+  "turns_error": 0,
+  "intention_other_count": 0,
+  "intention_other_rate": 0.0,
+  "extract_method": "llm_v1",
+  "api_model": "deepseek-chat",
+  "api_provider": "deepseek",
+  "retry_total": 0,
+  "retry_avg_per_turn": 0.0,
+  "json_repair_rate": 0.0,
+  "error_type_counts": {},
+  "pilot_case_count": 30
+}

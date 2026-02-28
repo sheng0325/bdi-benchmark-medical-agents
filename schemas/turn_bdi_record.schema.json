@@ -74,8 +74,13 @@
       }
     },
     "extract_confidence": { "type": "number" },
-    "parser_status": { "type": "string", "enum": ["success", "error"] }
+    "parser_status": { "type": "string", "enum": ["success", "error"] },
+    "extract_method": { "type": ["string", "null"] },
+    "api_model": { "type": ["string", "null"] },
+    "api_provider": { "type": ["string", "null"] },
+    "retry_count": { "type": ["integer", "null"] },
+    "json_repair_applied": { "type": ["boolean", "null"] },
+    "error_type": { "type": ["string", "null"] }
   },
   "additionalProperties": true
 }
-

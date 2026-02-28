@@ -38,8 +38,13 @@
     "parser_status": { "type": "string" },
     "belief_support": { "type": ["string", "null"], "enum": ["supported", "partial", "unsupported", null] },
     "verified_evidence_ids": { "type": "array", "items": { "type": "string" } },
-    "verification_score": { "type": ["number", "null"] }
+    "verification_score": { "type": ["number", "null"] },
+    "verify_method": { "type": ["string", "null"] },
+    "api_model": { "type": ["string", "null"] },
+    "api_provider": { "type": ["string", "null"] },
+    "retry_count": { "type": ["integer", "null"] },
+    "json_repair_applied": { "type": ["boolean", "null"] },
+    "error_type": { "type": ["string", "null"] }
   },
   "additionalProperties": true
 }
-

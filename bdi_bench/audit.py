@@ -26,6 +26,9 @@ REQUIRED_VERIFIED_FIELDS = [
     "belief_support",
     "verified_evidence_ids",
     "verification_score",
+    "retry_count",
+    "json_repair_applied",
+    "error_type",
 ]
 
 
@@ -47,14 +50,20 @@ def build_audit_report(verified_path: str, output_path: str) -> Dict:
     parser_success = 0
     recovered_speaker = 0
     low_confidence_rows = []
+    retry_sum = 0
+    json_repair_count = 0
+    error_type_counter = Counter()
 
     total_beliefs = 0
     beliefs_with_verified_ids = 0
     beliefs_with_support = 0
     unsupported_count = 0
+    belief_raw_total = 0
+    belief_kept_total = 0
 
     intention_other_count = 0
     stage_arch_counter: Dict[Tuple[str, str], Counter] = defaultdict(Counter)
+    speaker_belief_counter: Dict[str, Counter] = defaultdict(Counter)
 
     by_run: Dict[str, List[Dict]] = defaultdict(list)
 
@@ -75,6 +84,11 @@ def build_audit_report(verified_path: str, output_path: str) -> Dict:
                     "extract_confidence": row.get("extract_confidence"),
                 }
             )
+        retry_sum += int(row.get("retry_count") or 0)
+        if bool(row.get("json_repair_applied")):
+            json_repair_count += 1
+        if row.get("error_type"):
+            error_type_counter[str(row.get("error_type"))] += 1
 
         stage_arch_key = (str(row.get("stage")), str(row.get("architecture")))
         stage_arch_counter[stage_arch_key]["turns"] += 1
@@ -87,14 +101,21 @@ def build_audit_report(verified_path: str, output_path: str) -> Dict:
             stage_arch_counter[stage_arch_key]["intentions"] += 1
 
         beliefs = row.get("beliefs") or []
+        belief_raw_total += int(row.get("belief_count_raw") or len(beliefs))
+        belief_kept_total += int(row.get("belief_count_kept") or len(beliefs))
+        speaker = str(row.get("speaker_id"))
+
         for b in beliefs:
             total_beliefs += 1
+            speaker_belief_counter[speaker]["total_beliefs"] += 1
             if b.get("belief_support") in {"supported", "partial", "unsupported"}:
                 beliefs_with_support += 1
                 if b.get("belief_support") == "unsupported":
                     unsupported_count += 1
+                    speaker_belief_counter[speaker]["unsupported_beliefs"] += 1
             if b.get("verified_evidence_ids"):
                 beliefs_with_verified_ids += 1
+                speaker_belief_counter[speaker]["linked_beliefs"] += 1
 
         by_run[str(row.get("run_id"))].append(row)
 
@@ -136,8 +157,12 @@ def build_audit_report(verified_path: str, output_path: str) -> Dict:
             "evidence_link_rate": _safe_rate(beliefs_with_verified_ids, total_beliefs),
             "unsupported_belief_computable_rate": _safe_rate(beliefs_with_support, total_beliefs),
             "unsupported_belief_rate": _safe_rate(unsupported_count, total_beliefs),
+            "belief_avg_per_turn": _safe_rate(total_beliefs, total_turns),
+            "belief_drop_rate": _safe_rate(belief_raw_total - belief_kept_total, belief_raw_total),
             "intention_other_rate": _safe_rate(intention_other_count, total_turns),
             "transition_valid_rate": _safe_rate(valid_transitions, valid_transitions + invalid_transitions),
+            "retry_avg_per_turn": _safe_rate(retry_sum, total_turns),
+            "json_repair_rate": _safe_rate(json_repair_count, total_turns),
         },
         "thresholds": QUALITY_THRESHOLDS,
         "threshold_pass": {
@@ -150,9 +175,19 @@ def build_audit_report(verified_path: str, output_path: str) -> Dict:
         "stratified_turn_counts": {
             "{}|{}".format(stage, arch): dict(counter) for (stage, arch), counter in stage_arch_counter.items()
         },
+        "unsupported_rate_by_speaker": {
+            speaker: _safe_rate(counter.get("unsupported_beliefs", 0), counter.get("total_beliefs", 0))
+            for speaker, counter in speaker_belief_counter.items()
+            if counter.get("total_beliefs", 0) > 0
+        },
+        "evidence_link_rate_by_speaker": {
+            speaker: _safe_rate(counter.get("linked_beliefs", 0), counter.get("total_beliefs", 0))
+            for speaker, counter in speaker_belief_counter.items()
+            if counter.get("total_beliefs", 0) > 0
+        },
         "low_confidence_samples": low_confidence_rows,
+        "error_type_counts": dict(error_type_counter),
     }
 
     write_json(output_path, report)
     return report
-

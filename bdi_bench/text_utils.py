@@ -99,10 +99,19 @@ def lexical_overlap_score(a: str, b: str) -> float:
     return max(jaccard, containment)
 
 
+def max_lexical_overlap(text: str, candidates: Sequence[str]) -> float:
+    """Return max lexical overlap against candidate texts."""
+    best = 0.0
+    for cand in candidates:
+        score = lexical_overlap_score(text, cand or "")
+        if score > best:
+            best = score
+    return best
+
+
 def make_concept_id(text: str) -> str:
     toks = tokenize(text)[:8]
     prefix = "_".join(toks) if toks else "empty"
     prefix = prefix[:48]
     digest = hashlib.md5((text or "").encode("utf-8")).hexdigest()[:8]
     return "c:{}:{}".format(prefix, digest)
-

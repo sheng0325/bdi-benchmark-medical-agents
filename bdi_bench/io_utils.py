@@ -8,7 +8,23 @@ from typing import Dict, Iterable, Iterator, List, Optional
 def ensure_parent_dir(path: str) -> None:
     parent = os.path.dirname(path)
     if parent:
-        os.makedirs(parent, exist_ok=True)
+            os.makedirs(parent, exist_ok=True)
+
+
+def resolve_output_path(path: str, avoid_overwrite: bool = True, width: int = 3) -> str:
+    """Return a non-conflicting path by appending _001, _002... before extension."""
+    if not avoid_overwrite:
+        return path
+    if not os.path.exists(path):
+        return path
+
+    base, ext = os.path.splitext(path)
+    idx = 1
+    while True:
+        candidate = "{}_{}{}".format(base, str(idx).zfill(width), ext)
+        if not os.path.exists(candidate):
+            return candidate
+        idx += 1
 
 
 def read_json(path: str) -> Dict:
@@ -50,4 +66,3 @@ def append_jsonl(path: str, row: Dict) -> None:
 def maybe_write_json(path: Optional[str], obj: Dict) -> None:
     if path:
         write_json(path, obj)
-

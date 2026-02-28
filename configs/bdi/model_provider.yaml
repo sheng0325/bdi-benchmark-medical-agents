@@ -1,0 +1,14 @@
+# BDI LLM provider config (OpenAI-compatible endpoint)
+# You can switch provider/model later without code changes.
+provider: deepseek
+model: deepseek-chat
+base_url: https://api.deepseek.com
+# Option A (recommended): set env var and keep api_key empty
+api_key_env: DEEPSEEK_API_KEY
+api_key: "sk-5c939ed2858c405b8fab66ff58888e33"
+# Option B: write key directly here (less secure)
+timeout: 120
+temperature: 0
+max_retries: 3
+max_output_tokens: 1800
+request_interval_sec: 0.0

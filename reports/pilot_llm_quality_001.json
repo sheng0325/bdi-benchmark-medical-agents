@@ -1,0 +1,58 @@
+{
+  "version": "bdi_extraction_v1",
+  "generated_at_utc": "2026-02-28T16:10:58.020156+00:00",
+  "input": {
+    "verified_path": "data/pilot_bdi_verified_llm_v1.jsonl"
+  },
+  "totals": {
+    "turns": 86,
+    "beliefs": 579,
+    "runs": 30
+  },
+  "quality_metrics": {
+    "schema_valid_rate": 1.0,
+    "parser_success_rate": 1.0,
+    "speaker_recovery_rate": 1.0,
+    "evidence_link_rate": 0.6856649395509499,
+    "unsupported_belief_computable_rate": 1.0,
+    "unsupported_belief_rate": 0.41796200345423146,
+    "belief_avg_per_turn": 6.732558139534884,
+    "belief_drop_rate": 0.0,
+    "intention_other_rate": 0.0,
+    "transition_valid_rate": 0.6071428571428571,
+    "retry_avg_per_turn": 0.0,
+    "json_repair_rate": 0.0
+  },
+  "thresholds": {
+    "schema_valid_rate_min": 0.98,
+    "evidence_link_rate_min": 0.9,
+    "unsupported_belief_computable_rate_min": 1.0
+  },
+  "threshold_pass": {
+    "schema_valid_rate": true,
+    "evidence_link_rate": false,
+    "unsupported_belief_computable_rate": true
+  },
+  "stratified_turn_counts": {
+    "inital|MAC": {
+      "turns": 86,
+      "intentions": 86
+    }
+  },
+  "unsupported_rate_by_speaker": {
+    "Admin": 0.011111111111111112,
+    "Supervisor": 0.4938875305623472,
+    "Doctor0": 0.4461538461538462,
+    "DoctorPanel": 0.8571428571428571,
+    "Doctor1": 0.5
+  },
+  "evidence_link_rate_by_speaker": {
+    "Admin": 1.0,
+    "Supervisor": 0.6308068459657702,
+    "Doctor0": 0.6307692307692307,
+    "DoctorPanel": 0.42857142857142855,
+    "Doctor1": 0.625
+  },
+  "low_confidence_samples": [],
+  "error_type_counts": {}
+}

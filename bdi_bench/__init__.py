@@ -4,5 +4,6 @@ __all__ = [
     "constants",
     "io_utils",
     "text_utils",
+    "llm_client",
+    "prompt_templates",
 ]
-

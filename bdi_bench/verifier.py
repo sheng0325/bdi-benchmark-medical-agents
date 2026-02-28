@@ -121,6 +121,10 @@ def verify_grounding(
                 "verification_score": turn_score,
                 "support_tau": support_tau,
                 "partial_tau": partial_tau,
+                "verify_method": "lexical_v1",
+                "retry_count": 0,
+                "json_repair_applied": False,
+                "error_type": None,
             }
         )
         out_rows.append(out)
@@ -140,4 +144,3 @@ def verify_grounding(
         "unsupported_rate": (unsupported / total_beliefs) if total_beliefs else 0.0,
     }
     return summary
-

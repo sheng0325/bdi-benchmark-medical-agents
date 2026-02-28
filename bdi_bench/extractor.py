@@ -184,6 +184,12 @@ def extract_turn_bdi(raw_traces_path: str, case_jsonl_path: str, output_path: st
                     "parser_status": "success",
                     "prompt_version": "bdi_extract_rule_v1",
                     "model_version": "rule_based_v1",
+                    "extract_method": "rule_v1",
+                    "api_model": None,
+                    "api_provider": None,
+                    "retry_count": 0,
+                    "json_repair_applied": False,
+                    "error_type": None,
                 }
             )
             out_rows.append(out)
@@ -200,6 +206,12 @@ def extract_turn_bdi(raw_traces_path: str, case_jsonl_path: str, output_path: st
                     "parser_status": "error",
                     "prompt_version": "bdi_extract_rule_v1",
                     "model_version": "rule_based_v1",
+                    "extract_method": "rule_v1",
+                    "api_model": None,
+                    "api_provider": None,
+                    "retry_count": 0,
+                    "json_repair_applied": False,
+                    "error_type": "rule_exception",
                 }
             )
             out_rows.append(out)
@@ -216,4 +228,3 @@ def extract_turn_bdi(raw_traces_path: str, case_jsonl_path: str, output_path: st
         "intention_other_rate": (other_intentions / len(out_rows)) if out_rows else 0.0,
     }
     return summary
-

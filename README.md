@@ -75,6 +75,17 @@ The repository now includes a reproducible BDI extraction pipeline with frozen s
 
 ### CLI Sequence
 
+Set API key first (DeepSeek). Two options:
+
+Option A: env var (recommended)
+
+```bash
+export DEEPSEEK_API_KEY="your_api_key"
+```
+
+Option B: write directly in `configs/bdi/model_provider.yaml`
+- set `api_key: "your_api_key"`
+
 ```bash
 python bdi_convert_cases.py \
   --input dataset/rare_disease_302.json \
@@ -87,12 +98,16 @@ python bdi_normalize_trace.py \
   --summary reports/bdi_trace_normalize_summary.json
 
 python bdi_extract.py \
+  --mode llm \
+  --model_config configs/bdi/model_provider.yaml \
   --raw_traces data/bdi_raw_traces.jsonl \
   --cases data/bdi_cases.jsonl \
   --output data/bdi_extracted.jsonl \
   --summary reports/bdi_extract_summary.json
 
 python bdi_ground_verify.py \
+  --mode llm \
+  --model_config configs/bdi/model_provider.yaml \
   --extracted data/bdi_extracted.jsonl \
   --cases data/bdi_cases.jsonl \
   --output data/bdi_verified.jsonl \
@@ -101,6 +116,42 @@ python bdi_ground_verify.py \
 python bdi_audit_report.py \
   --verified data/bdi_verified.jsonl \
   --output reports/bdi_extraction_quality.json
+```
+
+### Pilot (30 cases) before full run
+
+```bash
+python bdi_extract.py \
+  --mode llm \
+  --model_config configs/bdi/model_provider.yaml \
+  --raw_traces data/bdi_raw_traces.jsonl \
+  --cases data/bdi_cases.jsonl \
+  --output data/pilot_bdi_extracted_llm_v1.jsonl \
+  --max_cases 30 \
+  --summary reports/pilot_llm_extract_summary.json
+
+python bdi_ground_verify.py \
+  --mode llm \
+  --model_config configs/bdi/model_provider.yaml \
+  --extracted data/pilot_bdi_extracted_llm_v1.jsonl \
+  --cases data/bdi_cases.jsonl \
+  --output data/pilot_bdi_verified_llm_v1.jsonl \
+  --max_cases 30 \
+  --summary reports/pilot_llm_verify_summary.json
+
+python bdi_audit_report.py \
+  --verified data/pilot_bdi_verified_llm_v1.jsonl \
+  --output reports/pilot_llm_quality.json
+```
+
+### Human calibration report (50-case dual review)
+
+```bash
+python bdi_human_calibration.py \
+  --human_labels data/human_labels_50cases.jsonl \
+  --predicted data/bdi_verified_llm_v1.jsonl \
+  --output_report reports/human_calibration_50cases.json \
+  --output_disagreements reports/human_llm_disagreement_cases.jsonl
 ```
 
 ### Versioned Assets
@@ -113,6 +164,7 @@ python bdi_audit_report.py \
   - `schemas/turn_verified_record.schema.json`
 - Intention transitions: `configs/bdi/intention_v1.json`
 - Extraction config: `configs/bdi/extraction_config_v1.json`
+- LLM provider config: `configs/bdi/model_provider.yaml`
 
 ## Contributing
 
