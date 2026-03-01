@@ -15,6 +15,8 @@ _META_BELIEF_PATTERNS = [
     re.compile(r"\b(consensus|agree|agreement|disagree|terminate|continue discussion|panel|specialists?)\b", re.IGNORECASE),
     re.compile(r"\b(final directive|final statement|medical supervisor)\b", re.IGNORECASE),
     re.compile(r"```|\"Most Likely Diagnosis\"|\"Differential Diagnosis\"", re.IGNORECASE),
+    re.compile(r"\b(priority|prioritization|sequence|workflow|coordination|workup plan|management plan)\b", re.IGNORECASE),
+    re.compile(r"\b(we need to|must discuss|areas of disagreement|not terminated|consensus summary)\b", re.IGNORECASE),
 ]
 
 

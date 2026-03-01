@@ -17,9 +17,10 @@
 
 1. `python bdi_convert_cases.py --input dataset/rare_disease_302.json --output data/bdi_cases.jsonl`
 2. `python bdi_normalize_trace.py --input_dir output --output data/bdi_raw_traces.jsonl`
-3. `python bdi_extract.py --raw_traces data/bdi_raw_traces.jsonl --cases data/bdi_cases.jsonl --output data/bdi_extracted.jsonl`
-4. `python bdi_ground_verify.py --extracted data/bdi_extracted.jsonl --cases data/bdi_cases.jsonl --output data/bdi_verified.jsonl`
-5. `python bdi_audit_report.py --verified data/bdi_verified.jsonl --output reports/bdi_extraction_quality.json`
+3. `python bdi_evidence_bank_audit.py --cases data/bdi_cases.jsonl --output reports/evidence_bank_quality.json`
+4. `python bdi_extract.py --raw_traces data/bdi_raw_traces.jsonl --cases data/bdi_cases.jsonl --output data/bdi_extracted.jsonl --quality_profile high_linkage`
+5. `python bdi_ground_verify.py --extracted data/bdi_extracted.jsonl --cases data/bdi_cases.jsonl --output data/bdi_verified.jsonl --quality_profile high_linkage --link_policy trace`
+6. `python bdi_audit_report.py --verified data/bdi_verified.jsonl --output reports/bdi_extraction_quality.json`
 
 ### API 抽取（默认）
 

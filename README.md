@@ -90,32 +90,45 @@ Option B: write directly in `configs/bdi/model_provider.yaml`
 python bdi_convert_cases.py \
   --input dataset/rare_disease_302.json \
   --output data/bdi_cases.jsonl \
-  --summary reports/bdi_case_conversion_summary.json
+  --summary reports/bdi_case_conversion_summary.json \
+  --run_manifest reports/bdi_run_manifest.json
+
+python bdi_evidence_bank_audit.py \
+  --cases data/bdi_cases.jsonl \
+  --output reports/evidence_bank_quality.json \
+  --run_manifest reports/bdi_run_manifest.json
 
 python bdi_normalize_trace.py \
   --input_dir output \
   --output data/bdi_raw_traces.jsonl \
-  --summary reports/bdi_trace_normalize_summary.json
+  --summary reports/bdi_trace_normalize_summary.json \
+  --run_manifest reports/bdi_run_manifest.json
 
 python bdi_extract.py \
   --mode llm \
+  --quality_profile high_linkage \
   --model_config configs/bdi/model_provider.yaml \
   --raw_traces data/bdi_raw_traces.jsonl \
   --cases data/bdi_cases.jsonl \
   --output data/bdi_extracted.jsonl \
-  --summary reports/bdi_extract_summary.json
+  --summary reports/bdi_extract_summary.json \
+  --run_manifest reports/bdi_run_manifest.json
 
 python bdi_ground_verify.py \
   --mode llm \
+  --quality_profile high_linkage \
+  --link_policy trace \
   --model_config configs/bdi/model_provider.yaml \
   --extracted data/bdi_extracted.jsonl \
   --cases data/bdi_cases.jsonl \
   --output data/bdi_verified.jsonl \
-  --summary reports/bdi_ground_verify_summary.json
+  --summary reports/bdi_ground_verify_summary.json \
+  --run_manifest reports/bdi_run_manifest.json
 
 python bdi_audit_report.py \
   --verified data/bdi_verified.jsonl \
-  --output reports/bdi_extraction_quality.json
+  --output reports/bdi_extraction_quality.json \
+  --run_manifest reports/bdi_run_manifest.json
 ```
 
 ### Pilot (30 cases) before full run
@@ -123,25 +136,31 @@ python bdi_audit_report.py \
 ```bash
 python bdi_extract.py \
   --mode llm \
+  --quality_profile high_linkage \
   --model_config configs/bdi/model_provider.yaml \
   --raw_traces data/bdi_raw_traces.jsonl \
   --cases data/bdi_cases.jsonl \
   --output data/pilot_bdi_extracted_llm_v1.jsonl \
   --max_cases 30 \
-  --summary reports/pilot_llm_extract_summary.json
+  --summary reports/pilot_llm_extract_summary.json \
+  --run_manifest reports/pilot_llm_run_manifest.json
 
 python bdi_ground_verify.py \
   --mode llm \
+  --quality_profile high_linkage \
+  --link_policy trace \
   --model_config configs/bdi/model_provider.yaml \
   --extracted data/pilot_bdi_extracted_llm_v1.jsonl \
   --cases data/bdi_cases.jsonl \
   --output data/pilot_bdi_verified_llm_v1.jsonl \
   --max_cases 30 \
-  --summary reports/pilot_llm_verify_summary.json
+  --summary reports/pilot_llm_verify_summary.json \
+  --run_manifest reports/pilot_llm_run_manifest.json
 
 python bdi_audit_report.py \
   --verified data/pilot_bdi_verified_llm_v1.jsonl \
-  --output reports/pilot_llm_quality.json
+  --output reports/pilot_llm_quality.json \
+  --run_manifest reports/pilot_llm_run_manifest.json
 ```
 
 ### Human calibration report (50-case dual review)

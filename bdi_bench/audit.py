@@ -64,6 +64,8 @@ def build_audit_report(verified_path: str, output_path: str) -> Dict:
     intention_other_count = 0
     stage_arch_counter: Dict[Tuple[str, str], Counter] = defaultdict(Counter)
     speaker_belief_counter: Dict[str, Counter] = defaultdict(Counter)
+    case_belief_counter: Dict[str, Counter] = defaultdict(Counter)
+    no_link_belief_samples: List[Dict] = []
 
     by_run: Dict[str, List[Dict]] = defaultdict(list)
 
@@ -108,14 +110,31 @@ def build_audit_report(verified_path: str, output_path: str) -> Dict:
         for b in beliefs:
             total_beliefs += 1
             speaker_belief_counter[speaker]["total_beliefs"] += 1
+            case_id = str(row.get("case_id"))
+            case_belief_counter[case_id]["total_beliefs"] += 1
             if b.get("belief_support") in {"supported", "partial", "unsupported"}:
                 beliefs_with_support += 1
                 if b.get("belief_support") == "unsupported":
                     unsupported_count += 1
                     speaker_belief_counter[speaker]["unsupported_beliefs"] += 1
+                    case_belief_counter[case_id]["unsupported_beliefs"] += 1
             if b.get("verified_evidence_ids"):
                 beliefs_with_verified_ids += 1
                 speaker_belief_counter[speaker]["linked_beliefs"] += 1
+                case_belief_counter[case_id]["linked_beliefs"] += 1
+            else:
+                if len(no_link_belief_samples) < 100:
+                    no_link_belief_samples.append(
+                        {
+                            "case_id": case_id,
+                            "run_id": row.get("run_id"),
+                            "turn_id": row.get("turn_id"),
+                            "speaker_id": speaker,
+                            "belief_id": b.get("belief_id"),
+                            "belief_support": b.get("belief_support"),
+                            "belief_text": b.get("text"),
+                        }
+                    )
 
         by_run[str(row.get("run_id"))].append(row)
 
@@ -185,6 +204,22 @@ def build_audit_report(verified_path: str, output_path: str) -> Dict:
             for speaker, counter in speaker_belief_counter.items()
             if counter.get("total_beliefs", 0) > 0
         },
+        "evidence_link_rate_by_case_top_low": sorted(
+            [
+                {
+                    "case_id": case_id,
+                    "beliefs": counter.get("total_beliefs", 0),
+                    "evidence_link_rate": _safe_rate(counter.get("linked_beliefs", 0), counter.get("total_beliefs", 0)),
+                    "unsupported_belief_rate": _safe_rate(
+                        counter.get("unsupported_beliefs", 0), counter.get("total_beliefs", 0)
+                    ),
+                }
+                for case_id, counter in case_belief_counter.items()
+                if counter.get("total_beliefs", 0) > 0
+            ],
+            key=lambda x: x["evidence_link_rate"],
+        )[:20],
+        "no_link_belief_samples": no_link_belief_samples,
         "low_confidence_samples": low_confidence_rows,
         "error_type_counts": dict(error_type_counter),
     }

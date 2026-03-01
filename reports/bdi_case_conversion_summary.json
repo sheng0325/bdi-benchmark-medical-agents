@@ -3,8 +3,13 @@
   "output_path": "data/bdi_cases.jsonl",
   "total_cases": 302,
   "total_stage_records": 604,
-  "total_evidence_sentences": 16243,
-  "median_sentence_length": 82,
-  "empty_section_ratio": 0.11230684326710817,
-  "parse_error_count": 10
+  "total_evidence_sentences": 15330,
+  "median_sentence_length": 87.0,
+  "empty_section_ratio": 0.09713024282560706,
+  "parse_error_count": 0,
+  "zero_evidence_bank_record_count": 0,
+  "duplicate_sentence_removed_count": 248,
+  "long_sentence_split_count": 389,
+  "short_sentence_merged_count": 1350,
+  "short_sentence_dropped_count": 61
 }

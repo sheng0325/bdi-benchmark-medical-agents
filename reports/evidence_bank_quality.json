@@ -1,0 +1,40 @@
+{
+  "version": "bdi_evidence_bank_quality_v1",
+  "generated_at_utc": "2026-02-28T17:18:37.060833+00:00",
+  "input": {
+    "cases_path": "data/bdi_cases.jsonl"
+  },
+  "totals": {
+    "case_stage_records": 604,
+    "evidence_sentences": 15330
+  },
+  "quality_metrics": {
+    "parse_error_count": 0,
+    "zero_evidence_bank_record_count": 0,
+    "malformed_evidence_id_count": 0,
+    "invalid_char_span_count": 0,
+    "duplicate_sentence_ratio": 0.0,
+    "short_sentence_ratio": 0.0,
+    "long_sentence_ratio": 0.0
+  },
+  "thresholds": {
+    "parse_error_count_max": 0,
+    "zero_evidence_bank_record_count_max": 0,
+    "duplicate_sentence_ratio_max": 0.1,
+    "short_sentence_ratio_max": 0.05,
+    "long_sentence_ratio_max": 0.05
+  },
+  "threshold_pass": {
+    "parse_error_count": true,
+    "zero_evidence_bank_record_count": true,
+    "duplicate_sentence_ratio": true,
+    "short_sentence_ratio": true,
+    "long_sentence_ratio": true,
+    "evidence_id_and_char_span_valid": true
+  },
+  "overall_pass": true,
+  "samples": {
+    "zero_evidence_bank_records": [],
+    "malformed_evidence_ids": []
+  }
+}

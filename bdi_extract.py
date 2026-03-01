@@ -7,6 +7,7 @@ from bdi_bench.extractor import extract_turn_bdi
 from bdi_bench.io_utils import maybe_write_json, resolve_output_path
 from bdi_bench.llm_client import load_model_config
 from bdi_bench.llm_extractor import extract_turn_bdi_llm
+from bdi_bench.run_manifest import assert_manifest_artifact, update_manifest
 
 
 def main() -> None:
@@ -27,8 +28,8 @@ def main() -> None:
     )
     parser.add_argument(
         "--quality_profile",
-        choices=["balanced", "high_precision"],
-        default="balanced",
+        choices=["balanced", "high_precision", "high_linkage"],
+        default="high_linkage",
         help="Extraction quality profile.",
     )
     parser.add_argument("--chunk_chars", type=int, default=3500, help="Chunk size for long turn content.")
@@ -70,6 +71,7 @@ def main() -> None:
         default=0,
         help="Pilot mode: process only selected N case_ids (0 means all).",
     )
+    parser.add_argument("--run_manifest", default=None, help="Optional run manifest JSON path.")
     parser.add_argument(
         "--overwrite",
         action="store_true",
@@ -83,6 +85,7 @@ def main() -> None:
         if args.summary
         else None
     )
+    assert_manifest_artifact(args.run_manifest, "cases_path", args.cases)
 
     if args.mode == "rule":
         summary = extract_turn_bdi(
@@ -102,6 +105,12 @@ def main() -> None:
                 "belief_min_overlap": 0.35,
                 "max_beliefs_per_turn": 6,
                 "evidence_context_top_k": 10,
+                "filter_meta_beliefs": True,
+            },
+            "high_linkage": {
+                "belief_min_overlap": 0.45,
+                "max_beliefs_per_turn": 5,
+                "evidence_context_top_k": 12,
                 "filter_meta_beliefs": True,
             },
         }
@@ -133,6 +142,27 @@ def main() -> None:
         )
         summary["quality_profile"] = args.quality_profile
 
+    update_manifest(
+        args.run_manifest,
+        step="extract",
+        step_payload={
+            "input": {
+                "raw_traces_path": args.raw_traces,
+                "cases_path": args.cases,
+            },
+            "artifacts": {
+                "extracted_path": output_path,
+                "extract_summary_path": summary_path,
+            },
+            "params": {
+                "mode": args.mode,
+                "quality_profile": args.quality_profile,
+                "max_cases": args.max_cases,
+                "chunk_chars": args.chunk_chars,
+                "max_retries": args.max_retries,
+            },
+        },
+    )
     maybe_write_json(summary_path, summary)
     print(summary)
 

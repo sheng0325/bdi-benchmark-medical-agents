@@ -82,7 +82,11 @@ def verify_grounding_llm(
     candidate_top_k: int = 8,
     max_retries: int = 3,
     max_cases: int = 0,
+    link_policy: str = "strict",
 ) -> Dict:
+    if link_policy not in {"strict", "trace"}:
+        raise ValueError("Unsupported link_policy: {}".format(link_policy))
+
     case_idx = _build_case_index(case_jsonl_path)
     out_rows: List[Dict] = []
 
@@ -176,6 +180,8 @@ def verify_grounding_llm(
                 verified_ids = [eid for eid in raw_ids if isinstance(eid, str) and eid in ev_map]
                 if not verified_ids and label != "unsupported":
                     verified_ids = candidate_ids[:1]
+            if not verified_ids and link_policy == "trace" and candidate_ids:
+                verified_ids = candidate_ids[:1]
 
             if label == "supported":
                 supported += 1
@@ -227,6 +233,7 @@ def verify_grounding_llm(
                 "retry_count": row_retry,
                 "json_repair_applied": row_repair,
                 "error_type": row_error,
+                "link_policy": link_policy,
             }
         )
         out_rows.append(out)
@@ -252,5 +259,6 @@ def verify_grounding_llm(
         "json_repair_rate": (json_repair_total / len(out_rows)) if out_rows else 0.0,
         "error_type_counts": dict(error_type_counts),
         "pilot_case_count": len(selected_case_ids) if selected_case_ids else None,
+        "link_policy": link_policy,
     }
     return summary
