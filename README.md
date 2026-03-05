@@ -163,6 +163,40 @@ python bdi_audit_report.py \
   --run_manifest reports/pilot_llm_run_manifest.json
 ```
 
+### A/B Dual Track (SCI main vs audit appendix)
+
+- A track (main evaluation): `*_eval_A*`, `link_policy=strict`, `quality_profile=eval_balanced`
+- B track (audit/compliance): `*_audit_B*`, `link_policy=trace`, `quality_profile=high_linkage`
+- Keep separate manifests:
+  - `reports/bdi_run_manifest_A.json`
+  - `reports/bdi_run_manifest_B.json`
+
+Example A-track pilot commands:
+
+```bash
+python bdi_extract.py \
+  --mode llm \
+  --quality_profile eval_balanced \
+  --raw_traces data/bdi_raw_traces.jsonl \
+  --cases data/bdi_cases.jsonl \
+  --output data/pilot_bdi_extracted_eval_A.jsonl \
+  --summary reports/pilot_extract_eval_A_summary.json \
+  --max_cases 30 \
+  --run_manifest reports/bdi_run_manifest_A.json
+
+python bdi_ground_verify.py \
+  --mode llm \
+  --quality_profile eval_balanced \
+  --link_policy strict \
+  --candidate_top_k 12 \
+  --extracted data/pilot_bdi_extracted_eval_A.jsonl \
+  --cases data/bdi_cases.jsonl \
+  --output data/pilot_bdi_verified_eval_A.jsonl \
+  --summary reports/pilot_verify_eval_A_summary.json \
+  --max_cases 30 \
+  --run_manifest reports/bdi_run_manifest_A.json
+```
+
 ### Human calibration report (50-case dual review)
 
 ```bash

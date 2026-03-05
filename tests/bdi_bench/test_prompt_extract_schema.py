@@ -24,3 +24,5 @@ def test_extract_prompt_contains_evidence_constraints() -> None:
     assert "ev2" in prompt and "ECG shows T-wave inversion." in prompt
     assert "beliefs length MUST be <= 6" in prompt
     assert "candidate_evidence_ids MUST contain 1-2 IDs" in prompt
+    assert "Do NOT use external medical guidelines" in prompt
+    assert "Prefer short, evidence-grounded paraphrases" in prompt

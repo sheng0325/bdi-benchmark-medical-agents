@@ -128,7 +128,7 @@ def test_high_precision_pipeline_regression(tmp_path, monkeypatch) -> None:
         filter_meta_beliefs=True,
     )
     assert extract_summary["turns_error"] == 0
-    assert extract_summary["belief_count_raw_total"] == 4
+    assert extract_summary["belief_count_raw_total"] == 5
     assert extract_summary["belief_count_kept_total"] == 1
 
     verify_summary = verify_grounding_llm(

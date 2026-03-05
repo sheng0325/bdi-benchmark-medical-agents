@@ -8,7 +8,7 @@ from .constants import INTENTION_LABELS, OTHER_INTENTION_LABEL
 from .io_utils import iter_jsonl, write_jsonl
 from .llm_client import LLMConfig, generate_json
 from .prompt_templates import EXTRACT_SYSTEM_PROMPT, build_extract_turn_prompt
-from .text_utils import lexical_overlap_score, make_concept_id, max_lexical_overlap
+from .text_utils import hybrid_overlap_score, make_concept_id
 
 
 _META_BELIEF_PATTERNS = [
@@ -61,10 +61,27 @@ def _normalize_intention(label: Optional[str]) -> str:
     return label if label in INTENTION_LABELS else OTHER_INTENTION_LABEL
 
 
+def _atomize_belief_text(text: str) -> List[str]:
+    base = (text or "").strip()
+    if not base:
+        return []
+    # Split long compound beliefs to reduce unsupported long-tail under strict verification.
+    pieces = re.split(r"\s+(?:and|or|but|while)\s+|;\s*|:\s*", base, flags=re.IGNORECASE)
+    out: List[str] = []
+    for part in pieces:
+        norm = part.strip()
+        if len(norm) < 15:
+            continue
+        out.append(norm)
+    if not out:
+        return [base]
+    return out
+
+
 def _retrieve_candidate_evidence_ids(sentence: str, evidence_bank: List[Dict], top_k: int = 5) -> List[str]:
     scored: List[Tuple[str, float]] = []
     for ev in evidence_bank:
-        score = lexical_overlap_score(sentence, ev.get("sentence_text", ""))
+        score = hybrid_overlap_score(sentence, ev.get("sentence_text", ""), ev.get("section"))
         if score > 0:
             scored.append((ev["evidence_id"], score))
     scored.sort(key=lambda x: x[1], reverse=True)
@@ -74,7 +91,7 @@ def _retrieve_candidate_evidence_ids(sentence: str, evidence_bank: List[Dict], t
 def _retrieve_evidence_context(content_chunk: str, evidence_bank: List[Dict], top_k: int = 10) -> List[Dict[str, str]]:
     scored: List[Tuple[Dict, float]] = []
     for ev in evidence_bank:
-        score = lexical_overlap_score(content_chunk, ev.get("sentence_text", ""))
+        score = hybrid_overlap_score(content_chunk, ev.get("sentence_text", ""), ev.get("section"))
         if score > 0:
             scored.append((ev, score))
     scored.sort(key=lambda x: x[1], reverse=True)
@@ -88,7 +105,12 @@ def _retrieve_evidence_context(content_chunk: str, evidence_bank: List[Dict], to
 
 
 def _max_evidence_overlap(text: str, evidence_bank: List[Dict]) -> float:
-    return max_lexical_overlap(text, [str(ev.get("sentence_text", "")) for ev in evidence_bank])
+    best = 0.0
+    for ev in evidence_bank:
+        score = hybrid_overlap_score(text, str(ev.get("sentence_text", "")), ev.get("section"))
+        if score > best:
+            best = score
+    return best
 
 
 def _normalize_candidate_ids(raw_ids: List, valid_ids: Set[str], limit: int = 2) -> List[str]:
@@ -122,7 +144,7 @@ def _merge_chunk_outputs(
     intentions: List[Dict] = []
     confidence_parts: List[float] = []
 
-    belief_seen: Set[str] = set()
+    best_belief_by_concept: Dict[str, Dict] = {}
     desire_seen: Set[str] = set()
     intention_seen: Set[Tuple[str, str]] = set()
 
@@ -137,38 +159,34 @@ def _merge_chunk_outputs(
         confidence_parts.append(float(chunk_obj.get("extract_confidence") or 0.0))
 
         for b in chunk_obj.get("beliefs", []) or []:
-            text = (b.get("text") or "").strip()
-            if not text:
+            base_text = (b.get("text") or "").strip()
+            if not base_text:
                 continue
-            raw_belief_count += 1
+            for text in _atomize_belief_text(base_text):
+                raw_belief_count += 1
+                concept_id = make_concept_id(text)
 
-            concept_id = b.get("concept_id") or make_concept_id(text)
-            if concept_id in belief_seen:
-                continue
-            belief_seen.add(concept_id)
+                candidate_ids = _normalize_candidate_ids(b.get("candidate_evidence_ids") or [], valid_evidence_ids, limit=2)
+                if not candidate_ids:
+                    candidate_ids = _normalize_candidate_ids(
+                        _retrieve_candidate_evidence_ids(text, evidence_bank, top_k=2),
+                        valid_evidence_ids,
+                        limit=2,
+                    )
+                if not candidate_ids:
+                    drop_reasons["no_evidence_id"] += 1
+                    continue
 
-            candidate_ids = _normalize_candidate_ids(b.get("candidate_evidence_ids") or [], valid_evidence_ids, limit=2)
-            if not candidate_ids:
-                candidate_ids = _normalize_candidate_ids(
-                    _retrieve_candidate_evidence_ids(text, evidence_bank, top_k=2),
-                    valid_evidence_ids,
-                    limit=2,
-                )
-            if not candidate_ids:
-                drop_reasons["no_evidence_id"] += 1
-                continue
+                if filter_meta_beliefs and _is_meta_belief(text):
+                    drop_reasons["meta_belief"] += 1
+                    continue
 
-            if filter_meta_beliefs and _is_meta_belief(text):
-                drop_reasons["meta_belief"] += 1
-                continue
+                overlap = _max_evidence_overlap(text, evidence_bank)
+                if overlap < belief_min_overlap:
+                    drop_reasons["low_overlap"] += 1
+                    continue
 
-            overlap = _max_evidence_overlap(text, evidence_bank)
-            if overlap < belief_min_overlap:
-                drop_reasons["low_overlap"] += 1
-                continue
-
-            candidate_beliefs.append(
-                {
+                candidate = {
                     "text": text,
                     "concept_id": concept_id,
                     "polarity": "deny" if (b.get("polarity") == "deny") else "affirm",
@@ -176,7 +194,12 @@ def _merge_chunk_outputs(
                     "candidate_evidence_ids": candidate_ids,
                     "overlap": overlap,
                 }
-            )
+                prev = best_belief_by_concept.get(concept_id)
+                if prev is None or (candidate["overlap"], candidate["certainty"]) > (
+                    prev["overlap"],
+                    prev["certainty"],
+                ):
+                    best_belief_by_concept[concept_id] = candidate
 
         for d in chunk_obj.get("desires", []) or []:
             text = (d.get("text") or "").strip()
@@ -213,6 +236,7 @@ def _merge_chunk_outputs(
                 }
             )
 
+    candidate_beliefs = list(best_belief_by_concept.values())
     candidate_beliefs.sort(key=lambda x: (x["overlap"], x["certainty"]), reverse=True)
     if len(candidate_beliefs) > max_beliefs_per_turn:
         drop_reasons["low_overlap"] += (len(candidate_beliefs) - max_beliefs_per_turn)

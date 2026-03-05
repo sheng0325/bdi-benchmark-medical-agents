@@ -66,6 +66,8 @@ Constraints:
 10) For each belief, candidate_evidence_ids MUST contain 1-2 IDs from the provided Candidate evidence list only.
 11) Keep only beliefs directly supported or directly refuted by candidate evidence text; avoid policy, orchestration, or prioritization statements.
 12) Do NOT output beliefs about discussion status, consensus progress, test ordering strategy, or team management.
+13) Do NOT use external medical guidelines or background knowledge that is not explicitly stated in this case text or candidate evidence.
+14) Prefer short, evidence-grounded paraphrases that can be matched to candidate evidence by close meaning.
 
 Context:
 - case_id: {case_id}

@@ -1,0 +1,245 @@
+{
+  "version": "bdi_extraction_v1",
+  "generated_at_utc": "2026-03-01T18:55:44.271000+00:00",
+  "input": {
+    "verified_path": "reports/pilot_grid_A/trial_011_eval_A_bo038_mb7_ck10_verified.jsonl"
+  },
+  "totals": {
+    "turns": 86,
+    "beliefs": 546,
+    "runs": 30
+  },
+  "quality_metrics": {
+    "schema_valid_rate": 1.0,
+    "parser_success_rate": 1.0,
+    "speaker_recovery_rate": 1.0,
+    "evidence_link_rate": 0.9871794871794872,
+    "unsupported_belief_computable_rate": 1.0,
+    "unsupported_belief_rate": 0.020146520146520148,
+    "belief_avg_per_turn": 6.348837209302325,
+    "belief_drop_rate": 0.30445859872611464,
+    "intention_other_rate": 0.0,
+    "transition_valid_rate": 0.625,
+    "retry_avg_per_turn": 0.023255813953488372,
+    "json_repair_rate": 0.0
+  },
+  "thresholds": {
+    "schema_valid_rate_min": 0.98,
+    "evidence_link_rate_min": 0.9,
+    "unsupported_belief_computable_rate_min": 1.0
+  },
+  "threshold_pass": {
+    "schema_valid_rate": true,
+    "evidence_link_rate": true,
+    "unsupported_belief_computable_rate": true
+  },
+  "stratified_turn_counts": {
+    "inital|MAC": {
+      "turns": 86,
+      "intentions": 86
+    }
+  },
+  "unsupported_rate_by_speaker": {
+    "Admin": 0.015873015873015872,
+    "Supervisor": 0.023178807947019868,
+    "Doctor0": 0.0,
+    "DoctorPanel": 0.0,
+    "Doctor1": 0.07692307692307693
+  },
+  "evidence_link_rate_by_speaker": {
+    "Admin": 0.9894179894179894,
+    "Supervisor": 0.9834437086092715,
+    "Doctor0": 1.0,
+    "DoctorPanel": 1.0,
+    "Doctor1": 1.0
+  },
+  "evidence_link_rate_by_case_top_low": [
+    {
+      "case_id": "36011342",
+      "beliefs": 18,
+      "evidence_link_rate": 0.8888888888888888,
+      "unsupported_belief_rate": 0.1111111111111111
+    },
+    {
+      "case_id": "35299703",
+      "beliefs": 19,
+      "evidence_link_rate": 0.8947368421052632,
+      "unsupported_belief_rate": 0.10526315789473684
+    },
+    {
+      "case_id": "36582000",
+      "beliefs": 13,
+      "evidence_link_rate": 0.9230769230769231,
+      "unsupported_belief_rate": 0.07692307692307693
+    },
+    {
+      "case_id": "37705935",
+      "beliefs": 14,
+      "evidence_link_rate": 0.9285714285714286,
+      "unsupported_belief_rate": 0.07142857142857142
+    },
+    {
+      "case_id": "37013596",
+      "beliefs": 18,
+      "evidence_link_rate": 0.9444444444444444,
+      "unsupported_belief_rate": 0.1111111111111111
+    },
+    {
+      "case_id": "33994033",
+      "beliefs": 20,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "34989141",
+      "beliefs": 14,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "35265557",
+      "beliefs": 14,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.07142857142857142
+    },
+    {
+      "case_id": "35434097",
+      "beliefs": 14,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "35578201",
+      "beliefs": 22,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "35656589",
+      "beliefs": 21,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "35662770",
+      "beliefs": 21,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "35707598",
+      "beliefs": 21,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "35812661",
+      "beliefs": 22,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "36140728",
+      "beliefs": 18,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "36159802",
+      "beliefs": 21,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "36457447",
+      "beliefs": 7,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.14285714285714285
+    },
+    {
+      "case_id": "36504506",
+      "beliefs": 14,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "36530372",
+      "beliefs": 14,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "36575358",
+      "beliefs": 14,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    }
+  ],
+  "no_link_belief_samples": [
+    {
+      "case_id": "35299703",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35299703",
+      "turn_id": 1,
+      "speaker_id": "Admin",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35299703:t1:b3",
+      "belief_support": "unsupported",
+      "belief_text": "IGFBP7 mutation at age 23"
+    },
+    {
+      "case_id": "35299703",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35299703",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35299703:t3:b1",
+      "belief_support": "unsupported",
+      "belief_text": "The patient has a normal echocardiogram."
+    },
+    {
+      "case_id": "36011342",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36011342",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36011342:t2:b3",
+      "belief_support": "unsupported",
+      "belief_text": "The provided text describes a research study methodology, not a specific clinical case."
+    },
+    {
+      "case_id": "36011342",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36011342",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36011342:t2:b4",
+      "belief_support": "unsupported",
+      "belief_text": "findings to diagnose."
+    },
+    {
+      "case_id": "36582000",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36582000",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36582000:t2:b4",
+      "belief_support": "unsupported",
+      "belief_text": "is not the primary diagnosis"
+    },
+    {
+      "case_id": "37013596",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37013596",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:37013596:t3:b2",
+      "belief_support": "unsupported",
+      "belief_text": "Normal newborn screening"
+    },
+    {
+      "case_id": "37705935",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37705935",
+      "turn_id": 1,
+      "speaker_id": "Admin",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:37705935:t1:b5",
+      "belief_support": "unsupported",
+      "belief_text": "4 days gestation"
+    }
+  ],
+  "low_confidence_samples": [],
+  "error_type_counts": {}
+}

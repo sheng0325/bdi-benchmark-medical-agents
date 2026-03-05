@@ -7,6 +7,17 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 
 _TOKEN_RE = re.compile(r"[a-zA-Z0-9]+")
+_NUM_RE = re.compile(r"\d+(?:\.\d+)?")
+_UNIT_RE = re.compile(r"(mmhg|mg/dl|cm|mm|kg|g/l|years?|year-old|%)", re.IGNORECASE)
+
+_SECTION_PRIOR = {
+    "Initial Test Results": 1.0,
+    "Clinical Presentation": 0.9,
+    "Physical Examination": 0.75,
+    "Further Diagnostic Tests": 0.75,
+    "Past Medical History": 0.65,
+    "Basic Information": 0.55,
+}
 
 
 def normalize_ws(text: str) -> str:
@@ -239,6 +250,39 @@ def lexical_overlap_score(a: str, b: str) -> float:
     jaccard = inter / float(len(ta | tb))
     containment = inter / float(min(len(ta), len(tb)))
     return max(jaccard, containment)
+
+
+def section_prior_score(section: Optional[str]) -> float:
+    if not section:
+        return 0.55
+    return float(_SECTION_PRIOR.get(str(section), 0.55))
+
+
+def numeric_unit_bonus(a: str, b: str) -> float:
+    a_text = (a or "").lower()
+    b_text = (b or "").lower()
+
+    has_num_a = bool(_NUM_RE.search(a_text))
+    has_num_b = bool(_NUM_RE.search(b_text))
+    has_unit_a = bool(_UNIT_RE.search(a_text))
+    has_unit_b = bool(_UNIT_RE.search(b_text))
+
+    score = 0.0
+    if has_num_a and has_num_b:
+        score += 0.5
+    if has_unit_a and has_unit_b:
+        score += 0.5
+    return min(1.0, score)
+
+
+def hybrid_overlap_score(text: str, evidence_text: str, section: Optional[str]) -> float:
+    lexical = lexical_overlap_score(text, evidence_text)
+    if lexical <= 0.0:
+        return 0.0
+    prior = section_prior_score(section)
+    num_bonus = numeric_unit_bonus(text, evidence_text)
+    score = 0.70 * lexical + 0.20 * prior + 0.10 * num_bonus
+    return max(0.0, min(1.0, score))
 
 
 def max_lexical_overlap(text: str, candidates: Sequence[str]) -> float:

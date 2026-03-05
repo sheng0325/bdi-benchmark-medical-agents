@@ -6,7 +6,7 @@ from typing import Dict, List, Optional, Tuple
 from .io_utils import iter_jsonl, write_jsonl
 from .llm_client import LLMConfig, generate_json
 from .prompt_templates import VERIFY_SYSTEM_PROMPT, build_verify_belief_prompt
-from .text_utils import lexical_overlap_score
+from .text_utils import hybrid_overlap_score
 
 
 def _build_case_index(case_jsonl_path: str) -> Dict[Tuple[str, str], Dict]:
@@ -19,7 +19,7 @@ def _build_case_index(case_jsonl_path: str) -> Dict[Tuple[str, str], Dict]:
 def _retrieve_top_evidence(evidence_bank: List[Dict], text: str, top_k: int) -> List[Dict]:
     scored = []
     for ev in evidence_bank:
-        score = lexical_overlap_score(text, ev.get("sentence_text", ""))
+        score = hybrid_overlap_score(text, ev.get("sentence_text", ""), ev.get("section"))
         if score > 0:
             scored.append((ev, score))
     scored.sort(key=lambda x: x[1], reverse=True)

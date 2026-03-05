@@ -28,7 +28,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--quality_profile",
-        choices=["balanced", "high_precision", "high_linkage"],
+        choices=["balanced", "high_precision", "high_linkage", "eval_balanced"],
         default="high_linkage",
         help="Extraction quality profile.",
     )
@@ -110,6 +110,12 @@ def main() -> None:
             "high_linkage": {
                 "belief_min_overlap": 0.45,
                 "max_beliefs_per_turn": 5,
+                "evidence_context_top_k": 12,
+                "filter_meta_beliefs": True,
+            },
+            "eval_balanced": {
+                "belief_min_overlap": 0.38,
+                "max_beliefs_per_turn": 7,
                 "evidence_context_top_k": 12,
                 "filter_meta_beliefs": True,
             },

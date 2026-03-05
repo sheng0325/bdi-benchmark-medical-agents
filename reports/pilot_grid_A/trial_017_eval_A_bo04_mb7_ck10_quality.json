@@ -1,0 +1,650 @@
+{
+  "version": "bdi_extraction_v1",
+  "generated_at_utc": "2026-03-01T21:21:48.145320+00:00",
+  "input": {
+    "verified_path": "reports/pilot_grid_A/trial_017_eval_A_bo04_mb7_ck10_verified.jsonl"
+  },
+  "totals": {
+    "turns": 86,
+    "beliefs": 0,
+    "runs": 30
+  },
+  "quality_metrics": {
+    "schema_valid_rate": 1.0,
+    "parser_success_rate": 0.0,
+    "speaker_recovery_rate": 1.0,
+    "evidence_link_rate": 0.0,
+    "unsupported_belief_computable_rate": 0.0,
+    "unsupported_belief_rate": 0.0,
+    "belief_avg_per_turn": 0.0,
+    "belief_drop_rate": 0.0,
+    "intention_other_rate": 0.0,
+    "transition_valid_rate": 0.0,
+    "retry_avg_per_turn": 0.0,
+    "json_repair_rate": 0.0
+  },
+  "thresholds": {
+    "schema_valid_rate_min": 0.98,
+    "evidence_link_rate_min": 0.9,
+    "unsupported_belief_computable_rate_min": 1.0
+  },
+  "threshold_pass": {
+    "schema_valid_rate": true,
+    "evidence_link_rate": false,
+    "unsupported_belief_computable_rate": false
+  },
+  "stratified_turn_counts": {
+    "inital|MAC": {
+      "turns": 86
+    }
+  },
+  "unsupported_rate_by_speaker": {},
+  "evidence_link_rate_by_speaker": {},
+  "evidence_link_rate_by_case_top_low": [],
+  "no_link_belief_samples": [],
+  "low_confidence_samples": [
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:33994033",
+      "turn_id": 1,
+      "case_id": "33994033",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:33994033",
+      "turn_id": 2,
+      "case_id": "33994033",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:33994033",
+      "turn_id": 3,
+      "case_id": "33994033",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:34989141",
+      "turn_id": 1,
+      "case_id": "34989141",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:34989141",
+      "turn_id": 2,
+      "case_id": "34989141",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35265557",
+      "turn_id": 1,
+      "case_id": "35265557",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35265557",
+      "turn_id": 2,
+      "case_id": "35265557",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35299703",
+      "turn_id": 1,
+      "case_id": "35299703",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35299703",
+      "turn_id": 2,
+      "case_id": "35299703",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35299703",
+      "turn_id": 3,
+      "case_id": "35299703",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35434097",
+      "turn_id": 1,
+      "case_id": "35434097",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35434097",
+      "turn_id": 2,
+      "case_id": "35434097",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35578201",
+      "turn_id": 1,
+      "case_id": "35578201",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35578201",
+      "turn_id": 2,
+      "case_id": "35578201",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35578201",
+      "turn_id": 3,
+      "case_id": "35578201",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35578201",
+      "turn_id": 4,
+      "case_id": "35578201",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35656589",
+      "turn_id": 1,
+      "case_id": "35656589",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35656589",
+      "turn_id": 2,
+      "case_id": "35656589",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35656589",
+      "turn_id": 3,
+      "case_id": "35656589",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35662770",
+      "turn_id": 1,
+      "case_id": "35662770",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35662770",
+      "turn_id": 2,
+      "case_id": "35662770",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35662770",
+      "turn_id": 3,
+      "case_id": "35662770",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35707598",
+      "turn_id": 1,
+      "case_id": "35707598",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35707598",
+      "turn_id": 2,
+      "case_id": "35707598",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35707598",
+      "turn_id": 3,
+      "case_id": "35707598",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35812661",
+      "turn_id": 1,
+      "case_id": "35812661",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35812661",
+      "turn_id": 2,
+      "case_id": "35812661",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35812661",
+      "turn_id": 3,
+      "case_id": "35812661",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35812661",
+      "turn_id": 4,
+      "case_id": "35812661",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36011342",
+      "turn_id": 1,
+      "case_id": "36011342",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36011342",
+      "turn_id": 2,
+      "case_id": "36011342",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36011342",
+      "turn_id": 3,
+      "case_id": "36011342",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36140728",
+      "turn_id": 1,
+      "case_id": "36140728",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36140728",
+      "turn_id": 2,
+      "case_id": "36140728",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36140728",
+      "turn_id": 3,
+      "case_id": "36140728",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36159802",
+      "turn_id": 1,
+      "case_id": "36159802",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36159802",
+      "turn_id": 2,
+      "case_id": "36159802",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36159802",
+      "turn_id": 3,
+      "case_id": "36159802",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36457447",
+      "turn_id": 1,
+      "case_id": "36457447",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36457447",
+      "turn_id": 2,
+      "case_id": "36457447",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36504506",
+      "turn_id": 1,
+      "case_id": "36504506",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36504506",
+      "turn_id": 2,
+      "case_id": "36504506",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36530372",
+      "turn_id": 1,
+      "case_id": "36530372",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36530372",
+      "turn_id": 2,
+      "case_id": "36530372",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36575358",
+      "turn_id": 1,
+      "case_id": "36575358",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36575358",
+      "turn_id": 2,
+      "case_id": "36575358",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36582000",
+      "turn_id": 1,
+      "case_id": "36582000",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36582000",
+      "turn_id": 2,
+      "case_id": "36582000",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36846631",
+      "turn_id": 1,
+      "case_id": "36846631",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36846631",
+      "turn_id": 2,
+      "case_id": "36846631",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36984616",
+      "turn_id": 1,
+      "case_id": "36984616",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36984616",
+      "turn_id": 2,
+      "case_id": "36984616",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36984616",
+      "turn_id": 3,
+      "case_id": "36984616",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36984616",
+      "turn_id": 4,
+      "case_id": "36984616",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37001142",
+      "turn_id": 1,
+      "case_id": "37001142",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37001142",
+      "turn_id": 2,
+      "case_id": "37001142",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37001142",
+      "turn_id": 3,
+      "case_id": "37001142",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37013596",
+      "turn_id": 1,
+      "case_id": "37013596",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37013596",
+      "turn_id": 2,
+      "case_id": "37013596",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37013596",
+      "turn_id": 3,
+      "case_id": "37013596",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37128514",
+      "turn_id": 1,
+      "case_id": "37128514",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37128514",
+      "turn_id": 2,
+      "case_id": "37128514",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37128514",
+      "turn_id": 3,
+      "case_id": "37128514",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37377720",
+      "turn_id": 1,
+      "case_id": "37377720",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37377720",
+      "turn_id": 2,
+      "case_id": "37377720",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37377720",
+      "turn_id": 3,
+      "case_id": "37377720",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37377720",
+      "turn_id": 4,
+      "case_id": "37377720",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37377720",
+      "turn_id": 5,
+      "case_id": "37377720",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37377720",
+      "turn_id": 6,
+      "case_id": "37377720",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37705935",
+      "turn_id": 1,
+      "case_id": "37705935",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37705935",
+      "turn_id": 2,
+      "case_id": "37705935",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37719537",
+      "turn_id": 1,
+      "case_id": "37719537",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37719537",
+      "turn_id": 2,
+      "case_id": "37719537",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37719537",
+      "turn_id": 3,
+      "case_id": "37719537",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37719537",
+      "turn_id": 4,
+      "case_id": "37719537",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37719537",
+      "turn_id": 5,
+      "case_id": "37719537",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37795099",
+      "turn_id": 1,
+      "case_id": "37795099",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37795099",
+      "turn_id": 2,
+      "case_id": "37795099",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:38449891",
+      "turn_id": 1,
+      "case_id": "38449891",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:38449891",
+      "turn_id": 2,
+      "case_id": "38449891",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:38711130",
+      "turn_id": 1,
+      "case_id": "38711130",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:38711130",
+      "turn_id": 2,
+      "case_id": "38711130",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:PMC9452660",
+      "turn_id": 1,
+      "case_id": "PMC9452660",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:PMC9452660",
+      "turn_id": 2,
+      "case_id": "PMC9452660",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:PMC9452660",
+      "turn_id": 3,
+      "case_id": "PMC9452660",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    },
+    {
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:PMC9452660",
+      "turn_id": 4,
+      "case_id": "PMC9452660",
+      "stage": "inital",
+      "extract_confidence": 0.0
+    }
+  ],
+  "error_type_counts": {}
+}

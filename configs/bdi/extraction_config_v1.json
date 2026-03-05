@@ -29,6 +29,13 @@
       "evidence_context_top_k": 12,
       "verify_candidate_top_k": 10,
       "filter_meta_beliefs": true
+    },
+    "eval_balanced": {
+      "belief_min_overlap": 0.38,
+      "max_beliefs_per_turn": 7,
+      "evidence_context_top_k": 12,
+      "verify_candidate_top_k": 10,
+      "filter_meta_beliefs": true
     }
   },
   "support_tau": 0.7,

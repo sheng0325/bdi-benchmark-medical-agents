@@ -28,7 +28,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--quality_profile",
-        choices=["balanced", "high_precision", "high_linkage"],
+        choices=["balanced", "high_precision", "high_linkage", "eval_balanced"],
         default="high_linkage",
         help="Verification quality profile.",
     )
@@ -88,6 +88,9 @@ def main() -> None:
                 "candidate_top_k": 8,
             },
             "high_linkage": {
+                "candidate_top_k": 10,
+            },
+            "eval_balanced": {
                 "candidate_top_k": 10,
             },
         }
