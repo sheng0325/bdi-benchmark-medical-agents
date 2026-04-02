@@ -3,6 +3,8 @@
 from collections import defaultdict
 from typing import Dict, List, Optional, Tuple
 
+from tqdm import tqdm
+
 from .io_utils import iter_jsonl, write_jsonl
 from .llm_client import LLMConfig, generate_json
 from .prompt_templates import VERIFY_SYSTEM_PROMPT, build_verify_belief_prompt
@@ -72,6 +74,16 @@ def _label_from_score(score: float, support_tau: float, partial_tau: float) -> s
     return "unsupported"
 
 
+def _format_turn_progress(case_id: str, stage: object, turn_id: object, belief_idx: int, belief_total: int) -> Dict[str, str]:
+    progress = "-" if belief_total <= 0 else "{}/{}".format(belief_idx, belief_total)
+    return {
+        "case": case_id,
+        "stage": str(stage or ""),
+        "turn": str(turn_id),
+        "belief": progress,
+    }
+
+
 def verify_grounding_llm(
     extracted_path: str,
     case_jsonl_path: str,
@@ -109,17 +121,24 @@ def verify_grounding_llm(
                 if len(seen) >= max_cases:
                     break
 
+    source_rows: List[Dict] = []
     for row in iter_jsonl(extracted_path):
         case_id = str(row.get("case_id"))
         if selected_case_ids and case_id not in selected_case_ids:
             continue
+        source_rows.append(row)
 
+    progress = tqdm(source_rows, desc="LLM Verify", unit="turn")
+    for row in progress:
+        case_id = str(row.get("case_id"))
         key = (case_id, row.get("stage"))
         case = case_idx.get(key, {})
         evidence_bank = case.get("evidence_bank", [])
         ev_map = {ev["evidence_id"]: ev for ev in evidence_bank}
 
         beliefs = row.get("beliefs", []) or []
+        turn_id = row.get("turn_id", 0)
+        progress.set_postfix(_format_turn_progress(case_id, row.get("stage"), turn_id, 0, len(beliefs)), refresh=False)
         verified_ids_union = set()
         scores = []
         labels = []
@@ -128,7 +147,11 @@ def verify_grounding_llm(
         row_repair = False
         row_error: Optional[str] = None
 
-        for belief in beliefs:
+        for belief_idx, belief in enumerate(beliefs, start=1):
+            progress.set_postfix(
+                _format_turn_progress(case_id, row.get("stage"), turn_id, belief_idx, len(beliefs)),
+                refresh=False,
+            )
             total_beliefs += 1
             btext = belief.get("text", "") or ""
             candidates = _resolve_candidate_evidences(

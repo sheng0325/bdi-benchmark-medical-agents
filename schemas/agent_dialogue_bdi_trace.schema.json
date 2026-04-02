@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentDialogueBDITrace",
+  "type": "object",
+  "required": [
+    "trace_id",
+    "run_id",
+    "case_id",
+    "stage",
+    "model",
+    "architecture",
+    "agents",
+    "turns",
+    "edges",
+    "case_context",
+    "data_presence_flags"
+  ],
+  "properties": {
+    "trace_id": {"type": "string"},
+    "run_id": {"type": "string"},
+    "case_id": {"type": "string"},
+    "stage": {"type": "string"},
+    "model": {"type": "string"},
+    "architecture": {"type": "string"},
+    "agents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["agent_id", "speaker_role", "turn_count"],
+        "properties": {
+          "agent_id": {"type": "string"},
+          "speaker_role": {"type": "string"},
+          "turn_count": {"type": "integer", "minimum": 0}
+        },
+        "additionalProperties": true
+      }
+    },
+    "turns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "turn_id",
+          "sender_id",
+          "sender_role",
+          "receiver_ids",
+          "receiver_infer_method",
+          "receiver_infer_confidence",
+          "content",
+          "bdi_state",
+          "conflict_state",
+          "achieved_goals"
+        ],
+        "properties": {
+          "turn_id": {"type": "integer", "minimum": 1},
+          "sender_id": {"type": "string"},
+          "sender_role": {"type": "string"},
+          "receiver_ids": {"type": "array", "items": {"type": "string"}},
+          "receiver_infer_method": {"type": "string"},
+          "receiver_infer_confidence": {"type": "number"},
+          "content": {"type": "string"},
+          "bdi_state": {
+            "type": "object",
+            "required": ["beliefs_supported", "desires", "intention_label"],
+            "properties": {
+              "beliefs_supported": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["belief_id", "concept_id", "evidence_ids", "support_label"],
+                  "properties": {
+                    "belief_id": {"type": "string"},
+                    "concept_id": {"type": "string"},
+                    "evidence_ids": {"type": "array", "items": {"type": "string"}},
+                    "support_label": {"type": "string"}
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "desires": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["desire_id", "text", "desire_type", "concept_id"],
+                  "properties": {
+                    "desire_id": {"type": "string"},
+                    "text": {"type": "string"},
+                    "desire_type": {"type": "string"},
+                    "concept_id": {"type": "string"}
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "intention_label": {"type": "string"}
+            },
+            "additionalProperties": true
+          },
+          "conflict_state": {
+            "type": "object",
+            "required": ["unresolved_disagreements"],
+            "properties": {
+              "unresolved_disagreements": {"type": "array", "items": {"type": "string"}}
+            },
+            "additionalProperties": true
+          },
+          "achieved_goals": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": true
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "edge_id",
+          "src_turn_id",
+          "dst_turn_id",
+          "sender_id",
+          "receiver_id",
+          "edge_type",
+          "infer_method",
+          "infer_confidence"
+        ],
+        "properties": {
+          "edge_id": {"type": "string"},
+          "src_turn_id": {"type": "integer", "minimum": 1},
+          "dst_turn_id": {"type": "integer", "minimum": 1},
+          "sender_id": {"type": "string"},
+          "receiver_id": {"type": "string"},
+          "edge_type": {"type": "string"},
+          "infer_method": {"type": "string"},
+          "infer_confidence": {"type": "number"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "case_context": {
+      "type": "object",
+      "required": ["evidence_bank_size", "evidence_bank_ids", "gold_goals", "achieved_goals_union"],
+      "properties": {
+        "evidence_bank_size": {"type": "integer", "minimum": 0},
+        "evidence_bank_ids": {"type": "array", "items": {"type": "string"}},
+        "gold_goals": {"type": "array", "items": {"type": "string"}},
+        "achieved_goals_union": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    },
+    "data_presence_flags": {
+      "type": "object",
+      "required": [
+        "has_evidence_bank",
+        "has_gold_goals",
+        "has_supported_beliefs",
+        "has_desires",
+        "has_intentions",
+        "has_unresolved_disagreements",
+        "has_achieved_goals"
+      ],
+      "properties": {
+        "has_evidence_bank": {"type": "boolean"},
+        "has_gold_goals": {"type": "boolean"},
+        "has_supported_beliefs": {"type": "boolean"},
+        "has_desires": {"type": "boolean"},
+        "has_intentions": {"type": "boolean"},
+        "has_unresolved_disagreements": {"type": "boolean"},
+        "has_achieved_goals": {"type": "boolean"}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

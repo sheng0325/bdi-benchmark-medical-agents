@@ -4,6 +4,8 @@ import re
 from collections import Counter, defaultdict
 from typing import Dict, List, Optional, Set, Tuple
 
+from tqdm import tqdm
+
 from .constants import INTENTION_LABELS, OTHER_INTENTION_LABEL
 from .io_utils import iter_jsonl, write_jsonl
 from .llm_client import LLMConfig, generate_json
@@ -298,6 +300,14 @@ def _select_pilot_case_ids(raw_traces_path: str, max_cases: int) -> Set[str]:
     return set(picked[:max_cases])
 
 
+def _format_turn_progress(case_id: str, stage: object, turn_id: object) -> Dict[str, str]:
+    return {
+        "case": case_id,
+        "stage": str(stage or ""),
+        "turn": str(turn_id),
+    }
+
+
 def extract_turn_bdi_llm(
     raw_traces_path: str,
     case_jsonl_path: str,
@@ -326,10 +336,16 @@ def extract_turn_bdi_llm(
 
     selected_case_ids = _select_pilot_case_ids(raw_traces_path, max_cases) if max_cases > 0 else set()
 
+    source_rows: List[Dict] = []
     for row in iter_jsonl(raw_traces_path):
         case_id = str(row.get("case_id"))
         if selected_case_ids and case_id not in selected_case_ids:
             continue
+        source_rows.append(row)
+
+    progress = tqdm(source_rows, desc="LLM Extract", unit="turn")
+    for row in progress:
+        case_id = str(row.get("case_id"))
         key = (case_id, row.get("stage"))
         case = case_idx.get(key, {})
         input_sections = case.get("input_sections", {})
@@ -337,6 +353,7 @@ def extract_turn_bdi_llm(
         content = row.get("content", "") or ""
         run_id = row.get("run_id", "unknown_run")
         turn_id = int(row.get("turn_id", 0))
+        progress.set_postfix(_format_turn_progress(case_id, row.get("stage"), turn_id), refresh=False)
 
         chunks = _chunk_text(content, chunk_chars=chunk_chars)
         chunk_results: List[Dict] = []
