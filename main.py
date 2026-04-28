@@ -19,18 +19,24 @@ from autogen import (
 from utils import *
 
 def parse_args():
+    default_config = "configs/config_list.json"
+    config_parser = argparse.ArgumentParser(add_help=False)
+    config_parser.add_argument("--config", type=str, default=default_config)
+    config_args, _ = config_parser.parse_known_args()
+    model_tags = load_model_tags(config_args.config, fallback_tags=DEFAULT_MODEL_TAGS)
+
     parser = argparse.ArgumentParser(description="Medagents Setting")
     parser.add_argument(
         "--config",
         type=str,
-        default="configs/config_list.json",
+        default=default_config,
         help="the llm models' config file",
     )
     parser.add_argument(
         "--model_name",
         type=str,
         default="x_gpt35_turbo",
-        choices=["x_gpt35_turbo", "x_gpt4_turbo", "x_gpt4o", "qwen-max-latest", "deepseek-chat"],
+        choices=model_tags,
         help="the llm models",
     )
     parser.add_argument(

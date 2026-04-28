@@ -66,7 +66,9 @@ def _normalized_entropy_from_counts(counter: Counter) -> float:
     return _safe_div(entropy, math.log(k))
 
 
-def _intention_distribution(labels: Sequence[str], label_set: Sequence[str]) -> Dict[str, float]:
+def _intention_distribution(
+    labels: Sequence[str], label_set: Sequence[str]
+) -> Dict[str, float]:
     """计算 intention 分布向量 p_l。"""
     total = len(labels)
     if total == 0:
@@ -106,7 +108,7 @@ def _desire_sets(turn: Dict) -> Tuple[Set[str], Counter]:
     """抽取单 turn 的 desire 概念集合与 desire_type 频次。"""
     concept_ids: Set[str] = set()
     desire_types: Counter = Counter()
-    desires = ((turn.get("bdi_state") or {}).get("desires") or [])
+    desires = (turn.get("bdi_state") or {}).get("desires") or []
     for d in desires:
         cid = str(d.get("concept_id") or "").strip()
         if not cid:
@@ -120,7 +122,9 @@ def _desire_sets(turn: Dict) -> Tuple[Set[str], Counter]:
 
 def _unresolved_set(turn: Dict) -> Set[str]:
     """把 unresolved disagreements 映射到概念 ID，便于跨 turn 比较。"""
-    unresolved = ((turn.get("conflict_state") or {}).get("unresolved_disagreements") or [])
+    unresolved = (turn.get("conflict_state") or {}).get(
+        "unresolved_disagreements"
+    ) or []
     out: Set[str] = set()
     for item in unresolved:
         text = str(item).strip()
@@ -135,9 +139,13 @@ def _compute_case_metrics(trace: Dict) -> Dict:
     t_count = len(turns)
     short_trace = t_count < 2
 
-    evidence_bank_ids = set((trace.get("case_context") or {}).get("evidence_bank_ids") or [])
+    evidence_bank_ids = set(
+        (trace.get("case_context") or {}).get("evidence_bank_ids") or []
+    )
     gold_goals = set((trace.get("case_context") or {}).get("gold_goals") or [])
-    achieved_goals = set((trace.get("case_context") or {}).get("achieved_goals_union") or [])
+    achieved_goals = set(
+        (trace.get("case_context") or {}).get("achieved_goals_union") or []
+    )
 
     belief_concepts_union: Set[str] = set()
     belief_evidence_union: Set[str] = set()
@@ -168,7 +176,12 @@ def _compute_case_metrics(trace: Dict) -> Dict:
         desire_concepts_union.update(d_concepts)
         desire_type_counter.update(d_types)
 
-        label = str(((turn.get("bdi_state") or {}).get("intention_label") or "other")).strip() or "other"
+        label = (
+            str(
+                ((turn.get("bdi_state") or {}).get("intention_label") or "other")
+            ).strip()
+            or "other"
+        )
         intention_labels.append(label)
 
         unresolved_by_turn.append(_unresolved_set(turn))
@@ -178,7 +191,11 @@ def _compute_case_metrics(trace: Dict) -> Dict:
     # --- 1) Belief metrics ---
     ec = _safe_div(len(belief_evidence_union), len(evidence_bank_ids))
     bv = _safe_div(belief_total, t_count)
-    br = 0.0 if belief_total == 0 else 1.0 - _safe_div(len(belief_concepts_union), belief_total)
+    br = (
+        0.0
+        if belief_total == 0
+        else 1.0 - _safe_div(len(belief_concepts_union), belief_total)
+    )
 
     # --- 2) Desire metrics ---
     dc = float(len(desire_concepts_union))
@@ -321,7 +338,9 @@ def _compute_case_metrics(trace: Dict) -> Dict:
         "SBO": sbo,
     }
 
-    flags = dict(trace.get("data_presence_flags") or trace.get("computability_flags") or {})
+    flags = dict(
+        trace.get("data_presence_flags") or trace.get("computability_flags") or {}
+    )
 
     result = {
         "trace_id": str(trace.get("trace_id") or ""),
@@ -356,10 +375,14 @@ def _aggregate_numeric(case_rows: Sequence[Dict]) -> Dict:
 
 def _group_key(row: Dict) -> str:
     """分层统计键：architecture|stage|model。"""
-    return "{}|{}|{}".format(row.get("architecture"), row.get("stage"), row.get("model"))
+    return "{}|{}|{}".format(
+        row.get("architecture"), row.get("stage"), row.get("model")
+    )
 
 
-def evaluate_agent_traces(agent_traces_path: str, case_output_path: str, summary_output_path: str) -> Dict:
+def evaluate_agent_traces(
+    agent_traces_path: str, case_output_path: str, summary_output_path: str
+) -> Dict:
     """指标评测主入口：读取 trace，写 case-level 与 summary。"""
     traces = list(iter_jsonl(agent_traces_path))
     case_rows = [_compute_case_metrics(trace) for trace in traces]
@@ -377,7 +400,11 @@ def evaluate_agent_traces(agent_traces_path: str, case_output_path: str, summary
         "totals": {
             "cases": len(case_rows),
             "short_trace_cases": sum(1 for r in case_rows if r.get("short_trace")),
-            "avg_turns_per_case": round(mean([r.get("turn_count", 0) for r in case_rows]), 6) if case_rows else 0.0,
+            "avg_turns_per_case": round(
+                mean([r.get("turn_count", 0) for r in case_rows]), 6
+            )
+            if case_rows
+            else 0.0,
         },
         "metrics_overall": _aggregate_numeric(case_rows),
         "metrics_by_group": {
@@ -387,6 +414,20 @@ def evaluate_agent_traces(agent_traces_path: str, case_output_path: str, summary
             }
             for key, rows in grouped.items()
         },
+        "metrics_per_case": [
+            {
+                "case_id": row.get("case_id"),
+                "trace_id": row.get("trace_id"),
+                "run_id": row.get("run_id"),
+                "stage": row.get("stage"),
+                "model": row.get("model"),
+                "architecture": row.get("architecture"),
+                "turn_count": row.get("turn_count"),
+                "agent_count": row.get("agent_count"),
+                "metrics": row.get("metrics"),
+            }
+            for row in case_rows
+        ],
     }
     write_json(summary_output_path, summary)
     return summary

@@ -57,7 +57,9 @@ def _parse_simple_yaml(text: str) -> Dict[str, Any]:
         if not val:
             out[key] = ""
             continue
-        if (val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'")):
+        if (val.startswith('"') and val.endswith('"')) or (
+            val.startswith("'") and val.endswith("'")
+        ):
             out[key] = val[1:-1]
             continue
         lower = val.lower()
@@ -74,20 +76,101 @@ def _parse_simple_yaml(text: str) -> Dict[str, Any]:
     return out
 
 
-def load_model_config(config_path: str) -> LLMConfig:
+def load_llm_config_by_tag(tag: str, config_list_path: str, **overrides) -> LLMConfig:
+    """Load LLMConfig from configs/config_list.json by tag lookup."""
+    with open(config_list_path, "r", encoding="utf-8") as f:
+        entries = json.load(f)
+    for entry in entries:
+        if tag in entry.get("tags", []):
+            return LLMConfig(
+                provider="compatible",
+                model=entry["model"],
+                base_url=entry["base_url"],
+                api_key=entry.get("api_key"),
+                timeout=int(overrides.get("timeout", 120)),
+                temperature=float(overrides.get("temperature", 0.0)),
+                max_retries=int(overrides.get("max_retries", 3)),
+                max_output_tokens=int(overrides.get("max_output_tokens", 1800)),
+                request_interval_sec=float(overrides.get("request_interval_sec", 0.0)),
+            )
+    raise ValueError("Tag '{}' not found in {}".format(tag, config_list_path))
+
+
+def _load_yaml_or_json(config_path: str) -> Dict[str, Any]:
+    """Load config from YAML or JSON file."""
     with open(config_path, "r", encoding="utf-8") as f:
         text = f.read()
-
     if config_path.endswith(".json"):
-        data = json.loads(text)
-    else:
-        try:
-            import yaml  # type: ignore
+        return json.loads(text)
+    try:
+        import yaml  # type: ignore
 
-            data = yaml.safe_load(text)
-        except Exception:
-            data = _parse_simple_yaml(text)
+        return yaml.safe_load(text)
+    except Exception:
+        return _parse_simple_yaml(text)
 
+
+def _resolve_config_list_path(config_list_path: str, config_dir: str) -> str:
+    """Resolve config_list.json path (support relative path)."""
+    if not os.path.isabs(config_list_path):
+        # Try relative to config file directory first
+        candidate = os.path.join(config_dir, config_list_path)
+        if os.path.exists(candidate):
+            return candidate
+        # Try relative to current working directory
+        if os.path.exists(config_list_path):
+            return config_list_path
+    return config_list_path
+
+
+def load_model_config(config_path: str) -> LLMConfig:
+    """Load model config from YAML/JSON file.
+
+    支持两种模式：
+    1. Tag 模式（推荐）：YAML 中有 model_tag 字段
+       - 从 config_list.json 加载 API 配置（model, api_key, base_url）
+       - 从 YAML 加载运行时参数（temperature, timeout 等）
+    2. 直接模式：YAML 中直接定义 model/api_key/base_url
+       - 所有配置都从 YAML 加载
+    """
+    data = _load_yaml_or_json(config_path)
+    config_dir = os.path.dirname(os.path.abspath(config_path))
+
+    # Tag 模式：从 config_list.json 加载 API 配置
+    model_tag = data.get("model_tag")
+    if model_tag:
+        config_list_path = data.get("config_list_path", "configs/config_list.json")
+        config_list_path = _resolve_config_list_path(config_list_path, config_dir)
+
+        # 从 config_list.json 加载 API 配置
+        with open(config_list_path, "r", encoding="utf-8") as f:
+            entries = json.load(f)
+
+        selected = None
+        for entry in entries:
+            tags = entry.get("tags") or []
+            if isinstance(tags, list) and model_tag in tags:
+                selected = entry
+                break
+
+        if not selected:
+            raise ValueError(
+                "Tag '{}' not found in {}".format(model_tag, config_list_path)
+            )
+
+        return LLMConfig(
+            provider="compatible",
+            model=str(selected.get("model", "")),
+            base_url=str(selected.get("base_url", "")).rstrip("/"),
+            api_key=selected.get("api_key"),
+            timeout=int(data.get("timeout", 120)),
+            temperature=float(data.get("temperature", 0.0)),
+            max_retries=int(data.get("max_retries", 3)),
+            max_output_tokens=int(data.get("max_output_tokens", 1800)),
+            request_interval_sec=float(data.get("request_interval_sec", 0.0)),
+        )
+
+    # 直接模式：从 YAML 加载所有配置
     return LLMConfig(
         provider=str(data.get("provider", "compatible")),
         model=str(data.get("model", "")),
@@ -174,6 +257,12 @@ def _chat_completion(
     req = urllib.request.Request(url=url, data=data, method="POST")
     req.add_header("Content-Type", "application/json")
     req.add_header("Authorization", "Bearer {}".format(api_key))
+    req.add_header("Accept", "application/json")
+    req.add_header(
+        "User-Agent",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+        "AppleWebKit/537.36 Chrome/120 Safari/537.36",
+    )
 
     with urllib.request.urlopen(req, timeout=cfg.timeout) as resp:
         body = resp.read().decode("utf-8")
@@ -188,7 +277,11 @@ def generate_json(
     system_prompt: str,
     max_retries_override: Optional[int] = None,
 ) -> Tuple[Optional[Dict[str, Any]], Dict[str, Any]]:
-    retries = max_retries_override if max_retries_override is not None else model_cfg.max_retries
+    retries = (
+        max_retries_override
+        if max_retries_override is not None
+        else model_cfg.max_retries
+    )
     last_error = None
     total_retry = 0
     json_repair_applied = False
@@ -196,14 +289,12 @@ def generate_json(
     for attempt in range(retries + 1):
         total_retry = attempt
         try:
-            if model_cfg.request_interval_sec > 0 and attempt > 0:
+            if model_cfg.request_interval_sec > 0:
                 time.sleep(model_cfg.request_interval_sec)
-            resp = _chat_completion(model_cfg, system_prompt=system_prompt, user_prompt=prompt)
-            content = (
-                resp.get("choices", [{}])[0]
-                .get("message", {})
-                .get("content", "")
+            resp = _chat_completion(
+                model_cfg, system_prompt=system_prompt, user_prompt=prompt
             )
+            content = resp.get("choices", [{}])[0].get("message", {}).get("content", "")
             obj, repaired = _extract_json_text(content)
             json_repair_applied = json_repair_applied or repaired
             if obj is None:
@@ -238,4 +329,3 @@ def generate_json(
         "usage": None,
     }
     return None, meta
-

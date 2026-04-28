@@ -73,18 +73,29 @@ Results will be saved in a folder named `outputs/`.
 
 The repository now includes a reproducible BDI extraction pipeline with frozen schemas and intention transitions.
 
-### CLI Sequence
+### Model Configuration
 
-Set API key first (DeepSeek). Two options:
-
-Option A: env var (recommended)
-
-```bash
-export DEEPSEEK_API_KEY="your_api_key"
+**API 配置统一在 `configs/config_list.json` 管理**：
+```json
+{
+    "model": "deepseek-ai/DeepSeek-V3.2",
+    "api_key": "your_api_key",
+    "base_url": "https://api.siliconflow.cn/v1",
+    "tags": ["siliconflow-deepseek-v3.2"],
+    "price": [0.5, 1.0]
+}
 ```
 
-Option B: write directly in `configs/bdi/model_provider.yaml`
-- set `api_key: "your_api_key"`
+**运行时参数在 `configs/bdi/model_provider.yaml` 配置**：
+```yaml
+model_tag: siliconflow-deepseek-v3.2  # 引用 config_list.json 中的 tag
+temperature: 0
+timeout: 120
+```
+
+切换模型：修改 `model_provider.yaml` 中的 `model_tag` 为 `config_list.json` 中定义的 tag。
+
+### CLI Sequence
 
 ```bash
 python bdi_convert_cases.py \
@@ -215,9 +226,12 @@ python bdi_human_calibration.py \
   - `schemas/turn_raw_record.schema.json`
   - `schemas/turn_bdi_record.schema.json`
   - `schemas/turn_verified_record.schema.json`
+  - `schemas/agent_dialogue_bdi_trace.schema.json`
 - Intention transitions: `configs/bdi/intention_v1.json`
 - Extraction config: `configs/bdi/extraction_config_v1.json`
-- LLM provider config: `configs/bdi/model_provider.yaml`
+- Model config:
+  - API 配置: `configs/config_list.json`
+  - 运行时参数: `configs/bdi/model_provider.yaml`
 
 ## Contributing
 

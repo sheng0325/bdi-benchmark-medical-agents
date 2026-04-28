@@ -53,7 +53,9 @@ def _infer_meta_from_input_dir(input_dir: Path) -> Dict[str, str]:
     }
 
 
-def _discover_pairs(input_dir: Path) -> Tuple[List[Tuple[Path, Optional[Path]]], List[str]]:
+def _discover_pairs(
+    input_dir: Path,
+) -> Tuple[List[Tuple[Path, Optional[Path]]], List[str]]:
     pairs: List[Tuple[Path, Optional[Path]]] = []
     missing_case: List[str] = []
     for conv in sorted(input_dir.rglob("*_conversation.json")):
@@ -64,6 +66,19 @@ def _discover_pairs(input_dir: Path) -> Tuple[List[Tuple[Path, Optional[Path]]],
             missing_case.append(str(conv))
             pairs.append((conv, None))
     return pairs, missing_case
+
+
+def _case_id_from_conversation_path(conv_path: Path) -> str:
+    return conv_path.name.replace("_conversation.json", "")
+
+
+def _load_case_ids_file(case_ids_file: Optional[str]) -> Optional[set]:
+    if not case_ids_file:
+        return None
+    path = Path(case_ids_file).expanduser().resolve()
+    with open(path, "r", encoding="utf-8") as f:
+        case_ids = {line.strip() for line in f if line.strip()}
+    return case_ids
 
 
 def _extract_presentation_from_conversation(conv_json_path: Path) -> str:
@@ -91,7 +106,9 @@ def _extract_presentation_from_conversation(conv_json_path: Path) -> str:
         quoted_block = raw_content[start : end + 2]
         try:
             decoded = json.loads(quoted_block)  # decode escaped JSON string
-            obj2, _ = parse_embedded_json_object(decoded if isinstance(decoded, str) else str(decoded))
+            obj2, _ = parse_embedded_json_object(
+                decoded if isinstance(decoded, str) else str(decoded)
+            )
             if isinstance(obj2, dict) and obj2:
                 return json.dumps(obj2, ensure_ascii=False, indent=2)
         except Exception:
@@ -135,6 +152,106 @@ def _run_cmd(cmd: List[str]) -> None:
     subprocess.run(cmd, check=True, cwd=str(REPO_ROOT))
 
 
+def _annotate_original_index(jsonl_path: Path, start_index: int) -> None:
+    rows: List[str] = []
+    with open(jsonl_path, "r", encoding="utf-8") as f:
+        for idx, line in enumerate(f):
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            row["_original_index"] = start_index + idx
+            rows.append(json.dumps(row, ensure_ascii=False))
+
+    with open(jsonl_path, "w", encoding="utf-8") as f:
+        for row in rows:
+            f.write(row + "\n")
+
+
+def _extend_optional_arg(cmd: List[str], flag: str, value) -> None:
+    if value is not None:
+        cmd.extend([flag, str(value)])
+
+
+def _build_extract_cmd(
+    repo_root: Path,
+    raw_jsonl: Path,
+    cases_jsonl: Path,
+    extracted_jsonl: Path,
+    args: argparse.Namespace,
+    resolved_model_config: str,
+) -> List[str]:
+    cmd = [
+        sys.executable,
+        str(repo_root / "bdi_extract.py"),
+        "--mode",
+        args.extract_mode,
+        "--raw_traces",
+        str(raw_jsonl),
+        "--cases",
+        str(cases_jsonl),
+        "--output",
+        str(extracted_jsonl),
+        "--quality_profile",
+        args.quality_profile,
+        "--chunk_chars",
+        str(args.chunk_chars),
+        "--max_retries",
+        str(args.max_retries),
+        "--overwrite",
+    ]
+    if args.extract_mode == "llm":
+        cmd.extend(["--model_config", resolved_model_config])
+
+    _extend_optional_arg(cmd, "--belief_min_overlap", args.belief_min_overlap)
+    _extend_optional_arg(cmd, "--max_beliefs_per_turn", args.max_beliefs_per_turn)
+    _extend_optional_arg(cmd, "--evidence_context_top_k", args.evidence_context_top_k)
+
+    if args.filter_meta_beliefs is True:
+        cmd.append("--filter_meta_beliefs")
+    elif args.filter_meta_beliefs is False:
+        cmd.append("--no_filter_meta_beliefs")
+
+    return cmd
+
+
+def _build_verify_cmd(
+    repo_root: Path,
+    extracted_jsonl: Path,
+    cases_jsonl: Path,
+    verified_jsonl: Path,
+    args: argparse.Namespace,
+    resolved_model_config: str,
+) -> List[str]:
+    cmd = [
+        sys.executable,
+        str(repo_root / "bdi_ground_verify.py"),
+        "--mode",
+        args.verify_mode,
+        "--extracted",
+        str(extracted_jsonl),
+        "--cases",
+        str(cases_jsonl),
+        "--output",
+        str(verified_jsonl),
+        "--quality_profile",
+        args.verify_quality_profile,
+        "--support_tau",
+        str(args.support_tau),
+        "--partial_tau",
+        str(args.partial_tau),
+        "--max_retries",
+        str(args.verify_max_retries),
+        "--link_policy",
+        args.link_policy,
+        "--overwrite",
+    ]
+    if args.verify_mode == "llm":
+        cmd.extend(["--model_config", resolved_model_config])
+
+    _extend_optional_arg(cmd, "--candidate_top_k", args.candidate_top_k)
+    return cmd
+
+
 def _resolve_llm_model_config(
     work_dir: Path,
     model_config_path: str,
@@ -159,7 +276,9 @@ def _resolve_llm_model_config(
 
     cfg_list = json.load(open(config_list_path, "r", encoding="utf-8"))
     if not isinstance(cfg_list, list):
-        raise ValueError("config_list must be a JSON array: {}".format(config_list_path))
+        raise ValueError(
+            "config_list must be a JSON array: {}".format(config_list_path)
+        )
 
     selected = None
     for item in cfg_list:
@@ -168,14 +287,20 @@ def _resolve_llm_model_config(
             selected = item
             break
     if not selected:
-        raise ValueError("No model entry with tag '{}' found in {}".format(chosen_tag, config_list_path))
+        raise ValueError(
+            "No model entry with tag '{}' found in {}".format(
+                chosen_tag, config_list_path
+            )
+        )
 
     model = str(selected.get("model") or "").strip()
     base_url = str(selected.get("base_url") or "").strip()
     api_key = str(selected.get("api_key") or "").strip()
     if not model or not base_url:
         raise ValueError(
-            "Selected config_list entry missing model/base_url for tag '{}': {}".format(chosen_tag, selected)
+            "Selected config_list entry missing model/base_url for tag '{}': {}".format(
+                chosen_tag, selected
+            )
         )
 
     out_cfg = {
@@ -203,16 +328,90 @@ def _resolve_llm_model_config(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run agent-trace extraction from an output trial directory.")
-    parser.add_argument("--input_dir", required=True, help="Directory containing conversation/case json files.")
-    parser.add_argument("--output_dir", required=True, help="Directory to write all extraction artifacts.")
+    parser = argparse.ArgumentParser(
+        description="Run agent-trace extraction from an output trial directory."
+    )
+    parser.add_argument(
+        "--input_dir",
+        required=True,
+        help="Directory containing conversation/case json files.",
+    )
+    parser.add_argument(
+        "--output_dir",
+        required=True,
+        help="Directory to write all extraction artifacts.",
+    )
     parser.add_argument("--extract_mode", choices=["rule", "llm"], default="rule")
     parser.add_argument("--verify_mode", choices=["lexical", "llm"], default="lexical")
     parser.add_argument("--model_config", default="configs/bdi/model_provider.yaml")
-    parser.add_argument("--config_list", default=None, help="Optional config_list.json path for tag-based LLM config.")
-    parser.add_argument("--model_tag", default=None, help="Optional model tag in config_list (e.g., deepseek-chat).")
+    parser.add_argument(
+        "--config_list",
+        default=None,
+        help="Optional config_list.json path for tag-based LLM config.",
+    )
+    parser.add_argument(
+        "--model_tag",
+        default=None,
+        help="Optional model tag in config_list (e.g., deepseek-chat).",
+    )
     parser.add_argument("--support_labels", default="supported")
-    parser.add_argument("--max_cases", type=int, default=0, help="Process only first N cases (0 means all).")
+    parser.add_argument(
+        "--quality_profile",
+        choices=["balanced", "high_precision", "high_linkage", "eval_balanced"],
+        default="high_linkage",
+        help="Extraction quality profile passed to bdi_extract.py.",
+    )
+    parser.add_argument(
+        "--verify_quality_profile",
+        choices=["balanced", "high_precision", "high_linkage", "eval_balanced"],
+        default="high_linkage",
+        help="Verification quality profile passed to bdi_ground_verify.py.",
+    )
+    parser.add_argument("--chunk_chars", type=int, default=3500)
+    parser.add_argument("--max_retries", type=int, default=3)
+    parser.add_argument("--verify_max_retries", type=int, default=3)
+    parser.add_argument("--belief_min_overlap", type=float, default=None)
+    parser.add_argument("--max_beliefs_per_turn", type=int, default=None)
+    parser.add_argument("--evidence_context_top_k", type=int, default=None)
+    parser.add_argument("--support_tau", type=float, default=0.70)
+    parser.add_argument("--partial_tau", type=float, default=0.40)
+    parser.add_argument("--candidate_top_k", type=int, default=None)
+    parser.add_argument(
+        "--link_policy",
+        choices=["strict", "trace"],
+        default="trace",
+        help="Evidence linking policy passed to bdi_ground_verify.py.",
+    )
+    parser.add_argument(
+        "--filter_meta_beliefs",
+        dest="filter_meta_beliefs",
+        action="store_true",
+        help="Filter meta/process beliefs during LLM extraction.",
+    )
+    parser.add_argument(
+        "--no_filter_meta_beliefs",
+        dest="filter_meta_beliefs",
+        action="store_false",
+        help="Disable meta/process belief filtering during LLM extraction.",
+    )
+    parser.set_defaults(filter_meta_beliefs=None)
+    parser.add_argument(
+        "--max_cases",
+        type=int,
+        default=0,
+        help="Process only first N cases (0 means all).",
+    )
+    parser.add_argument(
+        "--batch_start",
+        type=int,
+        default=0,
+        help="Start from this case index (0-based, after max_cases).",
+    )
+    parser.add_argument(
+        "--case_ids_file",
+        default=None,
+        help="Optional newline-delimited case_id file; when set, only those cases are processed.",
+    )
     args = parser.parse_args()
 
     input_dir = Path(args.input_dir).expanduser().resolve()
@@ -233,13 +432,29 @@ def main() -> None:
     meta = _infer_meta_from_input_dir(input_dir)
     inferred_tag = meta.get("model")
     pairs, missing_case = _discover_pairs(input_dir)
+    selected_case_ids = _load_case_ids_file(args.case_ids_file)
+    if selected_case_ids is not None:
+        pairs = [
+            pair
+            for pair in pairs
+            if _case_id_from_conversation_path(pair[0]) in selected_case_ids
+        ]
+    if args.batch_start > 0:
+        pairs = pairs[args.batch_start :]
     if args.max_cases > 0:
         pairs = pairs[: args.max_cases]
     if not pairs:
         raise RuntimeError("No valid conversation/case pairs found.")
 
     staged_root = work_dir / "staged_output"
-    staged_trial_dir = staged_root / meta["architecture"] / meta["stage"] / meta["model"] / meta["setting"] / meta["trial"]
+    staged_trial_dir = (
+        staged_root
+        / meta["architecture"]
+        / meta["stage"]
+        / meta["model"]
+        / meta["setting"]
+        / meta["trial"]
+    )
     staged_trial_dir.mkdir(parents=True, exist_ok=True)
 
     dataset_json = work_dir / "dataset_from_output.json"
@@ -257,7 +472,9 @@ def main() -> None:
     verified_jsonl = output_dir / "bdi_verified_from_output.jsonl"
     agent_trace_jsonl = output_dir / "bdi_agent_traces_from_output.jsonl"
     date_tag = datetime.now().strftime("%Y%m%d")
-    agent_trace_summary = output_dir / f"bdi_agent_trace_summary_from_output_{date_tag}.json"
+    agent_trace_summary = (
+        output_dir / f"bdi_agent_trace_summary_from_output_{date_tag}.json"
+    )
 
     resolved_model_config = args.model_config
     llm_resolve_meta = {}
@@ -298,39 +515,25 @@ def main() -> None:
     )
     step_bar.update(1)
 
-    extract_cmd = [
-        sys.executable,
-        str(REPO_ROOT / "bdi_extract.py"),
-        "--mode",
-        args.extract_mode,
-        "--raw_traces",
-        str(raw_jsonl),
-        "--cases",
-        str(cases_jsonl),
-        "--output",
-        str(extracted_jsonl),
-        "--overwrite",
-    ]
-    if args.extract_mode == "llm":
-        extract_cmd.extend(["--model_config", resolved_model_config])
+    extract_cmd = _build_extract_cmd(
+        repo_root=REPO_ROOT,
+        raw_jsonl=raw_jsonl,
+        cases_jsonl=cases_jsonl,
+        extracted_jsonl=extracted_jsonl,
+        args=args,
+        resolved_model_config=resolved_model_config,
+    )
     _run_cmd(extract_cmd)
     step_bar.update(1)
 
-    verify_cmd = [
-        sys.executable,
-        str(REPO_ROOT / "bdi_ground_verify.py"),
-        "--mode",
-        args.verify_mode,
-        "--extracted",
-        str(extracted_jsonl),
-        "--cases",
-        str(cases_jsonl),
-        "--output",
-        str(verified_jsonl),
-        "--overwrite",
-    ]
-    if args.verify_mode == "llm":
-        verify_cmd.extend(["--model_config", resolved_model_config])
+    verify_cmd = _build_verify_cmd(
+        repo_root=REPO_ROOT,
+        extracted_jsonl=extracted_jsonl,
+        cases_jsonl=cases_jsonl,
+        verified_jsonl=verified_jsonl,
+        args=args,
+        resolved_model_config=resolved_model_config,
+    )
     _run_cmd(verify_cmd)
     step_bar.update(1)
 
@@ -354,11 +557,14 @@ def main() -> None:
     step_bar.update(1)
     step_bar.close()
 
+    _annotate_original_index(agent_trace_jsonl, args.batch_start)
+
     prep_summary = {
         "input_dir": str(input_dir),
         "output_dir": str(output_dir),
         "meta": meta,
         "pairs_total": len(pairs),
+        "case_ids_file": args.case_ids_file,
         "conversations_without_case_json": missing_case,
         "artifacts": {
             "cases_jsonl": str(cases_jsonl),
@@ -372,13 +578,32 @@ def main() -> None:
             "extract_mode": args.extract_mode,
             "verify_mode": args.verify_mode,
         },
+        "params": {
+            "quality_profile": args.quality_profile,
+            "verify_quality_profile": args.verify_quality_profile,
+            "chunk_chars": args.chunk_chars,
+            "max_retries": args.max_retries,
+            "verify_max_retries": args.verify_max_retries,
+            "belief_min_overlap": args.belief_min_overlap,
+            "max_beliefs_per_turn": args.max_beliefs_per_turn,
+            "evidence_context_top_k": args.evidence_context_top_k,
+            "support_tau": args.support_tau,
+            "partial_tau": args.partial_tau,
+            "candidate_top_k": args.candidate_top_k,
+            "link_policy": args.link_policy,
+            "support_labels": args.support_labels,
+        },
         "llm_config_resolution": llm_resolve_meta,
     }
     prep_summary_path = output_dir / f"run_prep_summary_{date_tag}.json"
     with open(prep_summary_path, "w", encoding="utf-8") as f:
         json.dump(prep_summary, f, ensure_ascii=False, indent=2)
 
-    print(json.dumps({"status": "ok", "prep_summary": str(prep_summary_path)}, ensure_ascii=False))
+    print(
+        json.dumps(
+            {"status": "ok", "prep_summary": str(prep_summary_path)}, ensure_ascii=False
+        )
+    )
 
 
 if __name__ == "__main__":

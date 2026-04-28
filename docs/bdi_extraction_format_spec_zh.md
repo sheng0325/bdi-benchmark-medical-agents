@@ -11,7 +11,9 @@
 - 关键阈值：`support_tau=0.70`，`concept_merge_tau=0.85`
 - 默认抽取模式：`llm`
 - 默认验证模式：`llm`
-- 模型配置：`configs/bdi/model_provider.yaml`（当前为 DeepSeek）
+- 模型配置：
+  - API 配置：`configs/config_list.json`（统一管理所有模型的 API key/base_url）
+  - 运行时参数：`configs/bdi/model_provider.yaml`（temperature、timeout 等）
 
 ## 2. CLI 接口
 
@@ -22,19 +24,32 @@
 5. `python bdi_ground_verify.py --extracted data/bdi_extracted.jsonl --cases data/bdi_cases.jsonl --output data/bdi_verified.jsonl --quality_profile high_linkage --link_policy trace`
 6. `python bdi_audit_report.py --verified data/bdi_verified.jsonl --output reports/bdi_extraction_quality.json`
 
-### API 抽取（默认）
+### 模型配置
 
-可选两种方式配置 API Key（DeepSeek）：
+**API 配置统一在 `configs/config_list.json` 管理**：
 
-方式A（环境变量）：
-
-```bash
-export DEEPSEEK_API_KEY="your_api_key"
+```json
+{
+    "model": "deepseek-ai/DeepSeek-V3.2",
+    "api_key": "your_api_key",
+    "base_url": "https://api.siliconflow.cn/v1",
+    "tags": ["siliconflow-deepseek-v3.2"],
+    "price": [0.5, 1.0]
+}
 ```
 
-方式B（直接写 YAML，不推荐但可用）：
-- 编辑 `configs/bdi/model_provider.yaml`
-- 填写：`api_key: "your_api_key"`
+**运行时参数在 `configs/bdi/model_provider.yaml` 配置**：
+
+```yaml
+model_tag: siliconflow-deepseek-v3.2  # 引用 config_list.json 中的 tag
+temperature: 0
+timeout: 120
+max_retries: 3
+```
+
+切换模型：修改 `model_provider.yaml` 中的 `model_tag` 为 `config_list.json` 中定义的 tag（如 `deepseek-chat`、`qwen-max-latest`、`siliconflow-deepseek-v3.2` 等）。
+
+### API 抽取（默认）
 
 ```bash
 python bdi_extract.py \

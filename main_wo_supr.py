@@ -1,9 +1,7 @@
 import os
-import re
 import time
 import json
 import argparse
-from functools import wraps
 
 import os.path as osp
 from tqdm import tqdm
@@ -21,25 +19,31 @@ from utils import *
 
 
 def parse_args():
+    default_config = "configs/config_list.json"
+    config_parser = argparse.ArgumentParser(add_help=False)
+    config_parser.add_argument("--config", type=str, default=default_config)
+    config_args, _ = config_parser.parse_known_args()
+    model_tags = load_model_tags(config_args.config, fallback_tags=DEFAULT_MODEL_TAGS)
+
     parser = argparse.ArgumentParser(description="Medagents Setting")
     parser.add_argument(
         "--config",
         type=str,
-        default="configs/config_list.json",
+        default=default_config,
         help="the llm models' config file",
     )
     parser.add_argument(
         "--query_model_name",
         type=str,
         default="x_gpt4o",
-        choices=["x_gpt35_turbo", "x_gpt4_turbo", "x_gpt4o", "qwen-max-latest", "deepseek-chat"],
+        choices=model_tags,
         help="the llm models",
     )
     parser.add_argument(
         "--model_name",
         type=str,
         default="x_gpt35_turbo",
-        choices=["x_gpt35_turbo", "x_gpt4_turbo", "x_gpt4o", "qwen-max-latest", "deepseek-chat"],
+        choices=model_tags,
         help="the llm models",
     )
     parser.add_argument(
@@ -81,7 +85,7 @@ def parse_args():
     return args
 
 
-@simple_retry(max_attempts=100, delay=1)
+@simple_retry(max_attempts=100, delay=1, non_retry_exceptions=(NonRetryableCaseError,))
 def process_single_case(
     args, dataset, idx, output_dir, model_config,
 ):
@@ -170,17 +174,26 @@ def process_single_case(
         message=inital_message,
     )
 
+    context = f"main_wo_supr case {case_crl}"
     for agent in Docs:
-        case_cost += agent.client.total_usage_summary['total_cost']
+        usage_summary = getattr(getattr(agent, "client", None), "total_usage_summary", None)
+        case_cost += safe_total_cost_from_summary(usage_summary)
     # Save the complete conversation
     conversation_path = osp.join(output_dir, conversation_name)
     with open(conversation_path, "w") as file:
         json.dump(output.chat_history, file, indent=4)
-    critic_output = [item for i, item in enumerate(output.chat_history) if '"Most Likely Diagnosis":' in item.get("content")]
+    syn_report = require_final_diagnosis_message(
+        output.chat_history,
+        context=f"{context} final parse",
+    )
 
-    syn_report = critic_output[-1]["content"]
-
-    json_output = prase_json(syn_report)
+    try:
+        json_output = prase_json(syn_report)
+    except (TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise NonRetryableCaseError(
+            f"{context} final parse: final diagnosis payload is not valid JSON. "
+            f"Recent messages: {summarize_chat_history(output.chat_history)}"
+        ) from exc
 
     case_info["Type"] = case_type
     case_info["Crl"] = case_crl

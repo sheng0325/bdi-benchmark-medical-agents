@@ -227,3 +227,102 @@ To compute all 16 metrics, each trace must include:
 - `gold_goals` and `achieved_goals`
 
 Without these fields, some metrics are not computable.
+
+---
+
+## 8) Ground Truth Comparison Metrics
+
+These 4 metrics compare agent BDI against Ground Truth BDI to measure **evidence-chain quality** in diagnostic reasoning.
+
+### 8.1 Belief Coverage (BC)
+
+**Meaning**: Fraction of GT beliefs correctly identified by the agent.
+
+Let GT belief set be `B_GT` and matched agent beliefs be `B_match` (via 3-layer matching).
+
+`BC = |B_match| / |B_GT|`
+
+Range: `[0, 1]`. Higher is better.
+
+### 8.2 Desire Coverage (BD)
+
+**Meaning**: Fraction of GT desires correctly identified by the agent.
+
+Let GT desire set be `D_GT` and matched agent desires be `D_match`.
+
+`BD = |D_match| / |D_GT|`
+
+Range: `[0, 1]`. Higher is better.
+
+### 8.3 Belief Gap (BF)
+
+**Meaning**: Fraction of GT beliefs NOT covered by the agent.
+
+`BF = 1 - BC`
+
+Range: `[0, 1]`. Lower is better.
+
+### 8.4 Diagnosis Correctness (DC_acc)
+
+**Meaning**: Whether the final diagnosis stated in the agent dialogue matches ground truth.
+
+`DC_acc = 1 if diagnosis_correct else 0`
+
+Range: `{0, 1}`. Binary metric.
+
+Implementation note: `DC_acc` is computed from explicit final-diagnosis text in model turns, such as Markdown labels (`Final Diagnosis`, `Most Likely Diagnosis`, `Most Likely`, `Unified Diagnostic Statement`) or fenced JSON summary fields with the same meanings. It is not computed from BDI desires and must not use `achieved_goals_union`, because achieved goals are task-completion IDs rather than diagnosis text.
+
+---
+
+## 9) 3-Layer BDI Matching Protocol
+
+To compare agent BDI with GT BDI, we use a 3-layer matching mechanism:
+
+### Layer 1 (L1): Exact Match
+- Normalized string equality check
+- Score: 5 if matched
+
+### Layer 2 (L2): Semantic Similarity
+- Lexical overlap score using token Jaccard + containment
+- Threshold: `l2_threshold` (default 0.6)
+- If `score >= l2_threshold`: matched at L2
+
+### Layer 3 (L3): LLM Judge
+- Triggered when `l3_range_low <= L2_score < l3_range_high`
+- LLM scores 0-5 on semantic equivalence
+- Match if `LLM_score >= l3_score_threshold` (default 4)
+
+### Parameters (configurable in shell scripts)
+- `l2_similarity_threshold`: 0.6
+- `l3_range_low`: 0.3
+- `l3_range_high`: 0.7
+- `l3_score_threshold`: 4
+- `l3_max_calls_per_case`: 50
+- `gt_max_beliefs`: 20
+
+---
+
+## 10) Complete 20-Metric Summary
+
+| Category | Metric | Meaning | Range |
+|----------|--------|---------|-------|
+| **Belief** | EC | Evidence Coverage | [0,1] |
+| | BV | Belief Volume | [0,∞) |
+| | BR | Belief Redundancy | [0,1) |
+| **Desire** | DC | Desire Count | [0,∞) |
+| | DCR | Desire Change Rate | [0,1] |
+| | DS | Desire Stability | [0,1] |
+| | DD | Desire Diversity | [0,1] |
+| | GC | Goal Coverage | [0,1] |
+| **Intention** | IT | Intention Thrashing | [0,1] |
+| | IP | Intention Persistence | [0,∞) |
+| | ID_H | Intention Distribution Entropy | [0,1] |
+| | PSE | Plan Step Efficiency | [0,1] |
+| **Collaboration** | HC | Handoff Count | [0,∞) |
+| | PB | Participation Balance | [0,1] |
+| | NAPP | Node Agent Path Patterns | [0,1] |
+| | SBO | Shared Belief Overlap | [0,1] |
+| **GT Comparison** | BC | Belief Coverage | [0,1] |
+| | BD | Desire Coverage | [0,1] |
+| | BF | Belief Gap | [0,1] |
+| | DC_acc | Diagnosis Correctness | {0,1} |

@@ -84,3 +84,11 @@ QUALITY_THRESHOLDS: Dict[str, float] = {
     "unsupported_belief_computable_rate_min": 1.0,
 }
 
+GT_COMPARISON_DEFAULTS: Dict[str, float] = {
+    "l2_similarity_threshold": 0.6,
+    "l3_range_low": 0.3,
+    "l3_range_high": 0.7,
+    "l3_score_threshold": 4.0,
+    "l3_max_calls_per_case": 50,
+    "gt_max_beliefs": 30,
+}

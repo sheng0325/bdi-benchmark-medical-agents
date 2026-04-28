@@ -15,6 +15,25 @@ VERIFY_SYSTEM_PROMPT = (
     "Output valid JSON only, no markdown, no extra text."
 )
 
+GT_EXTRACT_SYSTEM_PROMPT = (
+    "You are a medical expert extracting Ground Truth BDI from a complete case description. "
+    "Output valid JSON only, no markdown, no extra text."
+)
+
+LLM_JUDGE_SYSTEM_PROMPT = (
+    "You are a medical expert evaluating whether two clinical statements represent the same finding. "
+    "Output valid JSON only, no markdown, no extra text."
+)
+
+GT_SEMANTIC_JUDGE_SYSTEM_PROMPT = (
+    "You are a strict medical benchmark quality judge. "
+    "Judge only from the provided case context and evidence text. "
+    "Do not use outside medical facts to fill missing support. "
+    "Output valid JSON only, no markdown, no extra text."
+)
+
+AGENT_SEMANTIC_JUDGE_SYSTEM_PROMPT = GT_SEMANTIC_JUDGE_SYSTEM_PROMPT
+
 
 def _compact_sections(input_sections: Dict[str, str], max_chars_per_section: int = 450) -> str:
     blocks: List[str] = []
@@ -156,6 +175,307 @@ Output JSON:
   "label": "supported|partial|unsupported",
   "best_evidence_ids": ["id1", "id2"],
   "score": 0.0,
-  "brief_reason": "one short sentence"
+   "brief_reason": "one short sentence"
+}}
+""".strip()
+
+
+def _format_evidence_bank_full(evidence_bank: List[Dict]) -> str:
+    lines: List[str] = []
+    for ev in evidence_bank:
+        lines.append("- {}: {}".format(ev.get("evidence_id", ""), ev.get("sentence_text", "")))
+    return "\n".join(lines) if lines else "(none)"
+
+
+def build_extract_gt_bdi_prompt(
+    case_id: str,
+    stage: str,
+    ground_truth: str,
+    input_sections: Dict[str, str],
+    evidence_bank: List[Dict],
+    gold_goals: List[str],
+    max_beliefs: int,
+) -> str:
+    sections_text = _compact_sections(input_sections, max_chars_per_section=600)
+    evidence_text = _format_evidence_bank_full(evidence_bank)
+    goals_text = ", ".join(gold_goals) if gold_goals else "(none)"
+    return f"""
+Task: Extract Ground Truth BDI from a complete medical case description.
+
+This is NOT a dialogue turn. This is the full case information from which
+an ideal medical team should derive correct diagnostic reasoning.
+
+Context:
+- case_id: {case_id}
+- stage: {stage}
+- correct_diagnosis: {ground_truth}
+- gold_goals: {goals_text}
+
+Case description:
+{sections_text}
+
+Evidence bank (sentence-level evidence items with IDs):
+{evidence_text}
+
+Constraints:
+1) Intention label MUST be one of: {INTENTION_LABELS}
+2) Extract beliefs that represent clinically significant findings from the case.
+3) Each belief MUST reference 1-2 evidence IDs from the evidence bank.
+4) Beliefs MUST be atomic single clinical assertions.
+5) Do NOT output meta-process beliefs (agreement, disagreement, consensus, etc.).
+6) Maximum {max_beliefs} beliefs. Prioritize the most clinically significant ones.
+7) Do NOT use external medical knowledge not explicitly stated in the case.
+8) Desires should reflect what the diagnostic team should pursue.
+9) Intentions should reflect the expected reasoning flow: analyze evidence, generate hypotheses, refine diagnosis.
+10) extract_confidence should be 1.0 (this is ground truth, not uncertain extraction).
+
+Output JSON schema:
+{{
+  "beliefs": [
+    {{
+      "text": "string - atomic clinical finding from case",
+      "evidence_ids": ["evidence_id_1", "evidence_id_2"],
+      "certainty": 1.0
+    }}
+  ],
+  "desires": [
+    {{
+      "text": "string - what the team should pursue",
+      "desire_type": "diagnosis|test|consensus|other",
+      "priority": "high|medium|low"
+    }}
+  ],
+  "intentions": [
+    {{
+      "intention_label": "one label from allowed set",
+      "rationale_short": "why this intention at this stage"
+    }}
+  ],
+  "extract_confidence": 1.0
+}}
+""".strip()
+
+
+def build_llm_belief_judge_prompt(
+    gt_belief: str,
+    agent_belief: str,
+    diagnosis_context: str = "",
+) -> str:
+    diag_line = ""
+    if diagnosis_context:
+        diag_line = "\nCorrect diagnosis context: {}".format(diagnosis_context)
+    return f"""
+Task: Evaluate whether two clinical statements represent the same medical finding.
+
+Ground Truth belief: "{gt_belief}"
+Agent's belief: "{agent_belief}"{diag_line}
+
+Scoring Criteria:
+- 5: Identical clinical finding (same meaning, possibly rephrased)
+- 4: Very close (same clinical essence, minor detail difference)
+- 3: Related but different clinical finding (same domain, different aspect)
+- 2: Loosely related (tangentially connected)
+- 0: Completely different or contradictory
+
+Output JSON:
+{{"score": 5, "reason": "one short sentence"}}
+""".strip()
+
+
+def build_llm_desire_judge_prompt(
+    gt_desire: str,
+    agent_desire: str,
+) -> str:
+    return f"""
+Task: Evaluate whether two diagnostic goals represent the same intent.
+
+Ground Truth desire: "{gt_desire}"
+Agent's desire: "{agent_desire}"
+
+Scoring Criteria:
+- 5: Identical goal (same intent, possibly rephrased)
+- 4: Very close (same essence, minor difference)
+- 3: Related but different goal
+- 2: Loosely related
+- 0: Completely different
+
+Output JSON:
+{{"score": 5, "reason": "one short sentence"}}
+""".strip()
+
+
+def build_gt_belief_semantic_judge_prompt(
+    case_id: str,
+    stage: str,
+    belief_text: str,
+    evidence_items: List[Dict[str, str]],
+    gold_goals: List[str],
+) -> str:
+    evidence_lines = _format_evidence_context(evidence_items)
+    goals_text = ", ".join(gold_goals) if gold_goals else "(none)"
+    return f"""
+Task: Judge the semantic quality of one Ground Truth clinical belief.
+
+Constraints:
+- Use only the provided evidence snippets and case goals.
+- Do not use outside medical knowledge to infer unstated support.
+- supported_by_evidence = 1 only if the cited evidence directly supports the belief.
+- atomic = 1 only if the belief expresses one clinical finding/assertion.
+- meta_belief = 1 if the belief is about discussion/process/team/consensus rather than patient state.
+- requires_external_knowledge = 1 if the belief would need unstated medical background knowledge to justify.
+- clinically_significant = 1 only if the belief is clinically meaningful for diagnosis/testing.
+
+Context:
+- case_id: {case_id}
+- stage: {stage}
+- gold_goals: {goals_text}
+
+Belief:
+"{belief_text}"
+
+Cited evidence:
+{evidence_lines}
+
+Output JSON:
+{{
+  "supported_by_evidence": 0,
+  "atomic": 1,
+  "meta_belief": 0,
+  "requires_external_knowledge": 0,
+  "clinically_significant": 1,
+  "reason_short": "one short sentence",
+  "confidence": 0.0
+}}
+""".strip()
+
+
+def build_gt_intention_case_judge_prompt(
+    case_id: str,
+    stage: str,
+    gold_goals: List[str],
+    intentions: List[Dict[str, str]],
+) -> str:
+    goals_text = ", ".join(gold_goals) if gold_goals else "(none)"
+    if intentions:
+        intention_lines = "\n".join(
+            "- {}{}".format(
+                item.get("intention_label", ""),
+                ": {}".format(item.get("rationale_short")) if item.get("rationale_short") else "",
+            )
+            for item in intentions
+        )
+    else:
+        intention_lines = "(none)"
+    return f"""
+Task: Judge whether this Ground Truth intention sequence is a reasonable ideal diagnostic workflow for the case stage.
+
+Constraints:
+- Focus on workflow reasonableness, not just label validity.
+- Use the gold goals and stage to judge whether the sequence makes sense.
+- valid_transition_ratio should reflect how much of the sequence follows a plausible diagnostic progression.
+- intention_reasonableness_score should be in [0,1].
+- issues should list short problems, or be an empty list if none.
+
+Context:
+- case_id: {case_id}
+- stage: {stage}
+- gold_goals: {goals_text}
+
+Intentions:
+{intention_lines}
+
+Output JSON:
+{{
+  "intention_reasonableness_score": 0.0,
+  "valid_transition_ratio": 0.0,
+  "issues": ["short issue"],
+  "reason_short": "one short sentence"
+}}
+""".strip()
+
+
+def build_agent_belief_semantic_judge_prompt(
+    case_id: str,
+    stage: str,
+    belief_text: str,
+    evidence_items: List[Dict[str, str]],
+    gold_goals: List[str],
+) -> str:
+    evidence_lines = _format_evidence_context(evidence_items)
+    goals_text = ", ".join(gold_goals) if gold_goals else "(none)"
+    return f"""
+Task: Judge the semantic quality of one agent-extracted clinical belief.
+
+Constraints:
+- Use only the provided evidence snippets and case goals.
+- Do not use outside medical knowledge to infer unstated support.
+- supported_by_evidence = 1 only if the cited evidence directly supports the belief.
+- atomic = 1 only if the belief expresses one clinical finding/assertion.
+- meta_belief = 1 if the belief is about discussion/process/team/consensus rather than patient state.
+- requires_external_knowledge = 1 if the belief would need unstated medical background knowledge to justify.
+- clinically_significant = 1 only if the belief is clinically meaningful for diagnosis/testing.
+
+Context:
+- case_id: {case_id}
+- stage: {stage}
+- gold_goals: {goals_text}
+
+Belief:
+"{belief_text}"
+
+Cited evidence:
+{evidence_lines}
+
+Output JSON:
+{{
+  "supported_by_evidence": 0,
+  "atomic": 1,
+  "meta_belief": 0,
+  "requires_external_knowledge": 0,
+  "clinically_significant": 1,
+  "reason_short": "one short sentence",
+  "confidence": 0.0
+}}
+""".strip()
+
+
+def build_agent_intention_case_judge_prompt(
+    case_id: str,
+    stage: str,
+    gold_goals: List[str],
+    intentions: List[Dict[str, str]],
+) -> str:
+    goals_text = ", ".join(gold_goals) if gold_goals else "(none)"
+    if intentions:
+        intention_lines = "\n".join(
+            "- {}".format(item.get("intention_label", ""))
+            for item in intentions
+        )
+    else:
+        intention_lines = "(none)"
+    return f"""
+Task: Judge whether this agent intention sequence is a reasonable diagnostic workflow for the case stage.
+
+Constraints:
+- Focus on workflow reasonableness, not just label validity.
+- Use the gold goals and stage to judge whether the sequence makes sense.
+- valid_transition_ratio should reflect how much of the sequence follows a plausible diagnostic progression.
+- intention_reasonableness_score should be in [0,1].
+- issues should list short problems, or be an empty list if none.
+
+Context:
+- case_id: {case_id}
+- stage: {stage}
+- gold_goals: {goals_text}
+
+Intentions:
+{intention_lines}
+
+Output JSON:
+{{
+  "intention_reasonableness_score": 0.0,
+  "valid_transition_ratio": 0.0,
+  "issues": ["short issue"],
+  "reason_short": "one short sentence"
 }}
 """.strip()

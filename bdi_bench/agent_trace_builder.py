@@ -64,7 +64,9 @@ def _normalize_name_for_match(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", (name or "").lower()).strip()
 
 
-def _extract_explicit_receivers(content: str, sender_id: str, agents: Sequence[str]) -> List[str]:
+def _extract_explicit_receivers(
+    content: str, sender_id: str, agents: Sequence[str]
+) -> List[str]:
     """R1: 显式命名 receiver 识别（Doctor0 / Supervisor / 下划线变体）。"""
     text = (content or "").lower()
     receivers: List[str] = []
@@ -88,7 +90,9 @@ def _extract_explicit_receivers(content: str, sender_id: str, agents: Sequence[s
     return deduped
 
 
-def _extract_specialty_receivers(content: str, sender_id: str, agents: Sequence[str], sender_role: str) -> List[str]:
+def _extract_specialty_receivers(
+    content: str, sender_id: str, agents: Sequence[str], sender_role: str
+) -> List[str]:
     """R3: Supervisor 在提问/请求语境下，按专科关键词定向 receiver。"""
     if sender_role.lower() != "supervisor":
         return []
@@ -136,7 +140,9 @@ def _infer_receivers(
     if not others:
         return [], "single_agent", 1.0
 
-    explicit = _extract_explicit_receivers(content=content, sender_id=sender_id, agents=agents)
+    explicit = _extract_explicit_receivers(
+        content=content, sender_id=sender_id, agents=agents
+    )
     if explicit:
         return explicit, "explicit_name", 0.95
 
@@ -153,13 +159,19 @@ def _infer_receivers(
     if specialty:
         return specialty, "specialty_target", 0.80
 
-    if prev_nonself_speaker and prev_nonself_speaker != sender_id and prev_nonself_speaker in others:
+    if (
+        prev_nonself_speaker
+        and prev_nonself_speaker != sender_id
+        and prev_nonself_speaker in others
+    ):
         return [prev_nonself_speaker], "previous_nonself_fallback", 0.65
 
     return others, "broadcast_fallback", 0.50
 
 
-def _extract_json_key_case_insensitive(obj: Dict, target_keys: Sequence[str]) -> Optional[object]:
+def _extract_json_key_case_insensitive(
+    obj: Dict, target_keys: Sequence[str]
+) -> Optional[object]:
     """从 JSON 对象中做大小写不敏感键查找。"""
     norm = {str(k).strip().lower(): v for k, v in obj.items()}
     for key in target_keys:
@@ -195,7 +207,15 @@ def _extract_unresolved_disagreements(content: str) -> List[str]:
         lowered = stripped.lower()
         if not stripped:
             continue
-        if any(k in lowered for k in ("disagreement", "uncertainty", "not in consensus", "not terminated")):
+        if any(
+            k in lowered
+            for k in (
+                "disagreement",
+                "uncertainty",
+                "not in consensus",
+                "not terminated",
+            )
+        ):
             out.append(stripped[:240])
 
     # Keep a compact disagreement signature per turn for auditability.
@@ -212,7 +232,9 @@ def _extract_unresolved_disagreements(content: str) -> List[str]:
     return deduped
 
 
-def _extract_achieved_goals(content: str, intention_label: str, stage: str) -> List[str]:
+def _extract_achieved_goals(
+    content: str, intention_label: str, stage: str
+) -> List[str]:
     """推断本 turn 达成的 goals。
 
     口径：
@@ -222,11 +244,15 @@ def _extract_achieved_goals(content: str, intention_label: str, stage: str) -> L
     text = (content or "").lower()
     goals: Set[str] = set()
 
-    if any(k in text for k in ("most likely diagnosis", "final diagnosis", "diagnosis")):
+    if any(
+        k in text for k in ("most likely diagnosis", "final diagnosis", "diagnosis")
+    ):
         goals.add("produce_most_likely_diagnosis")
     if any(k in text for k in ("differential diagnosis", "differential")):
         goals.add("produce_differential_diagnoses")
-    if stage == "inital" and any(k in text for k in ("recommended tests", "recommend tests", "test plan")):
+    if stage == "inital" and any(
+        k in text for k in ("recommended tests", "recommend tests", "test plan")
+    ):
         goals.add("propose_recommended_tests")
 
     if intention_label == "finalization" and not goals:
@@ -245,15 +271,27 @@ def _select_supported_beliefs(row: Dict, support_labels: Set[str]) -> List[Dict]
         label = str(belief.get("belief_support") or "").strip().lower()
         if label not in support_labels:
             continue
+        text = str(belief.get("text") or "").strip()
+        if not text:
+            continue
         concept_id = str(belief.get("concept_id") or "").strip()
         if not concept_id:
-            concept_id = make_concept_id(str(belief.get("text") or ""))
-        ev_ids = [str(eid) for eid in (belief.get("verified_evidence_ids") or []) if isinstance(eid, str)]
+            concept_id = make_concept_id(text)
+        ev_ids = [
+            str(eid)
+            for eid in (belief.get("verified_evidence_ids") or [])
+            if isinstance(eid, str)
+        ]
         if not ev_ids:
-            ev_ids = [str(eid) for eid in (belief.get("candidate_evidence_ids") or []) if isinstance(eid, str)]
+            ev_ids = [
+                str(eid)
+                for eid in (belief.get("candidate_evidence_ids") or [])
+                if isinstance(eid, str)
+            ]
         out.append(
             {
                 "belief_id": str(belief.get("belief_id") or ""),
+                "text": text,
                 "concept_id": concept_id,
                 "evidence_ids": ev_ids,
                 "support_label": label,
@@ -290,7 +328,9 @@ def _first_intention_label(row: Dict) -> str:
     return label or "other"
 
 
-def _next_turn_id_by_speaker(rows: Sequence[Dict], start_idx: int, speaker_id: str) -> int:
+def _next_turn_id_by_speaker(
+    rows: Sequence[Dict], start_idx: int, speaker_id: str
+) -> int:
     """给 edge 填 dst_turn_id：指向 receiver 下一次发言 turn；若无则回指 src。"""
     src_turn_id = int(rows[start_idx].get("turn_id") or (start_idx + 1))
     for j in range(start_idx + 1, len(rows)):
@@ -299,7 +339,9 @@ def _next_turn_id_by_speaker(rows: Sequence[Dict], start_idx: int, speaker_id: s
     return src_turn_id
 
 
-def _iter_grouped_by_run(rows: Iterable[Dict]) -> Iterable[Tuple[Tuple[str, str, str], List[Dict]]]:
+def _iter_grouped_by_run(
+    rows: Iterable[Dict],
+) -> Iterable[Tuple[Tuple[str, str, str], List[Dict]]]:
     """把全量行按 (run_id, case_id, stage) 分组，组内按 turn_id 排序。"""
     grouped: Dict[Tuple[str, str, str], List[Dict]] = defaultdict(list)
     for row in rows:
@@ -317,7 +359,9 @@ def build_agent_traces(
     support_labels: Sequence[str] = ("supported",),
 ) -> Dict:
     """主入口：把 verified turn 记录构建为 sidecar agent trace JSONL。"""
-    support_label_set = {str(x).strip().lower() for x in support_labels if str(x).strip()}
+    support_label_set = {
+        str(x).strip().lower() for x in support_labels if str(x).strip()
+    }
     if not support_label_set:
         support_label_set = {"supported"}
 
@@ -337,7 +381,9 @@ def build_agent_traces(
         # case 上下文来自 bdi_cases（证据库、gold goals）
         case = case_idx.get((case_id, stage), {})
         evidence_bank = case.get("evidence_bank") or []
-        evidence_ids = [str(ev.get("evidence_id")) for ev in evidence_bank if ev.get("evidence_id")]
+        evidence_ids = [
+            str(ev.get("evidence_id")) for ev in evidence_bank if ev.get("evidence_id")
+        ]
         gold_goals = [str(g) for g in (case.get("gold_goals") or []) if str(g).strip()]
 
         # 按真实发言顺序建立 agent 列表，避免字典顺序带来的不稳定。
@@ -370,15 +416,23 @@ def build_agent_traces(
                 prev_nonself_speaker=prev_nonself_speaker,
             )
             infer_counter[infer_method] += 1
-            if infer_method not in {"group_broadcast_keyword", "broadcast_fallback", "single_agent"}:
+            if infer_method not in {
+                "group_broadcast_keyword",
+                "broadcast_fallback",
+                "single_agent",
+            }:
                 non_broadcast_turn_count += 1
 
             # 从 verified row 填充 BDI 状态
             intention_label = _first_intention_label(row)
-            beliefs_supported = _select_supported_beliefs(row=row, support_labels=support_label_set)
+            beliefs_supported = _select_supported_beliefs(
+                row=row, support_labels=support_label_set
+            )
             desires = _normalize_desires(row)
             unresolved = _extract_unresolved_disagreements(content)
-            achieved_goals = _extract_achieved_goals(content=content, intention_label=intention_label, stage=stage)
+            achieved_goals = _extract_achieved_goals(
+                content=content, intention_label=intention_label, stage=stage
+            )
             achieved_goals_union.update(achieved_goals)
 
             # turn 级 sidecar 记录：后续 16 指标都从这里读取
@@ -401,7 +455,9 @@ def build_agent_traces(
                     },
                     "achieved_goals": achieved_goals,
                     "verified_evidence_ids": [
-                        str(eid) for eid in (row.get("verified_evidence_ids") or []) if isinstance(eid, str)
+                        str(eid)
+                        for eid in (row.get("verified_evidence_ids") or [])
+                        if isinstance(eid, str)
                     ],
                 }
             )
@@ -411,7 +467,9 @@ def build_agent_traces(
                 edge = {
                     "edge_id": "{}:t{}:{}".format(run_id, turn_id, receiver),
                     "src_turn_id": turn_id,
-                    "dst_turn_id": _next_turn_id_by_speaker(rows=rows, start_idx=idx, speaker_id=receiver),
+                    "dst_turn_id": _next_turn_id_by_speaker(
+                        rows=rows, start_idx=idx, speaker_id=receiver
+                    ),
                     "sender_id": sender,
                     "receiver_id": receiver,
                     "edge_type": "addressed_to",
@@ -438,8 +496,12 @@ def build_agent_traces(
         # 数据存在性标记：仅用于评测输入准备，不做任何评分判断
         has_supported_beliefs = any(t["bdi_state"]["beliefs_supported"] for t in turns)
         has_desires = any(t["bdi_state"]["desires"] for t in turns)
-        has_intentions = any(t["bdi_state"]["intention_label"] != "other" for t in turns)
-        has_unresolved = any(t["conflict_state"]["unresolved_disagreements"] for t in turns)
+        has_intentions = any(
+            t["bdi_state"]["intention_label"] != "other" for t in turns
+        )
+        has_unresolved = any(
+            t["conflict_state"]["unresolved_disagreements"] for t in turns
+        )
         has_achieved_goals = bool(achieved_goals_union)
 
         trace = {
