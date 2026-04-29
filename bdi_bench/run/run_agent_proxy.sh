@@ -55,6 +55,16 @@ SESSION_API_KEYS=(
     "zhongzhuan-deepseek-v3.2-018"
     "zhongzhuan-deepseek-v3.2-019"
     "zhongzhuan-deepseek-v3.2-020"
+    "zhongzhuan-deepseek-v3.2-021"
+    "zhongzhuan-deepseek-v3.2-022"
+    "zhongzhuan-deepseek-v3.2-023"
+    "zhongzhuan-deepseek-v3.2-024"
+    "zhongzhuan-deepseek-v3.2-025"
+    "zhongzhuan-deepseek-v3.2-026"
+    "zhongzhuan-deepseek-v3.2-027"
+    "zhongzhuan-deepseek-v3.2-028"
+    "zhongzhuan-deepseek-v3.2-029"
+    "zhongzhuan-deepseek-v3.2-030"
 )
 AGENT_EXTRACT_API_KEYS=("${SESSION_API_KEYS[@]}")
 
@@ -63,16 +73,36 @@ AGENT_EXTRACT_API_KEYS=("${SESSION_API_KEYS[@]}")
 # - judge 阶段默认使用你给的 judge-deepseek-001 到 010
 # - 如果你删成空数组，代码会自动复用 AGENT_EXTRACT_API_KEYS
 AGENT_JUDGE_API_KEYS=(
-    "judge-deepseek-001"
-    "judge-deepseek-002"
-    "judge-deepseek-003"
-    "judge-deepseek-004"
-    "judge-deepseek-005"
-    "judge-deepseek-006"
-    "judge-deepseek-007"
-    "judge-deepseek-008"
-    "judge-deepseek-009"
-    "judge-deepseek-010"
+    "zhongzhuan-deepseek-v3.2-001"
+    "zhongzhuan-deepseek-v3.2-002"
+    "zhongzhuan-deepseek-v3.2-003"
+    "zhongzhuan-deepseek-v3.2-004"
+    "zhongzhuan-deepseek-v3.2-005"
+    "zhongzhuan-deepseek-v3.2-006"
+    "zhongzhuan-deepseek-v3.2-007"
+    "zhongzhuan-deepseek-v3.2-008"
+    "zhongzhuan-deepseek-v3.2-009"
+    "zhongzhuan-deepseek-v3.2-010"
+    "zhongzhuan-deepseek-v3.2-011"
+    "zhongzhuan-deepseek-v3.2-012"
+    "zhongzhuan-deepseek-v3.2-013"
+    "zhongzhuan-deepseek-v3.2-014"
+    "zhongzhuan-deepseek-v3.2-015"
+    "zhongzhuan-deepseek-v3.2-016"
+    "zhongzhuan-deepseek-v3.2-017"
+    "zhongzhuan-deepseek-v3.2-018"
+    "zhongzhuan-deepseek-v3.2-019"
+    "zhongzhuan-deepseek-v3.2-020"
+    "zhongzhuan-deepseek-v3.2-021"
+    "zhongzhuan-deepseek-v3.2-022"
+    "zhongzhuan-deepseek-v3.2-023"
+    "zhongzhuan-deepseek-v3.2-024"
+    "zhongzhuan-deepseek-v3.2-025"
+    "zhongzhuan-deepseek-v3.2-026"
+    "zhongzhuan-deepseek-v3.2-027"
+    "zhongzhuan-deepseek-v3.2-028"
+    "zhongzhuan-deepseek-v3.2-029"
+    "zhongzhuan-deepseek-v3.2-030"
 )
 
 # ======================================================================
@@ -111,13 +141,13 @@ AGENT_MAX_BELIEFS_PER_TURN="${AGENT_MAX_BELIEFS_PER_TURN:-6}"
 # AGENT_BELIEF_MIN_OVERLAP:
 # - belief 与 evidence 的最小 overlap 阈值
 # - 越高越严格，belief 会更少
-AGENT_BELIEF_MIN_OVERLAP="${AGENT_BELIEF_MIN_OVERLAP:-0.50}"
+AGENT_BELIEF_MIN_OVERLAP="${AGENT_BELIEF_MIN_OVERLAP:-0.55}"
 # AGENT_EVIDENCE_CONTEXT_TOP_K:
 # - 抽取 prompt 注入多少条 evidence 候选
-AGENT_EVIDENCE_CONTEXT_TOP_K="${AGENT_EVIDENCE_CONTEXT_TOP_K:-8}"
+AGENT_EVIDENCE_CONTEXT_TOP_K="${AGENT_EVIDENCE_CONTEXT_TOP_K:-12}"
 # AGENT_CANDIDATE_TOP_K:
 # - verify 阶段最多检查多少条 evidence 候选
-AGENT_CANDIDATE_TOP_K="${AGENT_CANDIDATE_TOP_K:-8}"
+AGENT_CANDIDATE_TOP_K="${AGENT_CANDIDATE_TOP_K:-10}"
 # AGENT_SUPPORT_TAU:
 # - verification score 达到多少算 supported
 AGENT_SUPPORT_TAU="${AGENT_SUPPORT_TAU:-0.70}"

@@ -1,0 +1,209 @@
+# Agent Proxy Summary 指标计算
+
+- 来源与流程
+  - run_agent_proxy.sh
+    - 并行执行 agent_extract
+    - 并行执行 agent_proxy
+    - 合并 batch 输出
+    - 调用 summarize_agent_semantics
+    - 调用 evaluate_agent_proxy
+  - 主要输入文件
+    - agent_extract/bdi_verified_from_output.jsonl
+      - 抽取后并经过 evidence 验证的 turn 和 belief
+    - agent_proxy/semantic_case.jsonl
+      - semantic judge 对每个 case 的评估结果
+    - agent_proxy/agent_proxy_case.jsonl
+      - 每个 case 的 proxy 指标
+    - agent_proxy/agent_proxy_summary.json
+      - 所有 case 平均后的最终汇总
+  - 聚合方式
+    - 按 case_id 和 stage 分组
+    - 每个 case 内先计算一组指标
+    - 最后对所有 case 的同名指标取平均
+    - 分母为 0 时结果为 0.0
+
+- 基础统计
+  - cases
+    - 含义
+      - 参与聚合的 case 数量
+      - 实际分组单位是 case_id + stage
+    - 示例
+      - cases = 30 表示最终汇总了 30 个 case 级结果
+
+- 抽取与解析质量
+  - schema_valid_rate
+    - 公式
+      - 字段完整的 turn 数 / turn 总数
+    - 字段来源
+      - REQUIRED_VERIFIED_FIELDS
+    - 反映
+      - 输出 JSON 是否符合预期 schema
+  - parser_success_rate
+    - 公式
+      - parser_status 为 success 的 turn 数 / turn 总数
+    - 反映
+      - LLM 抽取结果是否成功解析
+  - retry_avg_per_turn
+    - 公式
+      - retry_count 总和 / turn 总数
+    - 反映
+      - 平均每个 turn 需要重试多少次
+  - json_repair_rate
+    - 公式
+      - json_repair_applied 为 true 的 turn 数 / turn 总数
+    - 反映
+      - 有多少 turn 的 JSON 需要修复后才能解析
+
+- Belief Evidence 验证指标
+  - evidence_link_rate
+    - 公式
+      - 有 verified_evidence_ids 的 belief 数 / belief 总数
+    - 反映
+      - belief 是否能链接到 evidence bank 中的证据
+  - supported_belief_rate
+    - 公式
+      - belief_support 为 supported 的 belief 数 / belief 总数
+    - 判定
+      - verification_score >= support_tau
+    - 默认阈值
+      - support_tau = 0.70
+  - partial_belief_rate
+    - 公式
+      - belief_support 为 partial 的 belief 数 / belief 总数
+    - 判定
+      - partial_tau <= verification_score < support_tau
+    - 默认阈值
+      - partial_tau = 0.45
+  - unsupported_belief_rate
+    - 公式
+      - belief_support 为 unsupported 的 belief 数 / belief 总数
+    - 判定
+      - verification_score < partial_tau
+  - mean_verification_score
+    - 公式
+      - 所有 belief 的 verification_score 平均值
+    - lexical verify 模式
+      - belief 文本与候选 evidence sentence 的最大 lexical overlap
+    - llm verify 模式
+      - LLM verifier 返回的 score
+
+- Belief 数量与过滤
+  - raw_belief_mean
+    - 公式
+      - belief_count_raw 总和 / turn 总数
+    - 含义
+      - LLM 原始抽取并 atomize 后的 belief 平均数量
+  - kept_belief_mean
+    - 公式
+      - belief_count_kept 总和 / turn 总数
+    - 含义
+      - 过滤、去重、截断后保留的 belief 平均数量
+  - belief_drop_rate
+    - 公式
+      - (raw_total - kept_total) / raw_total
+    - 含义
+      - 原始 belief 中被丢弃的比例
+  - meta_belief_drop_rate
+    - 公式
+      - 因 meta_belief 丢弃的 belief 数 / raw_total
+    - 含义
+      - 有多少 belief 因为是元认知或流程性表达被过滤
+  - low_overlap_drop_rate
+    - 公式
+      - 因 low_overlap 丢弃的 belief 数 / raw_total
+    - 含义
+      - 有多少 belief 因为与 evidence overlap 不足被过滤
+  - 常见丢弃原因
+    - no_evidence_id
+      - 没有可用 evidence id
+    - meta_belief
+      - 属于 meta belief
+    - low_overlap
+      - 与 evidence overlap 低于阈值
+    - max_beliefs_per_turn 截断
+      - 超过每个 turn 最大保留 belief 数
+
+- Intention 指标
+  - transition_valid_rate
+    - 公式
+      - 合法相邻 intention transition 数 / transition 总数
+    - 判定依据
+      - ALLOWED_TRANSITIONS
+    - invalid 条件
+      - 前后任一 label 是 other
+      - 相邻 label pair 不在 ALLOWED_TRANSITIONS 中
+    - 反映
+      - agent 推理流程是否符合预设诊断工作流
+  - intention_other_rate
+    - 公式
+      - intention_label 为 other 的数量 / 有 intention label 的 turn 数
+    - 反映
+      - intention 是否经常无法归入预定义类别
+
+- Semantic Judge 指标
+  - 来源
+    - agent_proxy/semantic_case.jsonl
+    - 每个 belief 由 rule 或 LLM semantic judge 评估
+  - mean_support_rate
+    - 公式
+      - supported_by_evidence 的平均值
+    - 含义
+      - semantic judge 认为 belief 被 evidence 支撑的比例
+  - mean_atomic_rate
+    - 公式
+      - atomic 的平均值
+    - 含义
+      - belief 是否足够原子化
+  - mean_meta_rate
+    - 公式
+      - meta_belief 的平均值
+    - 含义
+      - belief 中仍有多少是 meta belief
+  - mean_external_knowledge_rate
+    - 公式
+      - requires_external_knowledge 的平均值
+    - 含义
+      - belief 是否依赖 evidence bank 之外的外部知识
+  - mean_clinically_significant_rate
+    - 公式
+      - clinically_significant 的平均值
+    - 含义
+      - belief 是否具有临床意义
+  - mean_intention_reasonableness_score
+    - 公式
+      - 每个 case 的 intention_reasonableness_score 平均值
+    - 含义
+      - semantic judge 对整体 intention 合理性的评分
+
+- 特殊字段
+  - agent_gt_belief_ratio_mean
+    - 当前 agent_proxy_eval 中的情况
+      - 每个 case 的 agent_gt_belief_ratio 被设置为 None
+      - summary 中没有可平均值时返回 0.0
+    - 注意
+      - 这个 0.0 不代表 agent belief 与 GT 的真实比例是 0
+      - 只是当前 agent_proxy 阶段没有实际计算这个字段
+
+- 示例结果解读
+  - schema_valid_rate = 1.0
+    - 所有 turn 都包含必要字段
+  - parser_success_rate = 1.0
+    - 所有 turn 都解析成功
+  - evidence_link_rate = 0.92734
+    - 平均到 case 后，大约 92.7% 的 belief 链接到了 evidence
+  - supported_belief_rate = 0.736416
+    - 平均到 case 后，大约 73.6% 的 belief 被判定为 supported
+  - partial_belief_rate = 0.190924
+    - 平均到 case 后，大约 19.1% 的 belief 被判定为 partial
+  - unsupported_belief_rate = 0.07266
+    - 平均到 case 后，大约 7.3% 的 belief 被判定为 unsupported
+  - belief_drop_rate = 0.423951
+    - 平均到 case 后，大约 42.4% 的原始 belief 被过滤掉
+  - low_overlap_drop_rate = 0.3832
+    - belief 被过滤的主要原因是 evidence overlap 不足
+  - transition_valid_rate = 0.421111
+    - 平均到 case 后，约 42.1% 的相邻 intention 转移符合预设规则
+  - mean_intention_reasonableness_score = 0.008333
+    - semantic judge 认为 intention 合理性非常低
+  - agent_gt_belief_ratio_mean = 0.0
+    - 当前阶段未实际计算 GT belief ratio
