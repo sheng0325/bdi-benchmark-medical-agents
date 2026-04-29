@@ -1,6 +1,6 @@
 import pytest
 
-from bdi_bench.bdi_comparator import compare_gt_agent_bdi
+from bdi_bench.bdi_comparator import _extract_agent_bdi_from_trace, compare_gt_agent_bdi
 from bdi_bench.llm_client import LLMConfig
 
 
@@ -113,3 +113,44 @@ def test_compare_intention_alignment_remains_rule_based(
         "consensus_building",
     ]
     assert result["metrics"]["IT_align"] == pytest.approx(1 / 3)
+
+
+def test_extract_agent_bdi_ignores_initial_prompt_turn():
+    trace = {
+        "turns": [
+                {
+                    "turn_id": 1,
+                    "sender_id": "Admin",
+                    "sender_role": "admin",
+                    "bdi_state": {
+                        "beliefs_supported": [
+                            {"belief_id": "prompt_b1", "text": "Case prompt finding"}
+                        ],
+                        "desires": [
+                            {"desire_id": "prompt_d1", "text": "Ask agents to diagnose"}
+                        ],
+                        "intention_label": "frame_problem",
+                },
+            },
+            {
+                "turn_id": 2,
+                "sender_id": "Doctor0",
+                "sender_role": "doctor",
+                "bdi_state": {
+                    "beliefs_supported": [
+                        {"belief_id": "agent_b1", "text": "Agent-supported finding"}
+                    ],
+                    "desires": [
+                        {"desire_id": "agent_d1", "text": "Refine diagnosis"}
+                    ],
+                    "intention_label": "hypothesis_generation",
+                },
+            },
+        ]
+    }
+
+    extracted = _extract_agent_bdi_from_trace(trace)
+
+    assert [belief["belief_id"] for belief in extracted["beliefs"]] == ["agent_b1"]
+    assert [desire["desire_id"] for desire in extracted["desires"]] == ["agent_d1"]
+    assert extracted["intentions"] == [{"intention_label": "hypothesis_generation"}]

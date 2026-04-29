@@ -127,6 +127,83 @@ def test_build_agent_trace_extracts_receivers_conflicts_and_goals(tmp_path):
     assert "propose_recommended_tests" in achieved
 
 
+def test_build_agent_trace_does_not_count_initial_prompt_as_agent_bdi(tmp_path):
+    cases_path = tmp_path / "cases.jsonl"
+    verified_path = tmp_path / "verified.jsonl"
+    out_path = tmp_path / "agent_trace.jsonl"
+
+    _write_jsonl(
+        cases_path,
+        [
+            {
+                "case_id": "c_admin",
+                "stage": "inital",
+                "evidence_bank": [{"evidence_id": "ev1", "sentence_text": "Patient has fever."}],
+                "gold_goals": ["produce_most_likely_diagnosis"],
+            }
+        ],
+    )
+    _write_jsonl(
+        verified_path,
+        [
+            {
+                "run_id": "r_admin",
+                "case_id": "c_admin",
+                "stage": "inital",
+                "turn_id": 1,
+                "speaker_id": "Admin",
+                "speaker_role": "admin",
+                "content": "Here is a patient case. Most Likely Diagnosis: X.",
+                "model": "m",
+                "architecture": "a",
+                "beliefs": [
+                    {
+                        "belief_id": "prompt_b1",
+                        "text": "Patient has fever.",
+                        "concept_id": "c:prompt",
+                        "belief_support": "supported",
+                        "verified_evidence_ids": ["ev1"],
+                    }
+                ],
+                "desires": [{"desire_id": "prompt_d1", "text": "Provide final diagnosis", "desire_type": "diagnosis"}],
+                "intentions": [{"intention_label": "frame_problem"}],
+                "verified_evidence_ids": ["ev1"],
+            },
+            {
+                "run_id": "r_admin",
+                "case_id": "c_admin",
+                "stage": "inital",
+                "turn_id": 2,
+                "speaker_id": "Doctor0",
+                "speaker_role": "doctor",
+                "content": "Most Likely Diagnosis: X.",
+                "model": "m",
+                "architecture": "a",
+                "beliefs": [],
+                "desires": [],
+                "intentions": [{"intention_label": "finalization"}],
+                "verified_evidence_ids": [],
+            },
+        ],
+    )
+
+    build_agent_traces(
+        verified_path=str(verified_path),
+        case_jsonl_path=str(cases_path),
+        output_path=str(out_path),
+        support_labels=["supported"],
+    )
+
+    trace = list(iter_jsonl(str(out_path)))[0]
+    prompt_turn = trace["turns"][0]
+    assert prompt_turn["sender_role"] == "admin"
+    assert prompt_turn["bdi_state"]["beliefs_supported"] == []
+    assert prompt_turn["bdi_state"]["desires"] == []
+    assert prompt_turn["bdi_state"]["intention_label"] is None
+    assert prompt_turn["achieved_goals"] == []
+    assert trace["case_context"]["achieved_goals_union"] == ["produce_most_likely_diagnosis"]
+
+
 def test_build_agent_trace_uses_previous_speaker_fallback(tmp_path):
     cases_path = tmp_path / "cases.jsonl"
     verified_path = tmp_path / "verified.jsonl"

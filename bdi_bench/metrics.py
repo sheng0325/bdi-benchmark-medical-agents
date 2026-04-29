@@ -11,6 +11,7 @@ from collections import Counter, defaultdict
 from statistics import mean, pstdev
 from typing import Dict, Iterable, List, Sequence, Set, Tuple
 
+from .agent_turns import agent_dialogue_turns
 from .constants import INTENTION_LABELS
 from .io_utils import iter_jsonl, write_json, write_jsonl
 from .text_utils import make_concept_id
@@ -135,7 +136,10 @@ def _unresolved_set(turn: Dict) -> Set[str]:
 
 def _compute_case_metrics(trace: Dict) -> Dict:
     """计算单 case 的全部 16 指标。"""
-    turns = sorted(trace.get("turns") or [], key=lambda x: int(x.get("turn_id") or 0))
+    turns = sorted(
+        agent_dialogue_turns(trace.get("turns") or []),
+        key=lambda x: int(x.get("turn_id") or 0),
+    )
     t_count = len(turns)
     short_trace = t_count < 2
 
@@ -143,9 +147,9 @@ def _compute_case_metrics(trace: Dict) -> Dict:
         (trace.get("case_context") or {}).get("evidence_bank_ids") or []
     )
     gold_goals = set((trace.get("case_context") or {}).get("gold_goals") or [])
-    achieved_goals = set(
-        (trace.get("case_context") or {}).get("achieved_goals_union") or []
-    )
+    achieved_goals: Set[str] = set()
+    for turn in turns:
+        achieved_goals.update(str(goal) for goal in (turn.get("achieved_goals") or []))
 
     belief_concepts_union: Set[str] = set()
     belief_evidence_union: Set[str] = set()

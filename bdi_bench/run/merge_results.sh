@@ -193,6 +193,7 @@ import sys
 pattern = '$PATTERN'
 output_path = '$OUTPUT'
 dry_run = $DRY_RUN
+merge_type = '$TYPE'
 
 batch_files = sorted(glob.glob(pattern))
 if not batch_files:
@@ -215,7 +216,16 @@ for f in batch_files:
     with open(f) as fp:
         for line in fp:
             row = json.loads(line)
-            key = f\"{row.get('case_id')}|{row.get('stage')}\"
+            if merge_type in {'agent_raw_traces', 'agent_extracted', 'agent_verified'}:
+                key = '|'.join([
+                    str(row.get('run_id')),
+                    str(row.get('case_id')),
+                    str(row.get('stage')),
+                    str(row.get('turn_id')),
+                    str(row.get('speaker_id')),
+                ])
+            else:
+                key = f\"{row.get('case_id')}|{row.get('stage')}\"
             if key not in seen_keys:
                 seen_keys.add(key)
                 all_rows.append(row)

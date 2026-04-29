@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Optional, Sequence, Set
 
 from tqdm import tqdm
 
-from .agent_trace_builder import _select_supported_beliefs
+from .agent_turns import agent_dialogue_turns, is_prompt_turn
 from .constants import GT_COMPARISON_DEFAULTS, INTENTION_LABELS
 from .gt_quality_eval import (
     _as_binary_flag,
@@ -102,9 +102,11 @@ def _verified_hard_check_case(
     evidence_lookup = _evidence_lookup(case)
     reasons: List[str] = []
 
-    if not verified_rows:
+    agent_verified_rows = [row for row in verified_rows if not is_prompt_turn(row)]
+
+    if not agent_verified_rows:
         reasons.append("missing_verified_rows")
-    for row in verified_rows:
+    for row in agent_verified_rows:
         if not _schema_valid(row):
             reasons.append("missing_verified_fields")
         if str(row.get("parser_status") or "") != "success":
@@ -124,7 +126,7 @@ def _verified_hard_check_case(
                 reasons.append("invalid_evidence_id")
 
     beliefs = []
-    for turn in trace.get("turns") or []:
+    for turn in agent_dialogue_turns(trace.get("turns") or []):
         beliefs.extend((turn.get("bdi_state") or {}).get("beliefs_supported") or [])
         label = str(((turn.get("bdi_state") or {}).get("intention_label") or "")).strip()
         if label and label not in INTENTION_LABELS:
@@ -188,21 +190,21 @@ def _rule_belief_row(belief: Dict[str, Any], evidence_lookup: Dict[str, str]) ->
 
 def _trace_beliefs(trace: Dict[str, Any]) -> List[Dict[str, Any]]:
     beliefs: List[Dict[str, Any]] = []
-    for turn in trace.get("turns") or []:
+    for turn in agent_dialogue_turns(trace.get("turns") or []):
         beliefs.extend((turn.get("bdi_state") or {}).get("beliefs_supported") or [])
     return beliefs
 
 
 def _trace_desires(trace: Dict[str, Any]) -> List[Dict[str, Any]]:
     desires: List[Dict[str, Any]] = []
-    for turn in trace.get("turns") or []:
+    for turn in agent_dialogue_turns(trace.get("turns") or []):
         desires.extend((turn.get("bdi_state") or {}).get("desires") or [])
     return desires
 
 
 def _trace_intentions(trace: Dict[str, Any]) -> List[Dict[str, str]]:
     intentions: List[Dict[str, str]] = []
-    for turn in trace.get("turns") or []:
+    for turn in agent_dialogue_turns(trace.get("turns") or []):
         label = str(((turn.get("bdi_state") or {}).get("intention_label") or "")).strip()
         if label:
             intentions.append({"intention_label": label})
@@ -416,6 +418,8 @@ def evaluate_agent_semantics(
     selected_case_ids = _selected_case_ids(case_ids_file, batch_start=batch_start, batch_size=batch_size)
     verified_by_case: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for row in iter_jsonl(verified_path):
+        if is_prompt_turn(row):
+            continue
         case_id = str(row.get("case_id") or "")
         if selected_case_ids is not None and case_id not in selected_case_ids:
             continue

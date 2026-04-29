@@ -45,6 +45,16 @@ SESSION_API_KEYS=(
     "zhongzhuan-deepseek-v3.2-008"
     "zhongzhuan-deepseek-v3.2-009"
     "zhongzhuan-deepseek-v3.2-010"
+    "zhongzhuan-deepseek-v3.2-011"
+    "zhongzhuan-deepseek-v3.2-012"
+    "zhongzhuan-deepseek-v3.2-013"
+    "zhongzhuan-deepseek-v3.2-014"
+    "zhongzhuan-deepseek-v3.2-015"
+    "zhongzhuan-deepseek-v3.2-016"
+    "zhongzhuan-deepseek-v3.2-017"
+    "zhongzhuan-deepseek-v3.2-018"
+    "zhongzhuan-deepseek-v3.2-019"
+    "zhongzhuan-deepseek-v3.2-020"
 )
 AGENT_EXTRACT_API_KEYS=("${SESSION_API_KEYS[@]}")
 
@@ -97,23 +107,23 @@ AGENT_VERIFY_QUALITY_PROFILE="${AGENT_VERIFY_QUALITY_PROFILE:-eval_balanced}"
 # AGENT_MAX_BELIEFS_PER_TURN:
 # - 每个 turn 最多保留多少条 belief
 # - 调大更容易提高召回，但也更容易噪声/刷分
-AGENT_MAX_BELIEFS_PER_TURN="${AGENT_MAX_BELIEFS_PER_TURN:-9}"
+AGENT_MAX_BELIEFS_PER_TURN="${AGENT_MAX_BELIEFS_PER_TURN:-6}"
 # AGENT_BELIEF_MIN_OVERLAP:
 # - belief 与 evidence 的最小 overlap 阈值
 # - 越高越严格，belief 会更少
-AGENT_BELIEF_MIN_OVERLAP="${AGENT_BELIEF_MIN_OVERLAP:-0.38}"
+AGENT_BELIEF_MIN_OVERLAP="${AGENT_BELIEF_MIN_OVERLAP:-0.50}"
 # AGENT_EVIDENCE_CONTEXT_TOP_K:
 # - 抽取 prompt 注入多少条 evidence 候选
-AGENT_EVIDENCE_CONTEXT_TOP_K="${AGENT_EVIDENCE_CONTEXT_TOP_K:-12}"
+AGENT_EVIDENCE_CONTEXT_TOP_K="${AGENT_EVIDENCE_CONTEXT_TOP_K:-8}"
 # AGENT_CANDIDATE_TOP_K:
 # - verify 阶段最多检查多少条 evidence 候选
-AGENT_CANDIDATE_TOP_K="${AGENT_CANDIDATE_TOP_K:-10}"
+AGENT_CANDIDATE_TOP_K="${AGENT_CANDIDATE_TOP_K:-8}"
 # AGENT_SUPPORT_TAU:
 # - verification score 达到多少算 supported
 AGENT_SUPPORT_TAU="${AGENT_SUPPORT_TAU:-0.70}"
 # AGENT_PARTIAL_TAU:
 # - verification score 达到多少算 partial
-AGENT_PARTIAL_TAU="${AGENT_PARTIAL_TAU:-0.40}"
+AGENT_PARTIAL_TAU="${AGENT_PARTIAL_TAU:-0.45}"
 # AGENT_LINK_POLICY:
 # - strict / trace
 # - strict 更严格，trace 更宽松

@@ -164,18 +164,18 @@ def test_evaluate_agent_traces_computes_expected_metrics(tmp_path):
     row = list(iter_jsonl(str(case_out)))[0]
     metrics = row["metrics"]
 
-    assert metrics["EC"] == 0.666667
+    assert metrics["EC"] == 0.333333
     assert metrics["BV"] == 1.0
-    assert metrics["BR"] == 0.333333
+    assert metrics["BR"] == 0.5
     assert metrics["DC"] == 2.0
     assert metrics["DCR"] == 0.5
     assert metrics["DS"] == 0.5
-    assert metrics["DD"] == 1.0
+    assert metrics["DD"] == 0.918296
     assert metrics["GC"] == 1.0
     assert metrics["IT"] == 1.0
     assert metrics["IP"] == 1.0
     assert metrics["PSE"] == 1.0
-    assert metrics["HC"] == 2.0
+    assert metrics["HC"] == 1.0
     assert metrics["PB"] == 1.0
     assert metrics["NAPP"] == 0.0
-    assert metrics["SBO"] == 0.333333
+    assert metrics["SBO"] == 1.0

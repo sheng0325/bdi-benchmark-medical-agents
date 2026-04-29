@@ -10,6 +10,7 @@ import re
 from collections import Counter, defaultdict
 from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
+from .agent_turns import is_prompt_turn
 from .io_utils import iter_jsonl, write_jsonl
 from .text_utils import make_concept_id, parse_embedded_json_object
 
@@ -423,16 +424,30 @@ def build_agent_traces(
             }:
                 non_broadcast_turn_count += 1
 
-            # 从 verified row 填充 BDI 状态
-            intention_label = _first_intention_label(row)
-            beliefs_supported = _select_supported_beliefs(
-                row=row, support_labels=support_label_set
-            )
-            desires = _normalize_desires(row)
-            unresolved = _extract_unresolved_disagreements(content)
-            achieved_goals = _extract_achieved_goals(
-                content=content, intention_label=intention_label, stage=stage
-            )
+            # The initial prompt may contain the entire case. Preserve the
+            # turn for auditability, but do not count it as dialogue BDI.
+            if is_prompt_turn(row):
+                intention_label = None
+                beliefs_supported = []
+                desires = []
+                unresolved = []
+                achieved_goals = []
+                verified_evidence_ids = []
+            else:
+                intention_label = _first_intention_label(row)
+                beliefs_supported = _select_supported_beliefs(
+                    row=row, support_labels=support_label_set
+                )
+                desires = _normalize_desires(row)
+                unresolved = _extract_unresolved_disagreements(content)
+                achieved_goals = _extract_achieved_goals(
+                    content=content, intention_label=intention_label, stage=stage
+                )
+                verified_evidence_ids = [
+                    str(eid)
+                    for eid in (row.get("verified_evidence_ids") or [])
+                    if isinstance(eid, str)
+                ]
             achieved_goals_union.update(achieved_goals)
 
             # turn 级 sidecar 记录：后续 16 指标都从这里读取
@@ -454,11 +469,7 @@ def build_agent_traces(
                         "unresolved_disagreements": unresolved,
                     },
                     "achieved_goals": achieved_goals,
-                    "verified_evidence_ids": [
-                        str(eid)
-                        for eid in (row.get("verified_evidence_ids") or [])
-                        if isinstance(eid, str)
-                    ],
+                    "verified_evidence_ids": verified_evidence_ids,
                 }
             )
 
@@ -496,9 +507,7 @@ def build_agent_traces(
         # 数据存在性标记：仅用于评测输入准备，不做任何评分判断
         has_supported_beliefs = any(t["bdi_state"]["beliefs_supported"] for t in turns)
         has_desires = any(t["bdi_state"]["desires"] for t in turns)
-        has_intentions = any(
-            t["bdi_state"]["intention_label"] != "other" for t in turns
-        )
+        has_intentions = any(t["bdi_state"]["intention_label"] for t in turns)
         has_unresolved = any(
             t["conflict_state"]["unresolved_disagreements"] for t in turns
         )

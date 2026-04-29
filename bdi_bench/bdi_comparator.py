@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from tqdm import tqdm
 
+from .agent_turns import agent_dialogue_turns
 from .constants import GT_COMPARISON_DEFAULTS
 from .io_utils import iter_jsonl, write_jsonl
 from .llm_client import LLMConfig, generate_json, load_llm_config_by_tag
@@ -37,7 +38,7 @@ def _extract_agent_bdi_from_trace(trace: Dict) -> Dict:
     Returns:
         Dict with 'beliefs', 'desires', 'intentions' fields
     """
-    turns = trace.get("turns") or []
+    turns = agent_dialogue_turns(trace.get("turns") or [])
 
     all_beliefs = []
     all_desires = []

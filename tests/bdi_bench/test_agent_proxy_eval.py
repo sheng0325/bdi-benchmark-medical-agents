@@ -90,7 +90,7 @@ def test_evaluate_agent_semantics_hybrid_uses_llm_and_fallback(
             }
         ],
     )
-    _write_jsonl(verified_path, [_verified_row()])
+    _write_jsonl(verified_path, [_verified_row(turn_id=2)])
     _write_jsonl(
         traces_path,
         [
@@ -103,7 +103,7 @@ def test_evaluate_agent_semantics_hybrid_uses_llm_and_fallback(
                 "case_context": {"gold_goals": ["produce_most_likely_diagnosis"]},
                 "turns": [
                     {
-                        "turn_id": 1,
+                        "turn_id": 2,
                         "sender_id": "DoctorA",
                         "bdi_state": {
                             "beliefs_supported": [
@@ -117,7 +117,7 @@ def test_evaluate_agent_semantics_hybrid_uses_llm_and_fallback(
                         },
                     },
                     {
-                        "turn_id": 2,
+                        "turn_id": 3,
                         "sender_id": "DoctorB",
                         "bdi_state": {
                             "beliefs_supported": [],
@@ -196,6 +196,35 @@ def test_semantic_progress_total_counts_beliefs_and_case_level_judges():
     assert _semantic_progress_total(traces) == 5
 
 
+def test_semantic_progress_total_ignores_initial_prompt_beliefs():
+    traces = [
+        {
+            "turns": [
+                {
+                    "turn_id": 1,
+                    "sender_id": "Admin",
+                    "sender_role": "admin",
+                    "bdi_state": {
+                        "beliefs_supported": [
+                            {"belief_id": "prompt_b1"},
+                            {"belief_id": "prompt_b2"},
+                        ]
+                    },
+                },
+                {
+                    "turn_id": 2,
+                    "sender_id": "Doctor0",
+                    "sender_role": "doctor",
+                    "bdi_state": {"beliefs_supported": [{"belief_id": "agent_b1"}]},
+                },
+            ]
+        }
+    ]
+
+    # 1 agent belief-level judge item + 1 case-level intention judge item
+    assert _semantic_progress_total(traces) == 2
+
+
 def test_evaluate_agent_proxy_aggregates_verified_and_semantic_metrics(tmp_path: Path):
     verified_path = tmp_path / "verified.jsonl"
     semantic_case_path = tmp_path / "semantic_case.jsonl"
@@ -205,9 +234,9 @@ def test_evaluate_agent_proxy_aggregates_verified_and_semantic_metrics(tmp_path:
     _write_jsonl(
         verified_path,
         [
-            _verified_row(turn_id=1),
+            _verified_row(turn_id=2),
             _verified_row(
-                turn_id=2,
+                turn_id=3,
                 parser_status="success",
                 beliefs=[
                     {
@@ -275,3 +304,82 @@ def test_evaluate_agent_proxy_aggregates_verified_and_semantic_metrics(tmp_path:
     assert summary["low_overlap_drop_rate"] == pytest.approx(1 / 5, abs=1e-6)
     assert summary["mean_meta_rate"] == pytest.approx(0.5)
     assert summary["mean_intention_reasonableness_score"] == pytest.approx(0.75)
+
+
+def test_evaluate_agent_proxy_ignores_initial_prompt_verified_rows(tmp_path: Path):
+    verified_path = tmp_path / "verified.jsonl"
+    semantic_case_path = tmp_path / "semantic_case.jsonl"
+    case_output_path = tmp_path / "agent_proxy_case.jsonl"
+    summary_output_path = tmp_path / "agent_proxy_summary.json"
+
+    _write_jsonl(
+        verified_path,
+        [
+            _verified_row(
+                turn_id=1,
+                speaker_id="Admin",
+                speaker_role="admin",
+                beliefs=[
+                    {
+                        "belief_id": "prompt_b1",
+                        "text": "Case prompt finding",
+                        "belief_support": "supported",
+                        "verified_evidence_ids": ["ev1"],
+                        "candidate_evidence_ids": ["ev1"],
+                        "verification_score": 1.0,
+                    },
+                    {
+                        "belief_id": "prompt_b2",
+                        "text": "Another prompt finding",
+                        "belief_support": "supported",
+                        "verified_evidence_ids": ["ev2"],
+                        "candidate_evidence_ids": ["ev2"],
+                        "verification_score": 1.0,
+                    },
+                ],
+                belief_count_raw=2,
+                belief_count_kept=2,
+            ),
+            _verified_row(
+                turn_id=2,
+                speaker_id="Doctor0",
+                speaker_role="doctor",
+                beliefs=[
+                    {
+                        "belief_id": "agent_b1",
+                        "text": "Agent finding",
+                        "belief_support": "unsupported",
+                        "verified_evidence_ids": [],
+                        "candidate_evidence_ids": ["ev3"],
+                        "verification_score": 0.2,
+                    }
+                ],
+                belief_count_raw=1,
+                belief_count_kept=1,
+                belief_drop_reason_counts={},
+            ),
+        ],
+    )
+    _write_jsonl(
+        semantic_case_path,
+        [
+            {
+                "case_id": "3001",
+                "stage": "inital",
+                "belief_evaluations": [],
+                "intention_reasonableness_score": 0.0,
+            }
+        ],
+    )
+
+    summary = evaluate_agent_proxy(
+        verified_path=str(verified_path),
+        semantic_case_path=str(semantic_case_path),
+        case_output_path=str(case_output_path),
+        summary_output_path=str(summary_output_path),
+    )
+
+    assert summary["raw_belief_mean"] == pytest.approx(1.0)
+    assert summary["kept_belief_mean"] == pytest.approx(1.0)
+    assert summary["evidence_link_rate"] == pytest.approx(0.0)
+    assert summary["unsupported_belief_rate"] == pytest.approx(1.0)

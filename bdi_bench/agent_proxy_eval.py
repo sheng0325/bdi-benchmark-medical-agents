@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 from statistics import mean
 from typing import Any, Dict, List, Optional, Sequence
 
+from .agent_turns import is_prompt_turn
 from .audit import REQUIRED_VERIFIED_FIELDS
 from .constants import ALLOWED_TRANSITIONS, OTHER_INTENTION_LABEL
 from .io_utils import iter_jsonl, write_json, write_jsonl
@@ -176,6 +177,8 @@ def evaluate_agent_proxy(
 ) -> Dict[str, Any]:
     verified_by_case: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for row in iter_jsonl(verified_path):
+        if is_prompt_turn(row):
+            continue
         verified_by_case[_group_key(row)].append(row)
     semantic_by_case = {_group_key(row): row for row in iter_jsonl(semantic_case_path)}
 
