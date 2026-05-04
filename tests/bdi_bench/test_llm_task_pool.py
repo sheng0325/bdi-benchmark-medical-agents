@@ -159,3 +159,32 @@ def test_task_pool_disables_inner_retry_logging_for_workers(tmp_path: Path):
     )
 
     assert seen_log_flags == [False]
+
+
+def test_task_pool_can_raise_when_any_task_is_failed_skipped(tmp_path: Path):
+    checkpoint_path = tmp_path / "checkpoint.jsonl"
+    config_path = _config_list(tmp_path / "config_list.json", tags=("tag-a",))
+    tasks = [PoolTask(task_id="task-1", payload={})]
+
+    def worker(task, model_cfg, key_tag, attempt):
+        return None, {"error_type": "url_error"}
+
+    try:
+        run_task_pool(
+            tasks=tasks,
+            checkpoint_path=str(checkpoint_path),
+            key_tags=["tag-a"],
+            config_list_path=str(config_path),
+            worker_func=worker,
+            request_interval_sec=0,
+            task_max_attempts=1,
+            retry_cooldown_initial=0,
+            retry_cooldown_max=0,
+            progress_interval=0,
+            emit_progress=False,
+            fail_on_failed_tasks=True,
+        )
+    except RuntimeError as exc:
+        assert "failed_skipped=1" in str(exc)
+    else:
+        raise AssertionError("pool should fail when tasks are skipped after all attempts")

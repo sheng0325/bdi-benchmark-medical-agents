@@ -10,6 +10,7 @@ from bdi_bench.run_state import (
     normalize_run_id,
 )
 from bdi_bench.run_progress import parse_tqdm_progress, render_run_progress
+from bdi_bench.run_progress import parse_llm_pool_progress
 
 
 def test_normalize_run_id_zero_pads_numeric_values():
@@ -252,6 +253,22 @@ def test_render_run_progress_reads_llm_pool_progress_from_main_log(tmp_path: Pat
     assert "ready=41" in rendered
     assert "cooldown=4" in rendered
     assert "retries=18" in rendered
+
+
+def test_parse_llm_pool_progress_ignores_malformed_json_eta():
+    text = json.dumps(
+        {
+            "event": "progress_text",
+            "message": 'LLM pool: workers=0/500 done=0/302 ready=0 cooldown=302 failed_skipped=0 retries=906 attempts=906 rate=0.0/min eta=-",',
+        }
+    )
+
+    parsed = parse_llm_pool_progress(text)
+
+    assert parsed is not None
+    assert parsed["current"] == 0
+    assert parsed["total"] == 302
+    assert parsed["eta_seconds"] is None
 
 
 def test_render_run_progress_aggregates_repeatability_nested_progress_and_eta(tmp_path: Path):

@@ -110,3 +110,54 @@ def test_generate_json_env_can_suppress_retry_stderr(monkeypatch, capsys):
     assert meta["retry_count"] == 1
     assert sleeps == [7]
     assert "[LLM retry]" not in captured.err
+
+
+def test_generate_json_expands_token_budget_after_length_truncation(monkeypatch):
+    token_budgets = []
+
+    def fake_chat_completion(cfg, system_prompt, user_prompt):
+        token_budgets.append(cfg.max_output_tokens)
+        if len(token_budgets) == 1:
+            return {
+                "choices": [
+                    {
+                        "finish_reason": "length",
+                        "message": {"content": '{"items": ['},
+                    }
+                ],
+                "usage": {"completion_tokens": cfg.max_output_tokens},
+            }
+        return {
+            "choices": [
+                {
+                    "finish_reason": "stop",
+                    "message": {"content": '{"items": [1, 2]}'},
+                }
+            ],
+            "usage": {"completion_tokens": 12},
+        }
+
+    monkeypatch.setattr(llm_client, "_chat_completion", fake_chat_completion)
+    monkeypatch.setattr(llm_client.time, "sleep", lambda seconds: None)
+
+    result, meta = generate_json(
+        prompt="prompt",
+        schema_name="schema",
+        model_cfg=LLMConfig(
+            provider="compatible",
+            model="demo",
+            base_url="https://example.com",
+            api_key="k",
+            max_retries=2,
+            max_output_tokens=100,
+            retry_cooldown_initial_sec=0,
+        ),
+        system_prompt="system",
+    )
+
+    assert result == {"items": [1, 2]}
+    assert token_budgets == [100, 200]
+    assert meta["retry_count"] == 1
+    assert meta["token_budget_expanded"] is True
+    assert meta["max_output_tokens_used"] == 200
+    assert meta["error_history"] == ["json_truncated_length"]

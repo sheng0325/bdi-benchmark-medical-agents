@@ -36,7 +36,7 @@ cd "$PROJECT_ROOT"
 TYPE="${1:-}"
 if [ -z "$TYPE" ]; then
     echo "用法: bash bdi_bench/run/merge_results.sh <类型>"
-    echo "类型: gt_bdi | agent_cases | agent_raw_traces | agent_extracted | agent_verified | agent_bdi | comparison | hard_checks | quality_case | semantic_case | agent_proxy_case | metrics | metrics_summary"
+    echo "类型: gt_bdi | gt_clusters | reasoning_steps | agent_cases | agent_raw_traces | agent_extracted | agent_verified | agent_bdi | comparison | cluster_comparison | hard_checks | quality_case | semantic_case | agent_proxy_case | metrics | cluster_metrics | metrics_summary"
     exit 1
 fi
 
@@ -46,6 +46,18 @@ case "$TYPE" in
         PATTERN="${ROOT}/batch_*/gt_bdi.jsonl"
         OUTPUT="${OUTPUT_OVERRIDE:-output/gt_bdi/gt_bdi.jsonl}"
         LABEL="GT BDI"
+        ;;
+    gt_clusters)
+        ROOT="${BATCH_ROOT:-output/gt_cluster_bdi}"
+        PATTERN="${ROOT}/batch_*/gt_clusters.jsonl"
+        OUTPUT="${OUTPUT_OVERRIDE:-output/gt_cluster_bdi/gt_clusters.jsonl}"
+        LABEL="GT Clusters"
+        ;;
+    reasoning_steps)
+        ROOT="${BATCH_ROOT:-output/reasoning_steps}"
+        PATTERN="${ROOT}/batch_*/reasoning_steps.jsonl"
+        OUTPUT="${OUTPUT_OVERRIDE:-output/reasoning_steps/reasoning_steps.jsonl}"
+        LABEL="Reasoning Steps"
         ;;
     agent_cases)
         ROOT="${BATCH_ROOT:-output/agent_traces_llm}"
@@ -83,6 +95,12 @@ case "$TYPE" in
         OUTPUT="${OUTPUT_OVERRIDE:-output/gt_bdi/comparison.jsonl}"
         LABEL="Comparison"
         ;;
+    cluster_comparison)
+        ROOT="${BATCH_ROOT:-output/gt_cluster_bdi}"
+        PATTERN="${ROOT}/batch_*/cluster_comparison.jsonl"
+        OUTPUT="${OUTPUT_OVERRIDE:-output/gt_cluster_bdi/cluster_comparison.jsonl}"
+        LABEL="Cluster Comparison"
+        ;;
     hard_checks)
         ROOT="${BATCH_ROOT:-output/gt_proxy/judge_batches}"
         PATTERN="${ROOT}/batch_*/hard_checks.jsonl"
@@ -113,6 +131,12 @@ case "$TYPE" in
         OUTPUT="${OUTPUT_OVERRIDE:-output/gt_bdi/gt_metrics_case.jsonl}"
         LABEL="Metrics"
         ;;
+    cluster_metrics)
+        ROOT="${BATCH_ROOT:-output/gt_cluster_bdi}"
+        PATTERN="${ROOT}/batch_*/cluster_metrics_case*.jsonl"
+        OUTPUT="${OUTPUT_OVERRIDE:-output/gt_cluster_bdi/cluster_metrics_case.jsonl}"
+        LABEL="Cluster Metrics"
+        ;;
     metrics_summary)
         PATTERN=""
         OUTPUT="output/gt_bdi/gt_metrics_summary.json"
@@ -120,7 +144,7 @@ case "$TYPE" in
         ;;
     *)
         echo "未知类型: $TYPE"
-        echo "支持: gt_bdi | agent_cases | agent_raw_traces | agent_extracted | agent_verified | agent_bdi | comparison | hard_checks | quality_case | semantic_case | agent_proxy_case | metrics | metrics_summary"
+        echo "支持: gt_bdi | gt_clusters | reasoning_steps | agent_cases | agent_raw_traces | agent_extracted | agent_verified | agent_bdi | comparison | cluster_comparison | hard_checks | quality_case | semantic_case | agent_proxy_case | metrics | cluster_metrics | metrics_summary"
         exit 1
         ;;
 esac

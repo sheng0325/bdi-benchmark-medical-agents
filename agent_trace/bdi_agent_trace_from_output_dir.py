@@ -201,32 +201,34 @@ def _build_extract_cmd(
     ]
     if args.extract_mode == "llm":
         cmd.extend(["--model_config", resolved_model_config])
-    if args.llm_pool_mode:
+    if getattr(args, "llm_pool_mode", False):
         cmd.extend(
             [
                 "--llm_pool_mode",
                 "--config_list",
-                args.config_list,
+                getattr(args, "config_list", ""),
                 "--pool_checkpoint",
                 str(extracted_jsonl.with_name("bdi_extract_pool_tasks.jsonl")),
                 "--pool_task_max_attempts",
-                str(args.pool_task_max_attempts),
+                str(getattr(args, "pool_task_max_attempts", 5)),
                 "--pool_retry_cooldown_initial",
-                str(args.pool_retry_cooldown_initial),
+                str(getattr(args, "pool_retry_cooldown_initial", 10.0)),
                 "--pool_retry_cooldown_max",
-                str(args.pool_retry_cooldown_max),
+                str(getattr(args, "pool_retry_cooldown_max", 60.0)),
                 "--pool_request_interval",
-                str(args.pool_request_interval),
+                str(getattr(args, "pool_request_interval", 0.5)),
                 "--pool_progress_interval",
-                str(args.pool_progress_interval),
+                str(getattr(args, "pool_progress_interval", 10.0)),
                 "--pool_log_path",
                 str(extracted_jsonl.with_name("bdi_extract_pool_progress.jsonl")),
             ]
         )
-        if args.key_file_path:
-            cmd.extend(["--key_file_path", args.key_file_path])
+        key_file_path = getattr(args, "key_file_path", None)
+        key_tags = getattr(args, "key_tags", []) or []
+        if key_file_path:
+            cmd.extend(["--key_file_path", key_file_path])
         else:
-            for tag in args.key_tags:
+            for tag in key_tags:
                 cmd.extend(["--key_tag", tag])
 
     _extend_optional_arg(cmd, "--belief_min_overlap", args.belief_min_overlap)

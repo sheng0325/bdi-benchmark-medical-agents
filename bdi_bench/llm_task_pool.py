@@ -255,6 +255,7 @@ def run_task_pool(
     worker_func: PoolWorkerFunc,
     temperature: float = 0.0,
     max_output_tokens: int = 1800,
+    max_output_tokens_cap: Optional[int] = None,
     request_interval_sec: float = 1.0,
     task_max_attempts: int = 5,
     retry_cooldown_initial: float = 30.0,
@@ -262,6 +263,7 @@ def run_task_pool(
     progress_interval: float = 5.0,
     emit_progress: bool = True,
     log_path: Optional[str] = None,
+    fail_on_failed_tasks: bool = False,
 ) -> PoolSummary:
     if not key_tags:
         raise ValueError("task pool requires at least one key tag")
@@ -272,6 +274,7 @@ def run_task_pool(
             config_list_path=config_list_path,
             temperature=temperature,
             max_output_tokens=max_output_tokens,
+            max_output_tokens_cap=max_output_tokens_cap,
             max_retries=1,  # one LLM-level retry for transient errors (json_parse, connection) before pool escalates
             log_retries=False,
             request_interval_sec=0.0,
@@ -352,6 +355,13 @@ def run_task_pool(
 
     completed = sum(1 for row in state.final_results.values() if row.get("status") == "completed")
     failed = sum(1 for row in state.final_results.values() if row.get("status") == "failed_skipped")
+    if failed and fail_on_failed_tasks:
+        raise RuntimeError(
+            "LLM task pool failed: failed_skipped={} total_tasks={}".format(
+                failed,
+                len(tasks),
+            )
+        )
     return PoolSummary(
         total_tasks=len(tasks),
         completed=completed,

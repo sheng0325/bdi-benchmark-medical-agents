@@ -28,7 +28,10 @@ LLM_POOL_RE = re.compile(
 def _parse_clock_duration(text: str) -> Optional[int]:
     if not text:
         return None
-    parts = [int(part) for part in text.split(":")]
+    try:
+        parts = [int(part) for part in text.split(":")]
+    except ValueError:
+        return None
     if len(parts) == 2:
         minutes, seconds = parts
         return minutes * 60 + seconds

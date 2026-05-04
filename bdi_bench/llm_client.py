@@ -7,6 +7,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import dataclasses
 from dataclasses import dataclass
 from typing import Any, Dict, Optional, Tuple
 
@@ -22,6 +23,7 @@ class LLMConfig:
     temperature: float = 0.0
     max_retries: int = 3
     max_output_tokens: int = 1500
+    max_output_tokens_cap: Optional[int] = None
     request_interval_sec: float = 0.0
     retry_cooldown_initial_sec: float = 0.0
     retry_cooldown_max_sec: float = 0.0
@@ -95,6 +97,11 @@ def load_llm_config_by_tag(tag: str, config_list_path: str, **overrides) -> LLMC
                 temperature=float(overrides.get("temperature", 0.0)),
                 max_retries=int(overrides.get("max_retries", 3)),
                 max_output_tokens=int(overrides.get("max_output_tokens", 1800)),
+                max_output_tokens_cap=(
+                    int(overrides["max_output_tokens_cap"])
+                    if overrides.get("max_output_tokens_cap") is not None
+                    else None
+                ),
                 request_interval_sec=float(overrides.get("request_interval_sec", 0.0)),
                 retry_cooldown_initial_sec=float(
                     overrides.get("retry_cooldown_initial_sec", 0.0)
@@ -178,6 +185,11 @@ def load_model_config(config_path: str) -> LLMConfig:
             temperature=float(data.get("temperature", 0.0)),
             max_retries=int(data.get("max_retries", 3)),
             max_output_tokens=int(data.get("max_output_tokens", 1800)),
+            max_output_tokens_cap=(
+                int(data["max_output_tokens_cap"])
+                if data.get("max_output_tokens_cap") is not None
+                else None
+            ),
             request_interval_sec=float(data.get("request_interval_sec", 0.0)),
             retry_cooldown_initial_sec=float(data.get("retry_cooldown_initial_sec", 0.0)),
             retry_cooldown_max_sec=float(data.get("retry_cooldown_max_sec", 0.0)),
@@ -195,6 +207,11 @@ def load_model_config(config_path: str) -> LLMConfig:
         temperature=float(data.get("temperature", 0.0)),
         max_retries=int(data.get("max_retries", 3)),
         max_output_tokens=int(data.get("max_output_tokens", 1500)),
+        max_output_tokens_cap=(
+            int(data["max_output_tokens_cap"])
+            if data.get("max_output_tokens_cap") is not None
+            else None
+        ),
         request_interval_sec=float(data.get("request_interval_sec", 0.0)),
         retry_cooldown_initial_sec=float(data.get("retry_cooldown_initial_sec", 0.0)),
         retry_cooldown_max_sec=float(data.get("retry_cooldown_max_sec", 0.0)),
@@ -263,6 +280,35 @@ def _should_log_retries(cfg: LLMConfig) -> bool:
     return bool(cfg.log_retries)
 
 
+def _finish_reason(resp: Dict[str, Any]) -> Optional[str]:
+    choice = (resp.get("choices") or [{}])[0]
+    reason = choice.get("finish_reason")
+    return str(reason) if reason is not None else None
+
+
+def _looks_truncated_json(raw: str) -> bool:
+    if raw is None:
+        return False
+    text = raw.strip()
+    if not text:
+        return False
+    if "{" not in text:
+        return False
+    if text.count("{") > text.count("}"):
+        return True
+    if text.count("[") > text.count("]"):
+        return True
+    return text[-1] not in {"}", "]"}
+
+
+def _expanded_token_budget(current: int, cap: Optional[int]) -> int:
+    current = max(int(current or 0), 1)
+    effective_cap = int(cap) if cap is not None else current * 4
+    if effective_cap <= current:
+        return current
+    return min(current * 2, effective_cap)
+
+
 def _chat_completion(
     cfg: LLMConfig,
     system_prompt: str,
@@ -321,29 +367,50 @@ def generate_json(
     last_error = None
     total_retry = 0
     json_repair_applied = False
+    error_history = []
+    token_budget_expanded = False
+    current_cfg = model_cfg
 
     for attempt in range(retries + 1):
         total_retry = attempt
         try:
-            if model_cfg.request_interval_sec > 0:
-                time.sleep(model_cfg.request_interval_sec)
+            if current_cfg.request_interval_sec > 0:
+                time.sleep(current_cfg.request_interval_sec)
             resp = _chat_completion(
-                model_cfg, system_prompt=system_prompt, user_prompt=prompt
+                current_cfg, system_prompt=system_prompt, user_prompt=prompt
             )
             content = resp.get("choices", [{}])[0].get("message", {}).get("content", "")
+            finish_reason = _finish_reason(resp)
             obj, repaired = _extract_json_text(content)
             json_repair_applied = json_repair_applied or repaired
             if obj is None:
-                last_error = "json_parse_failed"
+                if finish_reason == "length" or _looks_truncated_json(content):
+                    last_error = "json_truncated_length"
+                    next_budget = _expanded_token_budget(
+                        current_cfg.max_output_tokens,
+                        current_cfg.max_output_tokens_cap,
+                    )
+                    if next_budget > current_cfg.max_output_tokens:
+                        current_cfg = dataclasses.replace(
+                            current_cfg, max_output_tokens=next_budget
+                        )
+                        token_budget_expanded = True
+                else:
+                    last_error = "json_parse_failed"
+                error_history.append(last_error)
                 continue
             meta = {
                 "ok": True,
                 "schema_name": schema_name,
                 "retry_count": attempt,
                 "json_repair_applied": json_repair_applied,
+                "token_budget_expanded": token_budget_expanded,
+                "max_output_tokens_used": current_cfg.max_output_tokens,
                 "error_type": None,
+                "error_history": error_history,
                 "raw_content": content,
                 "usage": resp.get("usage"),
+                "finish_reason": finish_reason,
             }
             return obj, meta
         except urllib.error.HTTPError as e:
@@ -356,8 +423,8 @@ def generate_json(
             last_error = "exception_{}".format(type(e).__name__)
 
         if attempt < retries:
-            cooldown = _retry_cooldown_seconds(model_cfg, attempt)
-            if _should_log_retries(model_cfg):
+            cooldown = _retry_cooldown_seconds(current_cfg, attempt)
+            if _should_log_retries(current_cfg):
                 print(
                     "[LLM retry] schema={} retry {}/{} after {}; cooling down {:.1f}s".format(
                         schema_name,
@@ -377,7 +444,10 @@ def generate_json(
         "schema_name": schema_name,
         "retry_count": total_retry,
         "json_repair_applied": json_repair_applied,
+        "token_budget_expanded": token_budget_expanded,
+        "max_output_tokens_used": current_cfg.max_output_tokens,
         "error_type": last_error,
+        "error_history": error_history,
         "raw_content": None,
         "usage": None,
     }

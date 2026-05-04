@@ -4,6 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN_BENCHMARK = ROOT / "bdi_bench" / "run" / "run_benchmark.sh"
+RUN_BENCHMARK_V2 = ROOT / "bdi_bench" / "run" / "run_benchmark_v2.sh"
 RUN_GT_PROXY = ROOT / "bdi_bench" / "run" / "run_gt_proxy.sh"
 RUN_AGENT_PROXY = ROOT / "bdi_bench" / "run" / "run_agent_proxy.sh"
 
@@ -162,3 +163,84 @@ def test_entrypoints_define_400_explicit_zhongzhuan_session_keys():
 
     agent_proxy = _text(RUN_AGENT_PROXY)
     assert 'AGENT_JUDGE_API_KEYS=("${SESSION_API_KEYS[@]}")' in agent_proxy
+
+
+def test_benchmark_v2_defines_500_explicit_session_keys_and_pool_defaults():
+    benchmark_v2 = _text(RUN_BENCHMARK_V2)
+    keys = _session_api_keys(benchmark_v2)
+
+    assert 'RUN_MODE="${RUN_MODE:-v2}"' in benchmark_v2
+    assert len(keys) == 500
+    assert keys[0] == "zhongzhuan-deepseek-v3.2-001"
+    assert keys[-1] == "zhongzhuan-deepseek-v3.2-500"
+    assert "for ((i =" not in benchmark_v2
+    assert "printf -v tag" not in benchmark_v2
+    assert 'GT_CLUSTER_API_KEYS=("${SESSION_API_KEYS[@]}")' in benchmark_v2
+    assert 'AGENT_EXTRACT_API_KEYS=("${SESSION_API_KEYS[@]}")' in benchmark_v2
+    assert 'REASONING_STEP_API_KEYS=("${SESSION_API_KEYS[@]}")' in benchmark_v2
+    assert 'CLUSTER_COMPARE_API_KEYS=("${SESSION_API_KEYS[@]}")' in benchmark_v2
+    assert _default_value(benchmark_v2, "LLM_POOL_MODE") == "1"
+    assert _default_value(benchmark_v2, "LLM_POOL_TASK_MAX_ATTEMPTS") == "5"
+    assert _default_value(benchmark_v2, "LLM_POOL_REQUEST_INTERVAL") == "0.5"
+
+
+def test_benchmark_v2_runs_cluster_pipeline_with_pool_key_tags():
+    benchmark_v2 = _text(RUN_BENCHMARK_V2)
+
+    assert "STAGE_ORDER=(gt_cluster_extract agent_conversation_trace reasoning_step_extract cluster_compare cluster_metrics)" in benchmark_v2
+    assert "bash \"${SCRIPT_DIR}/extract_gt_clusters.sh\"" in benchmark_v2
+    assert "bash \"${SCRIPT_DIR}/build_agent_conversation_traces.sh\"" in benchmark_v2
+    assert "bash \"${SCRIPT_DIR}/extract_agent_reasoning_steps.sh\"" in benchmark_v2
+    assert "bash \"${SCRIPT_DIR}/compare_clusters.sh\"" in benchmark_v2
+    assert "bash \"${SCRIPT_DIR}/eval_cluster_metrics.sh\"" in benchmark_v2
+    assert 'LLM_POOL_KEY_TAGS_STR="$gt_cluster_keys_str"' in benchmark_v2
+    assert 'LLM_POOL_KEY_TAGS_STR="$reasoning_step_keys_str"' in benchmark_v2
+    assert 'LLM_POOL_KEY_TAGS_STR="$cluster_compare_keys_str"' in benchmark_v2
+    assert 'MODEL_TAG="$model_tag"' in benchmark_v2
+    assert 'GT_CLUSTER_PATH="${RUN_ROOT}/gt_cluster_extract/gt_clusters.jsonl"' in benchmark_v2
+    assert 'AGENT_TRACES_PATH="${RUN_ROOT}/agent_conversation_trace/agent_conversation_traces.jsonl"' in benchmark_v2
+    assert 'CLUSTER_COMPARISON_PATH="${RUN_ROOT}/cluster_compare/cluster_comparison.jsonl"' in benchmark_v2
+    assert "local -n" not in benchmark_v2
+
+
+def test_benchmark_v2_drops_agent_semantic_count_knobs():
+    benchmark_v2 = _text(RUN_BENCHMARK_V2)
+
+    assert "AGENT_MAX_BELIEFS_PER_TURN" not in benchmark_v2
+    assert "AGENT_EVIDENCE_CONTEXT_TOP_K" not in benchmark_v2
+    assert "AGENT_CANDIDATE_TOP_K" not in benchmark_v2
+    assert "AGENT_BELIEF_MIN_OVERLAP" not in benchmark_v2
+
+
+def test_benchmark_v2_stage_controls_gt_and_agent_inputs_separately():
+    benchmark_v2 = _text(RUN_BENCHMARK_V2)
+
+    assert 'BENCHMARK_STAGE="${BENCHMARK_STAGE:-inital}"' in benchmark_v2
+    assert 'INITIAL_AGENT_INPUT_DIR="${INITIAL_AGENT_INPUT_DIR:-output/MAC/inital/deepseek-chat/4-10/1}"' in benchmark_v2
+    assert 'FOLLOWUP_AGENT_INPUT_DIR="${FOLLOWUP_AGENT_INPUT_DIR:-output/MAC/follow_up/zhongzhuan-deepseek-v3.2-001/3-13/1}"' in benchmark_v2
+    assert 'STAGE_FILTER="$BENCHMARK_STAGE"' in benchmark_v2
+    assert 'INPUT_DIR="$AGENT_INPUT_DIR"' in benchmark_v2
+
+
+def test_benchmark_v2_case_limit_truncates_shared_case_ids_before_all_stages():
+    benchmark_v2 = _text(RUN_BENCHMARK_V2)
+
+    assert 'CASE_LIMIT="${CASE_LIMIT:-0}"' in benchmark_v2
+    assert "apply_case_limit" in benchmark_v2
+    assert 'head -n "$CASE_LIMIT" "$CASE_IDS_FILE" > "$limited_case_ids_file"' in benchmark_v2
+    call_line = "apply_case_limit\n\n"
+    prepare_line = 'bdi_prepare_case_ids "$SPLIT_NAME" "${RUN_ROOT}/manifest/${SPLIT_NAME}_case_ids.txt"'
+    assert prepare_line in benchmark_v2
+    assert call_line in benchmark_v2
+    assert benchmark_v2.index(prepare_line) < benchmark_v2.index(call_line)
+    assert benchmark_v2.rindex(call_line) < benchmark_v2.rindex("run_gt_cluster_extract")
+
+
+def test_benchmark_v2_forwards_case_ids_file_to_gt_cluster_extraction():
+    benchmark_v2 = _text(RUN_BENCHMARK_V2)
+    extract_gt_clusters = _text(ROOT / "bdi_bench" / "run" / "extract_gt_clusters.sh")
+
+    assert 'CASE_IDS_FILE="$CASE_IDS_FILE"' in benchmark_v2
+    assert 'CASE_IDS_FILE="${CASE_IDS_FILE:-}"' in extract_gt_clusters
+    assert '--case-ids-file "$CASE_IDS_FILE"' in extract_gt_clusters
+    assert '--case_ids_file "$CASE_IDS_FILE"' in extract_gt_clusters

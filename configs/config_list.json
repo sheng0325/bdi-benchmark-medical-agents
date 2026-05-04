@@ -2874,6 +2874,706 @@
   },
   {
     "model": "deepseek-chat",
+    "api_key": "sk-ujnpQwWE3IpTZM0gAr243lXWORNDJwAtVDUaL6PVS9Balt6v",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-401"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-Jln66v50KvE3ZEMCarzCwOUdnktbszsPrApKN5MJThC5vThk",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-402"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-Kr64B1NfhBmtbiGwKyTJ8tA3n52iV6K0sG2fry2UBW9VmDGz",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-403"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-K00T9hozpJYHtdJhAdrgjyqSjl6lAI6mqf9Z72SBwCi02qK7",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-404"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-w9gAySDBOlwhKCGSRxpNWx1C4ORpj73hxpFIUa26w0c6ZwQM",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-405"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-MKBiDINpB4aMI2YZZzKYrxBS20PIQwcYhVEPwpZuqdIhsqKn",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-406"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-RHKqMobjuBxdicYDCgcgVGdGwaAvQxgc2nuuPQOdHWzD8t6Y",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-407"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-4YC2vinlsujg9AQjafgoZ7PbyupWTEZkBa8DrLGPPUCgD4uE",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-408"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-d90PSYQygzTkudF0MrzDgTSYukNV7Vj2eqgZjWadv3gj6Zm5",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-409"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-YO4Xkjqm7hnbLg4GH8DyjLnn9jJrq1SPVJPTy8eXxdl3IIVI",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-410"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-WkAtwsvbCsFOTIVlIZn6sH0qKwkElvwm5N9x1jNl6LdfCZp6",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-411"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-GvK8HE3GQc6D7vNvh2UnqDCztelVQGDP3aJ56OAXbhsumnwd",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-412"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-hdBxT4PInGIRkztSt2ztNR59GqIfyUNIYmpCOo15eai6ALZx",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-413"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-MikTy7qVKJH9m8NTdCcyh2IhYEqbr4A1Xc1pFBfUZcHOt2yU",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-414"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-UIIFIx864cjdb2ExAvkgWxxpAsY4mfZwi8kDr9p2Dw1aidWq",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-415"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-ZXptj7GjtgfAZ3ovQpY7RB4jkC2VnsBf1Ij7yskevlDPGFu6",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-416"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-J1shrt54UBSrauUXygXonIHz4Y1CYeCFltNBignHrLK70i3j",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-417"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-AfMyVk0gf8NjQ7gUwYlaZWwyLU0ClGMONNPLLIGZCo46mv0l",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-418"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-YyEsSXBbv0YX8nGPY38qscSNUrEqWaFCAZy0utDsWRSpgMgM",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-419"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-p1spMV79BJSVTney9m9VE0TGwZ1gHYa5qd0nva29WL3eHq7H",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-420"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-piVjriXsvPfoEU3dHqxCr0WYhLsPmAU8xhWR8g5qLr0NIB52",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-421"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-YhfMZ9cF26z3XmbzbIyKz3B2NkpRzl1sbqOfasfrv24426i2",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-422"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-VP7qoJmqxG2fAmCvjhI81gTEDxyPgrEAOzq9cjJGC7PbTUNL",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-423"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-6zVOap8edov0HtQbDwpiszuFILcycWz4H4plIwhmRxDdrkPR",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-424"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-4GK3XnSEoAe9tve0xcrtElTTNhA8YR4x3CA327tNrSkX0taq",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-425"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-RRkTtVZA3ChcQmO4plizNLQPCwbRB63uaAtUG8gyunZ8kpOM",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-426"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-zhVK6tg6vwSJQrMp2gBhh2KyEqyTtjXlwqgT2X5cXJfrNixp",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-427"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-WUDa5yG0BK5uNY0ujnvAOD4saYn2yqw0Kay36LnsJu3XiwX3",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-428"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-P7Bq1zsLUUgsJtYp1BaeDFVttt0BRyohRl0PJHKbsPpgfUaE",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-429"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-2fvE3R4xt4djLOTD7vme06qpeKQC768tlp3qn3rlGbig8b3K",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-430"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-dqhlbWfYZZOkxkNL68z7LUOq5yWCCy3k2zC6ZybIrzLSAO4X",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-431"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-YlB4SZpHDQtVYuO20wyijeyJY8Ni1wQlrCD6SmJuOddKqUPE",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-432"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-0VEUhPCBSVFWgCgGfoRJihpOz2fBlnswoOo4CHus80rhsAWm",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-433"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-79Gn2fBKlJYI6lAdl3mUpeAuJfYhhcgxHGqCNGplBnbNa5lR",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-434"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-a4FwwQSXFsS2MTN3FmSCAOGIZrkWzLpwNHSNka8oEwiZv2aQ",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-435"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-H64Iczf1eb7kBcDnCwALS4MQfu5rbej2a9HyNKyARfjkhdHR",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-436"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-KJ4yr6S3kWUn6HK19DweOwu5TkIE2ctBYLUai8aOfFsRvr7G",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-437"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-8IbFXEdsUDMe5wo3t0CLAzNtg7vee81J6xF7UmwUdeyqSA0s",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-438"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-ibH6Kcf9V49xKCHdeTJopivUS2OozzmAYSM1pKUIhlV0aifi",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-439"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-rIXdEfV2brQ0ZxR1ZCbHpSOp9rxkzIj6Yz2H7S4vEknaiiNa",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-440"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-fenZMns81H3ugCtXQ7R7CzuJ1Ub63YtrDMc7k6ObHxqrJlQg",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-441"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-V003d7gZAT5ezRUYugAkRIL9OALOml6PI4AGPSXs2cC5S9IL",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-442"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-GKHRY90IQtSNpOAM9LQ5qyecAugCYTzVULlGbzgNETcQmJG9",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-443"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-cUxuS9xecqDJjN83d3AHNeRj80PWqH7M6rdbJCDpVGL2tmX9",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-444"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-flFJ0R2F4qbSsdt5ez1AvM6wzZdCmdPu53ewLfCyVJnyQz9g",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-445"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-FUiuXXraH4MTwAaSIEEKIB2eb9s0HyRzQyrUwUDLc1OLzjYP",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-446"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-XPVqoskTAuOGIu0GiRE2IY2Qi2Hjye9pEsyuKmlgFagnmWNu",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-447"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-bfFOOGZyiiKtorXVqk0ggrvopVrrXemy6d9u3vWy6Siv9bB7",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-448"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-0IU4Om1N748YMwCNqwOFEWegZWonZDaKc22HpPXXUd5PI95T",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-449"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-AT84p79za2iCaBFOcDqzGgPgtxJqoqckt0viC3IuLK5VKy6r",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-450"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-Enu3mwT01VrVK3a5Pik5tgyzS9T3QFb5OKlDFrVkBK33rg7y",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-451"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-srGuGQqNkEfvjiu4jplRdUxs7nvv7mkh2XMPgFNK4xf9JXR5",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-452"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-6sciVzmK9iKNj7aRjVNaMfJZC7gfGZxdndqF50IBOmKAfSca",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-453"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-kZoktpB0VffHW7T0oiBJPTo5YL3YkX3FCfUe9VsO76sDmVEW",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-454"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-2T1DitKmJb2cAu9CI7xG1aHbmByQ4EUl7RvMSSPBREpVbBRT",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-455"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-XPB30orJR1rPrXBf8vpHpCHmfOeRVtnESVik8YkVMzYQNXqR",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-456"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-ty7MVF0tEH2d9zPymfX1nsjJ7Cb2gJWBwJz3cieYZfNbTtnN",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-457"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-URyiUEWqVDxJtdUNACvAT9KjPYJiqYcGaQEvUlVE25uDTKRD",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-458"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-7QU8yYJL16zzcOmqyempb9T866OSCarvaxYfmZdtTkWaAIOj",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-459"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-RiPi0P0RsL3j85YFsO2OROXkKOKiKSARiai3BZ2TRNG6rLKF",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-460"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-FGwlIeLn03MwzEzOyWq3bR58VmjINKSbofDBphzxXwAVu88W",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-461"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-wEaSMHXEcUKvxo0l36p3msXR4XSFyGDKqMOkxspmv3piax7m",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-462"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-ZHYv0BdrzeOKL1UjEw9XmEBinKSk8jjDyYATOLtD7lHROt2z",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-463"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-7bN17iPQGYQYbQuHh6lEeabZ8CBJcvmLN296OQpzhAGYyQ94",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-464"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-v5IfmSjxwrqN1yeA2kDMSe7zAGEOFC2wYllpVweXLI2OBMmM",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-465"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-9qlYdv1rPsLSSNiLRzsSWX5yI5kizXbxTsJRcOKJw8y9gZNU",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-466"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-V2QeKVvI5jj6InkAKUQwnG1yr0Z26Ddzsho9MTCeTRtrPRXR",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-467"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-GDMp8ld8aqVhJWtrfO0Qfaa0Zy1iFZIHnn5Ayavu6EPe6vih",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-468"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-s1HaD1I0xiEtjbyPJfhnj65DcGrzN7HoOd2cAXHV19oNjtjQ",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-469"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-IznTaCpyEwANcZDPsRHw64lAeMhBRGzUN3ACJIRvjMhl6Mrq",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-470"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-IS6MywJLzJRPAp6Dy9zYRtGXjsbhCDwjqro9J46zGpXl9RQi",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-471"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-l4Apd3Yc9UNBqHabrtkCfDjGyXLmytDQAGcTQyEr47netyuJ",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-472"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-7IF0Nr7bkiW0p8xH6wfi1Mz6Jqx6AhI3dfEidjbUPdJVEwzy",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-473"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-3TFRkdYnHbi8nkYbjxqAkKIdiuwhHFGd7m5WBqTwTKvfxrD7",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-474"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-zKm42UnqzJtFUxqqY4qmrbMBbI2ewuQqVRhcwZAFJUID9flB",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-475"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-lPCdeAqEronilcgOuvpIQ13cfOqz1YdGy9s9oZL5qRVPYJeF",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-476"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-yXnBjhii6Yc7Akb8YvVEA8wBxodA25uUiBVrxAs4wMHOeamS",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-477"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-zwaoAf6UXbZK68DXeSCTZd8skMD26nUCXjKxvJx2L2QX3xKP",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-478"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-fJMHCQhyO8PtBASYEy3aHsPoYkviJ1rp7EdmEH5yVRU8SWWC",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-479"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-eJWHIKiOQQK8alJegZLTa4F6Zc39F31qMZE6SsxDb4axrBWD",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-480"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-10kGTiASJrYSu1PWXqXgmiFvNq9Ly5RrycsxOD1MuIASDAKi",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-481"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-lfrM4UrjgJ7T2Vso4OCL2i4fpDk4xFq5uWHklYjOTqE8AHO9",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-482"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-WM8FdjrnqRjxdrDEdgaf9czmsHUi2FU7xw3uWV3uqrohwE4N",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-483"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-4NfZeFjLYgVheWo9Exhe2zE00gjjDCuKZq87fTgMUgVWntve",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-484"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-kv78UO4S32yCfJbrV1osopWIJdGuqf8xiErUIGTecZeRYsjf",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-485"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-XXDnr3jPDGfXn1ciSIzb9jv96nXOnO6QaA64y6aOZkkTTzKn",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-486"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-Sp2ivZvofwXOeac0hm3sNw7T9Bnpcef5XG7dxaCRmekU779L",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-487"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-kqUlW4R7amUKrBtwcdQoD01a35Jl6XSKXiDUFh2x8YU0zUw6",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-488"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-iFGwh1jCN6CRwC46lTXoIcApYlWFx8WdkZFp1kA4WQhbu0Zc",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-489"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-8d2DOQoBaD69TUZlYVBoCGFRRJ3hbPPpKI90HJOIWHWluH4H",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-490"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-Vr4AS9GleTkHGRxi6NxZfYIWR4iL3OnoUzhjOryzj8JF2B3q",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-491"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-oaiSu0DgqCqxHx1Lq7pofHGSolA8hIig7GVMp5M89SfuFup9",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-492"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-N1nNOpgYjr8ecKRuc1PSkx50Ue9pS2zpkskp7AqS8CKq6Imm",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-493"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-V8JqfjgvAMm2Nu0uoM2Fzc9HIjVmZ0ZQTR4SgMVeVvIMUuXB",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-494"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-zklwPqqb0gWNEiznK777auD04tV1cXFs6S3AjUJ1Bp40BCR0",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-495"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-f6LPPqOmfFJQ2gR6GikWRLWB0l2gjO5EA80croZlgfKeMbOW",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-496"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-p43MKFPiIqXqKZi4DU2aisjeaeb1NWK6Q0A4LsFYvdjKLK9F",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-497"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-AdHFN9LNHx3KiDNVjIyXeikgQuUh96xK0CS2LNf2IZw1rtBH",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-498"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-iKFFcGGysk0R8LHrf8eZv7xSOHhTq0a76p2c8vo6wCllt1Cv",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-499"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
+    "api_key": "sk-VhZUJBQ54100DN8PmJTeySxdXseWr8nkHhxdaJba4xAqBh3P",
+    "base_url": "https://openrouter.fans/v1",
+    "tags": ["zhongzhuan-deepseek-v3.2-500"],
+    "price": [0.5, 1.0]
+  },
+  {
+    "model": "deepseek-chat",
     "api_key": "sk-YP6D7LYj6bPH6bRfQ8pZg4tXv8VCN6ezi52gGC4MLB4K4q64",
     "base_url": "https://openrouter.fans/v1",
     "tags": ["judge-deepseek-001"],
