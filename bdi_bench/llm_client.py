@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -22,6 +23,9 @@ class LLMConfig:
     max_retries: int = 3
     max_output_tokens: int = 1500
     request_interval_sec: float = 0.0
+    retry_cooldown_initial_sec: float = 0.0
+    retry_cooldown_max_sec: float = 0.0
+    log_retries: bool = True
 
     def resolved_api_key(self) -> Optional[str]:
         if self.api_key_env:
@@ -92,6 +96,13 @@ def load_llm_config_by_tag(tag: str, config_list_path: str, **overrides) -> LLMC
                 max_retries=int(overrides.get("max_retries", 3)),
                 max_output_tokens=int(overrides.get("max_output_tokens", 1800)),
                 request_interval_sec=float(overrides.get("request_interval_sec", 0.0)),
+                retry_cooldown_initial_sec=float(
+                    overrides.get("retry_cooldown_initial_sec", 0.0)
+                ),
+                retry_cooldown_max_sec=float(
+                    overrides.get("retry_cooldown_max_sec", 0.0)
+                ),
+                log_retries=bool(overrides.get("log_retries", True)),
             )
     raise ValueError("Tag '{}' not found in {}".format(tag, config_list_path))
 
@@ -168,6 +179,9 @@ def load_model_config(config_path: str) -> LLMConfig:
             max_retries=int(data.get("max_retries", 3)),
             max_output_tokens=int(data.get("max_output_tokens", 1800)),
             request_interval_sec=float(data.get("request_interval_sec", 0.0)),
+            retry_cooldown_initial_sec=float(data.get("retry_cooldown_initial_sec", 0.0)),
+            retry_cooldown_max_sec=float(data.get("retry_cooldown_max_sec", 0.0)),
+            log_retries=bool(data.get("log_retries", True)),
         )
 
     # 直接模式：从 YAML 加载所有配置
@@ -182,6 +196,9 @@ def load_model_config(config_path: str) -> LLMConfig:
         max_retries=int(data.get("max_retries", 3)),
         max_output_tokens=int(data.get("max_output_tokens", 1500)),
         request_interval_sec=float(data.get("request_interval_sec", 0.0)),
+        retry_cooldown_initial_sec=float(data.get("retry_cooldown_initial_sec", 0.0)),
+        retry_cooldown_max_sec=float(data.get("retry_cooldown_max_sec", 0.0)),
+        log_retries=bool(data.get("log_retries", True)),
     )
 
 
@@ -225,6 +242,25 @@ def _extract_json_text(raw: str) -> Tuple[Optional[Dict[str, Any]], bool]:
             pass
 
     return None, False
+
+
+def _env_bool(name: str) -> Optional[bool]:
+    raw = os.environ.get(name)
+    if raw is None:
+        return None
+    value = raw.strip().lower()
+    if value in {"1", "true", "yes", "on"}:
+        return True
+    if value in {"0", "false", "no", "off"}:
+        return False
+    return None
+
+
+def _should_log_retries(cfg: LLMConfig) -> bool:
+    env_override = _env_bool("BDI_LLM_LOG_RETRIES")
+    if env_override is not None:
+        return env_override
+    return bool(cfg.log_retries)
 
 
 def _chat_completion(
@@ -319,6 +355,23 @@ def generate_json(
         except Exception as e:  # pragma: no cover - defensive
             last_error = "exception_{}".format(type(e).__name__)
 
+        if attempt < retries:
+            cooldown = _retry_cooldown_seconds(model_cfg, attempt)
+            if _should_log_retries(model_cfg):
+                print(
+                    "[LLM retry] schema={} retry {}/{} after {}; cooling down {:.1f}s".format(
+                        schema_name,
+                        attempt + 1,
+                        retries,
+                        last_error,
+                        cooldown,
+                    ),
+                    file=sys.stderr,
+                    flush=True,
+                )
+            if cooldown > 0:
+                time.sleep(cooldown)
+
     meta = {
         "ok": False,
         "schema_name": schema_name,
@@ -329,3 +382,14 @@ def generate_json(
         "usage": None,
     }
     return None, meta
+
+
+def _retry_cooldown_seconds(cfg: LLMConfig, failed_attempt_index: int) -> float:
+    initial = max(float(cfg.retry_cooldown_initial_sec or 0.0), 0.0)
+    if initial <= 0:
+        return 0.0
+    cooldown = initial * (2 ** max(failed_attempt_index, 0))
+    max_cooldown = max(float(cfg.retry_cooldown_max_sec or 0.0), 0.0)
+    if max_cooldown > 0:
+        cooldown = min(cooldown, max_cooldown)
+    return cooldown

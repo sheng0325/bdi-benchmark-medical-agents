@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from bdi_bench.agent_proxy_eval import evaluate_agent_proxy
-from bdi_bench.agent_semantic_eval import _semantic_progress_total, evaluate_agent_semantics
+from bdi_bench.agent_semantic_eval import _semantic_progress_total, evaluate_agent_semantics, evaluate_agent_semantics_pooled
 from bdi_bench.llm_client import LLMConfig
 
 
@@ -383,3 +383,109 @@ def test_evaluate_agent_proxy_ignores_initial_prompt_verified_rows(tmp_path: Pat
     assert summary["kept_belief_mean"] == pytest.approx(1.0)
     assert summary["evidence_link_rate"] == pytest.approx(0.0)
     assert summary["unsupported_belief_rate"] == pytest.approx(1.0)
+
+
+def test_evaluate_agent_semantics_pooled_rebuilds_case_rows_and_preserves_index(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    config_path = tmp_path / "config_list.json"
+    config_path.write_text(
+        json.dumps(
+            [
+                {"model": "judge", "base_url": "https://example.com", "api_key": "k1", "tags": ["tag-a"]},
+                {"model": "judge", "base_url": "https://example.com", "api_key": "k2", "tags": ["tag-b"]},
+            ]
+        ),
+        encoding="utf-8",
+    )
+    cases_path = tmp_path / "bdi_cases.jsonl"
+    verified_path = tmp_path / "verified.jsonl"
+    traces_path = tmp_path / "traces.jsonl"
+    case_output_path = tmp_path / "semantic_case.jsonl"
+    checkpoint_path = tmp_path / "semantic_judge_tasks.jsonl"
+    _write_jsonl(
+        cases_path,
+        [
+            {
+                "case_id": "6001",
+                "stage": "inital",
+                "ground_truth": "Dx",
+                "evidence_bank": [
+                    {"evidence_id": "ev1", "sentence_text": "Persistent fever is documented."},
+                    {"evidence_id": "ev2", "sentence_text": "CRP is elevated."},
+                ],
+                "gold_goals": [],
+            }
+        ],
+    )
+    _write_jsonl(verified_path, [_verified_row(case_id="6001", turn_id=2)])
+    _write_jsonl(
+        traces_path,
+        [
+            {
+                "run_id": "run-1",
+                "case_id": "6001",
+                "stage": "inital",
+                "_original_index": 4,
+                "model": "demo-model",
+                "architecture": "debate",
+                "turns": [
+                    {
+                        "turn_id": 2,
+                        "sender_id": "DoctorA",
+                        "bdi_state": {
+                            "beliefs_supported": [
+                                {"belief_id": "b1", "text": "Persistent fever", "evidence_ids": ["ev1"]}
+                            ],
+                            "intention_label": "hypothesis_generation",
+                        },
+                    }
+                ],
+            }
+        ],
+    )
+
+    def fake_generate_json(prompt, schema_name, model_cfg, system_prompt, max_retries_override=None):
+        if schema_name == "agent_belief_semantic_judge":
+            return (
+                {
+                    "supported_by_evidence": 1,
+                    "atomic": 1,
+                    "meta_belief": 0,
+                    "requires_external_knowledge": 0,
+                    "clinically_significant": 1,
+                    "reason_short": "supported",
+                    "confidence": 0.9,
+                },
+                {"error_type": None, "retry_count": 0, "json_repair_applied": False},
+            )
+        return None, {"error_type": "timeout", "retry_count": 0, "json_repair_applied": False}
+
+    monkeypatch.setattr("bdi_bench.agent_semantic_eval.generate_json", fake_generate_json)
+
+    summary = evaluate_agent_semantics_pooled(
+        bdi_cases_path=str(cases_path),
+        verified_path=str(verified_path),
+        agent_traces_path=str(traces_path),
+        case_output_path=str(case_output_path),
+        config_list_path=str(config_path),
+        key_tags=["tag-a", "tag-b"],
+        checkpoint_path=str(checkpoint_path),
+        task_max_attempts=1,
+        retry_cooldown_initial=0,
+        retry_cooldown_max=0,
+        request_interval_sec=0,
+        progress_interval=0,
+        emit_progress=False,
+    )
+
+    rows = [json.loads(line) for line in case_output_path.read_text(encoding="utf-8").splitlines()]
+    assert rows[0]["_original_index"] == 4
+    assert rows[0]["belief_evaluations"][0]["judge_method"] == "llm"
+    assert rows[0]["intention_judge"]["method"] == "rule"
+    assert rows[0]["intention_judge"]["reason"] == "timeout"
+    assert summary["mode"] == "pool"
+    assert summary["worker_count"] == 2
+    assert summary["pool_failed"] == 1
+    assert summary["judge_fallback_count"] == 1

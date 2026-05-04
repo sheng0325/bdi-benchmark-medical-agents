@@ -33,6 +33,9 @@
 #   TEMPERATURE        - LLM temperature（默认 0.0）
 #   MAX_OUTPUT_TOKENS  - LLM 最大输出 token 数（默认 2000）
 #   REQUEST_INTERVAL   - API 请求间隔秒数（默认 60）
+#   MAX_RETRIES        - API 最大重试次数（默认 5）
+#   RETRY_COOLDOWN_INITIAL - API 失败首次冷却秒数（默认 30）
+#   RETRY_COOLDOWN_MAX - API 失败最大冷却秒数（默认 300）
 #   SKIP_EXISTING      - 是否跳过已提取的 case，1=跳过 0=覆盖（默认 1）
 #   LIMIT              - 处理数量上限，0=全部（默认 0）
 #   BATCH_ID           - 批次编号，非空时输出到 output/gt_bdi/batch_{BATCH_ID}/（默认空）
@@ -48,6 +51,9 @@ MAX_BELIEFS="${MAX_BELIEFS:-30}"
 TEMPERATURE="${TEMPERATURE:-0.0}"
 MAX_OUTPUT_TOKENS="${MAX_OUTPUT_TOKENS:-2000}"
 REQUEST_INTERVAL="${REQUEST_INTERVAL:-60}"
+MAX_RETRIES="${MAX_RETRIES:-5}"
+RETRY_COOLDOWN_INITIAL="${RETRY_COOLDOWN_INITIAL:-30}"
+RETRY_COOLDOWN_MAX="${RETRY_COOLDOWN_MAX:-300}"
 SKIP_EXISTING="${SKIP_EXISTING:-1}"
 LIMIT="${LIMIT:-0}"
 BATCH_ID="${BATCH_ID:-}"
@@ -92,6 +98,8 @@ echo "Model Tag:      $MODEL_TAG"
 echo "Max Beliefs:    $MAX_BELIEFS"
 echo "Temperature:    $TEMPERATURE"
 echo "Request Interval: ${REQUEST_INTERVAL}s"
+echo "Max Retries:    $MAX_RETRIES"
+echo "Retry Cooldown: ${RETRY_COOLDOWN_INITIAL}s -> ${RETRY_COOLDOWN_MAX}s"
 echo "Skip Existing:  $SKIP_EXISTING"
 echo "Limit:          $LIMIT"
 echo "Batch ID:       ${BATCH_ID:-无（全量模式）}"
@@ -132,6 +140,9 @@ summary = extract_gt_bdi_from_cases(
     temperature=${TEMPERATURE},
     max_output_tokens=${MAX_OUTPUT_TOKENS},
     request_interval_sec=${REQUEST_INTERVAL},
+    max_retries=${MAX_RETRIES},
+    retry_cooldown_initial_sec=${RETRY_COOLDOWN_INITIAL},
+    retry_cooldown_max_sec=${RETRY_COOLDOWN_MAX},
     skip_existing=${SKIP_EXISTING},
     limit=${LIMIT} if ${LIMIT} > 0 else None,
     batch_start=${BATCH_START},

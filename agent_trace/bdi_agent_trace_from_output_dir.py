@@ -201,6 +201,33 @@ def _build_extract_cmd(
     ]
     if args.extract_mode == "llm":
         cmd.extend(["--model_config", resolved_model_config])
+    if args.llm_pool_mode:
+        cmd.extend(
+            [
+                "--llm_pool_mode",
+                "--config_list",
+                args.config_list,
+                "--pool_checkpoint",
+                str(extracted_jsonl.with_name("bdi_extract_pool_tasks.jsonl")),
+                "--pool_task_max_attempts",
+                str(args.pool_task_max_attempts),
+                "--pool_retry_cooldown_initial",
+                str(args.pool_retry_cooldown_initial),
+                "--pool_retry_cooldown_max",
+                str(args.pool_retry_cooldown_max),
+                "--pool_request_interval",
+                str(args.pool_request_interval),
+                "--pool_progress_interval",
+                str(args.pool_progress_interval),
+                "--pool_log_path",
+                str(extracted_jsonl.with_name("bdi_extract_pool_progress.jsonl")),
+            ]
+        )
+        if args.key_file_path:
+            cmd.extend(["--key_file_path", args.key_file_path])
+        else:
+            for tag in args.key_tags:
+                cmd.extend(["--key_tag", tag])
 
     _extend_optional_arg(cmd, "--belief_min_overlap", args.belief_min_overlap)
     _extend_optional_arg(cmd, "--max_beliefs_per_turn", args.max_beliefs_per_turn)
@@ -354,6 +381,18 @@ def main() -> None:
         default=None,
         help="Optional model tag in config_list (e.g., deepseek-chat).",
     )
+    parser.add_argument(
+        "--llm_pool_mode",
+        action="store_true",
+        help="Use request-level API key pool for bdi_extract.py LLM extraction.",
+    )
+    parser.add_argument("--key_tag", dest="key_tags", action="append", default=[])
+    parser.add_argument("--key_file_path", default=None)
+    parser.add_argument("--pool_task_max_attempts", type=int, default=5)
+    parser.add_argument("--pool_retry_cooldown_initial", type=float, default=10.0)
+    parser.add_argument("--pool_retry_cooldown_max", type=float, default=60.0)
+    parser.add_argument("--pool_request_interval", type=float, default=0.5)
+    parser.add_argument("--pool_progress_interval", type=float, default=10.0)
     parser.add_argument("--support_labels", default="supported")
     parser.add_argument(
         "--quality_profile",
@@ -418,6 +457,8 @@ def main() -> None:
     output_dir = Path(args.output_dir).expanduser().resolve()
     if args.config_list:
         args.config_list = str(Path(args.config_list).expanduser().resolve())
+    else:
+        args.config_list = str((REPO_ROOT / "configs" / "config_list.json").resolve())
     maybe_model_cfg = Path(args.model_config).expanduser()
     if maybe_model_cfg.exists():
         args.model_config = str(maybe_model_cfg.resolve())
@@ -478,7 +519,7 @@ def main() -> None:
 
     resolved_model_config = args.model_config
     llm_resolve_meta = {}
-    if args.extract_mode == "llm" or args.verify_mode == "llm":
+    if (args.extract_mode == "llm" and not args.llm_pool_mode) or args.verify_mode == "llm":
         resolved_model_config, llm_resolve_meta = _resolve_llm_model_config(
             work_dir=work_dir,
             model_config_path=args.model_config,
@@ -592,6 +633,9 @@ def main() -> None:
             "candidate_top_k": args.candidate_top_k,
             "link_policy": args.link_policy,
             "support_labels": args.support_labels,
+            "llm_pool_mode": args.llm_pool_mode,
+            "pool_task_max_attempts": args.pool_task_max_attempts,
+            "pool_request_interval": args.pool_request_interval,
         },
         "llm_config_resolution": llm_resolve_meta,
     }

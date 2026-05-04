@@ -29,6 +29,7 @@ from .gt_quality_eval import (
 )
 from .io_utils import iter_jsonl, write_json, write_jsonl
 from .llm_client import LLMConfig, generate_json, load_llm_config_by_tag
+from .llm_task_pool import PoolTask, resolve_key_tags, run_task_pool
 from .prompt_templates import (
     GT_SEMANTIC_JUDGE_SYSTEM_PROMPT,
     build_agent_belief_semantic_judge_prompt,
@@ -360,6 +361,90 @@ def _judge_intentions(
     }
 
 
+def _agent_belief_fallback_row(rule_row: Dict[str, Any], error_type: str) -> Dict[str, Any]:
+    row = dict(rule_row)
+    row["judge_reason"] = str(error_type or "judge_failed")
+    row["judge_fallback"] = "rule"
+    row["_judge_meta"] = {"calls": 1, "fallbacks": 1, "errors": [row["judge_reason"]]}
+    return row
+
+
+def _agent_belief_row_from_payload(rule_row: Dict[str, Any], obj: Dict[str, Any]) -> Dict[str, Any]:
+    support = _as_binary_flag(obj.get("supported_by_evidence"))
+    atomic = _as_binary_flag(obj.get("atomic"))
+    meta_belief = _as_binary_flag(obj.get("meta_belief"))
+    external = _as_binary_flag(obj.get("requires_external_knowledge"))
+    significant = _as_binary_flag(obj.get("clinically_significant"))
+    confidence = _as_unit_float(obj.get("confidence"))
+    reason = str(obj.get("reason_short") or "").strip()
+    values = [support, atomic, meta_belief, external, significant, confidence]
+    if any(value is None for value in values):
+        return _agent_belief_fallback_row(rule_row, "invalid_judge_payload")
+    row = dict(rule_row)
+    row.update(
+        {
+            "supported_by_evidence": int(support),
+            "atomic": int(atomic),
+            "meta_belief": int(meta_belief),
+            "requires_external_knowledge": int(external),
+            "clinically_significant": int(significant),
+            "belief_score": _belief_score_from_flags(
+                int(support), int(atomic), int(meta_belief), int(external), int(significant)
+            ),
+            "judge_method": "llm",
+            "judge_confidence": confidence,
+            "judge_reason": reason,
+            "judge_fallback": None,
+            "_judge_meta": {"calls": 1, "fallbacks": 0, "errors": []},
+        }
+    )
+    return row
+
+
+def _agent_intention_rule_result(trace: Dict[str, Any]) -> Dict[str, Any]:
+    intentions = _trace_intentions(trace)
+    ratios = _intention_ratios(intentions)
+    return {
+        "score": _intention_coherence(intentions),
+        "judge": {
+            "method": "rule",
+            "reason": "rule_transition_check",
+            "issues": [],
+            "valid_transition_ratio": ratios["transition_ratio"],
+            "valid_label_ratio": ratios["valid_ratio"],
+        },
+        "_judge_meta": {"calls": 0, "fallbacks": 0, "errors": []},
+    }
+
+
+def _agent_intention_fallback_result(fallback: Dict[str, Any], error_type: str) -> Dict[str, Any]:
+    result = dict(fallback)
+    result["judge"] = dict(result["judge"])
+    result["judge"]["reason"] = str(error_type or "judge_failed")
+    result["_judge_meta"] = {"calls": 1, "fallbacks": 1, "errors": [result["judge"]["reason"]]}
+    return result
+
+
+def _agent_intention_result_from_payload(fallback: Dict[str, Any], obj: Dict[str, Any]) -> Dict[str, Any]:
+    score = _as_unit_float(obj.get("intention_reasonableness_score"))
+    valid_transition_ratio = _as_unit_float(obj.get("valid_transition_ratio"))
+    issues_obj = obj.get("issues")
+    reason = str(obj.get("reason_short") or "").strip()
+    if score is None or valid_transition_ratio is None or not isinstance(issues_obj, list):
+        return _agent_intention_fallback_result(fallback, "invalid_judge_payload")
+    return {
+        "score": score,
+        "judge": {
+            "method": "llm",
+            "reason": reason,
+            "issues": [str(item) for item in issues_obj],
+            "valid_transition_ratio": valid_transition_ratio,
+            "valid_label_ratio": fallback["judge"]["valid_label_ratio"],
+        },
+        "_judge_meta": {"calls": 1, "fallbacks": 0, "errors": []},
+    }
+
+
 def _summarize_case_rows(case_rows: Sequence[Dict[str, Any]], judge_model_tag: Optional[str]) -> Dict[str, Any]:
     belief_rows = [
         belief_row
@@ -435,10 +520,12 @@ def evaluate_agent_semantics(
     )
 
     selected_traces = []
-    for trace in iter_jsonl(agent_traces_path):
+    for original_index, trace in enumerate(iter_jsonl(agent_traces_path)):
         case_id = str(trace.get("case_id") or "")
         if selected_case_ids is not None and case_id not in selected_case_ids:
             continue
+        trace = dict(trace)
+        trace.setdefault("_original_index", original_index)
         selected_traces.append(trace)
 
     case_rows: List[Dict[str, Any]] = []
@@ -512,6 +599,7 @@ def evaluate_agent_semantics(
             {
                 "case_id": trace.get("case_id"),
                 "stage": trace.get("stage"),
+                "_original_index": trace.get("_original_index"),
                 "belief_score": belief_score,
                 "goal_alignment_score": goal_alignment_score,
                 "intention_reasonableness_score": intention_score,
@@ -530,6 +618,248 @@ def evaluate_agent_semantics(
     summary = _summarize_case_rows(
         case_rows=case_rows,
         judge_model_tag=judge_model_tag if judge_mode == "hybrid" else None,
+    )
+    if case_output_path:
+        write_jsonl(case_output_path, case_rows)
+    if summary_output_path:
+        write_json(summary_output_path, summary)
+    return summary
+
+
+def evaluate_agent_semantics_pooled(
+    bdi_cases_path: str,
+    verified_path: str,
+    agent_traces_path: str,
+    case_output_path: Optional[str] = None,
+    summary_output_path: Optional[str] = None,
+    config_list_path: Optional[str] = None,
+    key_tags: Optional[Sequence[str]] = None,
+    key_file_path: Optional[str] = None,
+    checkpoint_path: Optional[str] = None,
+    judge_temperature: float = 0.0,
+    hard_fail_policy: str = "zero_score",
+    max_beliefs_per_case: int = GT_COMPARISON_DEFAULTS["gt_max_beliefs"],
+    case_ids_file: Optional[str] = None,
+    task_max_attempts: int = 5,
+    retry_cooldown_initial: float = 10.0,
+    retry_cooldown_max: float = 60.0,
+    request_interval_sec: float = 0.5,
+    progress_interval: float = 10.0,
+    emit_progress: bool = True,
+    log_path: Optional[str] = None,
+) -> Dict[str, Any]:
+    if not config_list_path:
+        raise ValueError("config_list_path is required for pooled agent semantic judge.")
+    tags = resolve_key_tags(key_tags=key_tags, key_file_path=key_file_path)
+    if checkpoint_path is None:
+        checkpoint_path = str(case_output_path or agent_traces_path) + ".semantic_judge_tasks.jsonl"
+
+    case_index = {"{}|{}".format(row.get("case_id"), row.get("stage")): row for row in iter_jsonl(bdi_cases_path)}
+    selected_case_ids = _selected_case_ids(case_ids_file, batch_start=0, batch_size=0)
+    verified_by_case: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+    for row in iter_jsonl(verified_path):
+        if is_prompt_turn(row):
+            continue
+        case_id = str(row.get("case_id") or "")
+        if selected_case_ids is not None and case_id not in selected_case_ids:
+            continue
+        verified_by_case["{}|{}".format(row.get("case_id"), row.get("stage"))].append(row)
+
+    contexts: List[Dict[str, Any]] = []
+    tasks: List[PoolTask] = []
+    for original_index, trace in enumerate(iter_jsonl(agent_traces_path)):
+        case_id = str(trace.get("case_id") or "")
+        if selected_case_ids is not None and case_id not in selected_case_ids:
+            continue
+        trace = dict(trace)
+        trace.setdefault("_original_index", original_index)
+        context_index = len(contexts)
+        key = "{}|{}".format(trace.get("case_id"), trace.get("stage"))
+        case = case_index.get(key) or {}
+        verified_rows = verified_by_case.get(key, [])
+        hard = _verified_hard_check_case(
+            case=case,
+            verified_rows=verified_rows,
+            trace=trace,
+            max_beliefs_per_case=max_beliefs_per_case,
+        )
+        evidence_lookup = hard.pop("evidence_lookup")
+        belief_items = []
+        for belief_idx, belief in enumerate(_trace_beliefs(trace)):
+            rule_row = _rule_belief_row(belief, evidence_lookup)
+            task_id = None
+            if not hard["hard_fail"]:
+                evidence_items = [
+                    {"evidence_id": eid, "sentence_text": evidence_lookup[eid]}
+                    for eid in rule_row["evidence_ids"]
+                    if eid in evidence_lookup
+                ]
+                prompt = build_agent_belief_semantic_judge_prompt(
+                    case_id=str(trace.get("case_id") or ""),
+                    stage=str(trace.get("stage") or ""),
+                    belief_text=str(belief.get("text") or ""),
+                    evidence_items=evidence_items,
+                    gold_goals=[str(goal) for goal in (case.get("gold_goals") or [])],
+                )
+                task_id = "agent_belief|{}|{}".format(context_index, belief_idx)
+                tasks.append(
+                    PoolTask(
+                        task_id=task_id,
+                        payload={
+                            "kind": "belief",
+                            "prompt": prompt,
+                            "schema_name": "agent_belief_semantic_judge",
+                            "rule_row": rule_row,
+                        },
+                    )
+                )
+            belief_items.append({"rule_row": rule_row, "task_id": task_id})
+
+        intention_fallback = _agent_intention_rule_result(trace)
+        intention_task_id = None
+        if not hard["hard_fail"]:
+            prompt = build_agent_intention_case_judge_prompt(
+                case_id=str(trace.get("case_id") or ""),
+                stage=str(trace.get("stage") or ""),
+                gold_goals=[str(goal) for goal in (case.get("gold_goals") or [])],
+                intentions=_trace_intentions(trace),
+            )
+            intention_task_id = "agent_intention|{}".format(context_index)
+            tasks.append(
+                PoolTask(
+                    task_id=intention_task_id,
+                    payload={
+                        "kind": "intention",
+                        "prompt": prompt,
+                        "schema_name": "agent_intention_case_judge",
+                        "fallback": intention_fallback,
+                    },
+                )
+            )
+        contexts.append(
+            {
+                "trace": trace,
+                "case": case,
+                "hard": hard,
+                "belief_items": belief_items,
+                "intention_fallback": intention_fallback,
+                "intention_task_id": intention_task_id,
+            }
+        )
+
+    pool_summary = None
+    if tasks:
+        def worker(task: PoolTask, model_cfg: LLMConfig, key_tag: str, attempt: int):
+            obj, meta = generate_json(
+                prompt=task.payload["prompt"],
+                schema_name=task.payload["schema_name"],
+                model_cfg=model_cfg,
+                system_prompt=GT_SEMANTIC_JUDGE_SYSTEM_PROMPT,
+                max_retries_override=0,
+            )
+            if obj is None:
+                return None, meta
+            if task.payload["kind"] == "belief":
+                return _agent_belief_row_from_payload(task.payload["rule_row"], obj), meta
+            return _agent_intention_result_from_payload(task.payload["fallback"], obj), meta
+
+        pool_summary = run_task_pool(
+            tasks=tasks,
+            checkpoint_path=checkpoint_path,
+            key_tags=tags,
+            config_list_path=config_list_path,
+            worker_func=worker,
+            temperature=judge_temperature,
+            max_output_tokens=1800,
+            request_interval_sec=request_interval_sec,
+            task_max_attempts=task_max_attempts,
+            retry_cooldown_initial=retry_cooldown_initial,
+            retry_cooldown_max=retry_cooldown_max,
+            progress_interval=progress_interval,
+            emit_progress=emit_progress,
+            log_path=log_path,
+        )
+
+    final_results = pool_summary.final_results if pool_summary is not None else {}
+    case_rows: List[Dict[str, Any]] = []
+    for context in contexts:
+        trace = context["trace"]
+        hard = context["hard"]
+        belief_rows = []
+        judge_calls = 0
+        judge_fallback_count = 0
+        judge_error_counts: Dict[str, int] = defaultdict(int)
+        for item in context["belief_items"]:
+            task_id = item["task_id"]
+            if task_id is None:
+                belief_row = item["rule_row"]
+            else:
+                record = final_results.get(task_id) or {}
+                if record.get("status") == "completed":
+                    belief_row = record.get("result") or item["rule_row"]
+                else:
+                    belief_row = _agent_belief_fallback_row(item["rule_row"], str(record.get("error_type") or "judge_failed"))
+            meta = belief_row.pop("_judge_meta", {"calls": 0, "fallbacks": 0, "errors": []})
+            judge_calls += int(meta.get("calls") or 0)
+            judge_fallback_count += int(meta.get("fallbacks") or 0)
+            for error in meta.get("errors") or []:
+                judge_error_counts[str(error)] += 1
+            belief_rows.append(belief_row)
+
+        intention_task_id = context["intention_task_id"]
+        if intention_task_id is None:
+            intention_eval = context["intention_fallback"]
+        else:
+            record = final_results.get(intention_task_id) or {}
+            if record.get("status") == "completed":
+                intention_eval = record.get("result") or context["intention_fallback"]
+            else:
+                intention_eval = _agent_intention_fallback_result(
+                    context["intention_fallback"],
+                    str(record.get("error_type") or "judge_failed"),
+                )
+        intention_meta = intention_eval.pop("_judge_meta", {"calls": 0, "fallbacks": 0, "errors": []})
+        judge_calls += int(intention_meta.get("calls") or 0)
+        judge_fallback_count += int(intention_meta.get("fallbacks") or 0)
+        for error in intention_meta.get("errors") or []:
+            judge_error_counts[str(error)] += 1
+
+        belief_score = round(mean([row["belief_score"] for row in belief_rows]), 6) if belief_rows else 0.0
+        goal_alignment_score = _goal_alignment_score(_trace_desires(trace), context["case"].get("gold_goals") or [])
+        intention_score = float(intention_eval["score"])
+        proxy_score = round(0.7 * belief_score + 0.15 * goal_alignment_score + 0.15 * intention_score, 6)
+        if hard["hard_fail"] and hard_fail_policy == "zero_score":
+            proxy_score = 0.0
+        case_rows.append(
+            {
+                "case_id": trace.get("case_id"),
+                "stage": trace.get("stage"),
+                "_original_index": trace.get("_original_index"),
+                "belief_score": belief_score,
+                "goal_alignment_score": goal_alignment_score,
+                "intention_reasonableness_score": intention_score,
+                "proxy_score": proxy_score,
+                "belief_evaluations": belief_rows,
+                "intention_judge": intention_eval["judge"],
+                "hard_fail": hard["hard_fail"],
+                "hard_fail_reasons": hard["hard_fail_reasons"],
+                "judge_calls": judge_calls,
+                "judge_fallback_count": judge_fallback_count,
+                "judge_error_counts": dict(sorted(judge_error_counts.items())),
+            }
+        )
+
+    summary = _summarize_case_rows(case_rows=case_rows, judge_model_tag=",".join(tags))
+    summary.update(
+        {
+            "mode": "pool",
+            "worker_count": len(tags),
+            "pool_completed": pool_summary.completed if pool_summary is not None else 0,
+            "pool_failed": pool_summary.failed if pool_summary is not None else 0,
+            "pool_cooldown_retries": pool_summary.cooldown_retries if pool_summary is not None else 0,
+            "pool_resumed_final_tasks": pool_summary.resumed_final_tasks if pool_summary is not None else 0,
+            "checkpoint_path": checkpoint_path,
+        }
     )
     if case_output_path:
         write_jsonl(case_output_path, case_rows)
@@ -568,29 +898,62 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--case_ids_file", default=None)
     parser.add_argument("--batch_start", type=int, default=0)
     parser.add_argument("--batch_size", type=int, default=0)
+    parser.add_argument("--pool_mode", action="store_true")
+    parser.add_argument("--key_tag", action="append", default=[])
+    parser.add_argument("--key_file_path", default=None)
+    parser.add_argument("--checkpoint_path", default=None)
+    parser.add_argument("--pool_task_max_attempts", type=int, default=5)
+    parser.add_argument("--pool_retry_cooldown_initial", type=float, default=10.0)
+    parser.add_argument("--pool_retry_cooldown_max", type=float, default=60.0)
+    parser.add_argument("--pool_request_interval", type=float, default=0.5)
+    parser.add_argument("--pool_progress_interval", type=float, default=10.0)
+    parser.add_argument("--pool_log_path", default=None)
     return parser
 
 
 def main() -> None:
     args = _build_parser().parse_args()
-    summary = evaluate_agent_semantics(
-        bdi_cases_path=args.bdi_cases,
-        verified_path=args.verified,
-        agent_traces_path=args.agent_traces,
-        case_output_path=args.case_output,
-        summary_output_path=args.summary_output,
-        judge_mode=args.judge_mode,
-        config_list_path=args.config_list_path,
-        judge_model_tag=args.judge_model_tag,
-        judge_request_interval_sec=args.judge_request_interval,
-        judge_max_retries=args.judge_max_retries,
-        judge_temperature=args.judge_temperature,
-        hard_fail_policy=args.hard_fail_policy,
-        max_beliefs_per_case=args.max_beliefs_per_case,
-        case_ids_file=args.case_ids_file,
-        batch_start=args.batch_start,
-        batch_size=args.batch_size,
-    )
+    if args.pool_mode and args.judge_mode == "hybrid":
+        summary = evaluate_agent_semantics_pooled(
+            bdi_cases_path=args.bdi_cases,
+            verified_path=args.verified,
+            agent_traces_path=args.agent_traces,
+            case_output_path=args.case_output,
+            summary_output_path=args.summary_output,
+            config_list_path=args.config_list_path,
+            key_tags=args.key_tag,
+            key_file_path=args.key_file_path,
+            checkpoint_path=args.checkpoint_path,
+            judge_temperature=args.judge_temperature,
+            hard_fail_policy=args.hard_fail_policy,
+            max_beliefs_per_case=args.max_beliefs_per_case,
+            case_ids_file=args.case_ids_file,
+            task_max_attempts=args.pool_task_max_attempts,
+            retry_cooldown_initial=args.pool_retry_cooldown_initial,
+            retry_cooldown_max=args.pool_retry_cooldown_max,
+            request_interval_sec=args.pool_request_interval,
+            progress_interval=args.pool_progress_interval,
+            log_path=args.pool_log_path,
+        )
+    else:
+        summary = evaluate_agent_semantics(
+            bdi_cases_path=args.bdi_cases,
+            verified_path=args.verified,
+            agent_traces_path=args.agent_traces,
+            case_output_path=args.case_output,
+            summary_output_path=args.summary_output,
+            judge_mode=args.judge_mode,
+            config_list_path=args.config_list_path,
+            judge_model_tag=args.judge_model_tag,
+            judge_request_interval_sec=args.judge_request_interval,
+            judge_max_retries=args.judge_max_retries,
+            judge_temperature=args.judge_temperature,
+            hard_fail_policy=args.hard_fail_policy,
+            max_beliefs_per_case=args.max_beliefs_per_case,
+            case_ids_file=args.case_ids_file,
+            batch_start=args.batch_start,
+            batch_size=args.batch_size,
+        )
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 

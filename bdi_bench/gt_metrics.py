@@ -180,6 +180,28 @@ def _diagnosis_match_method(ground_truth: str, candidate: str) -> str:
     return "no_match"
 
 
+def _normalize_diagnosis_format_text(text: str) -> str:
+    out = _normalize_diagnosis_text(text)
+    out = re.sub(r"[^a-z0-9]+", " ", out)
+    out = re.sub(r"\s+", " ", out).strip()
+    return out
+
+
+def _diagnosis_fixed_format_match_method(ground_truth: str, candidate: str) -> str:
+    """Return deterministic diagnosis match method, or empty string when LLM is needed."""
+    gt = _normalize_diagnosis_text(ground_truth)
+    cand = _normalize_diagnosis_text(candidate)
+    if not gt:
+        return "missing_ground_truth"
+    if not cand:
+        return "missing_candidate"
+    if gt == cand:
+        return "exact"
+    if _normalize_diagnosis_format_text(gt) == _normalize_diagnosis_format_text(cand):
+        return "normalized_exact"
+    return ""
+
+
 def _normalize_diagnosis_text(text: str) -> str:
     out = str(text or "").lower().strip()
     out = re.sub(r"\s*\(repeated\)\s*", " ", out)
@@ -187,15 +209,27 @@ def _normalize_diagnosis_text(text: str) -> str:
     return out
 
 
-def _evaluate_diagnosis(trace: Dict, comparison: Dict) -> Dict[str, str]:
+def _evaluate_diagnosis(trace: Dict, comparison: Dict) -> Dict[str, Any]:
     ground_truth = str(comparison.get("ground_truth") or "").strip()
     candidate, source = _extract_final_diagnosis_candidate(trace)
+    semantic_eval = comparison.get("diagnosis_comparison") or {}
+    if semantic_eval:
+        return {
+            "ground_truth": ground_truth,
+            "final_diagnosis_candidate": str(
+                semantic_eval.get("final_diagnosis_candidate") or candidate
+            ),
+            "candidate_source": str(semantic_eval.get("candidate_source") or source),
+            "match_method": str(semantic_eval.get("match_method") or "missing_candidate"),
+            "match_score": int(semantic_eval.get("match_score") or 0),
+        }
     match_method = _diagnosis_match_method(ground_truth, candidate)
     return {
         "ground_truth": ground_truth,
         "final_diagnosis_candidate": candidate,
         "candidate_source": source,
         "match_method": match_method,
+        "match_score": 5 if match_method in {"exact", "substring", "word_overlap"} else 0,
     }
 
 
@@ -206,7 +240,7 @@ def _compute_dc_acc(trace: Dict, comparison: Dict) -> float:
     DC_acc = 1 if final diagnosis matches ground truth, else 0
     """
     diagnosis_eval = _evaluate_diagnosis(trace, comparison)
-    return 1.0 if diagnosis_eval["match_method"] in {"exact", "substring", "word_overlap"} else 0.0
+    return round(float(diagnosis_eval.get("match_score", 0)) / 5.0, 6)
 
 
 def _compute_gt_metrics(trace: Dict, comparison: Dict) -> Dict[str, Any]:
@@ -225,7 +259,7 @@ def _compute_gt_metrics(trace: Dict, comparison: Dict) -> Dict[str, Any]:
     bd = float(comparison_metrics.get("BD", 0.0))
     bf = float(comparison_metrics.get("BF", 1.0 - bc))
     diagnosis_eval = _evaluate_diagnosis(trace, comparison)
-    dc_acc = 1.0 if diagnosis_eval["match_method"] in {"exact", "substring", "word_overlap"} else 0.0
+    dc_acc = float(diagnosis_eval.get("match_score", 0)) / 5.0
 
     all_metrics = dict(original_metrics.get("metrics", {}))
     all_metrics["BC"] = round(bc, 6)

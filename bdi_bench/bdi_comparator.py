@@ -17,6 +17,7 @@ from .llm_client import LLMConfig, generate_json, load_llm_config_by_tag
 from .prompt_templates import (
     LLM_JUDGE_SYSTEM_PROMPT,
     build_llm_belief_judge_prompt,
+    build_llm_diagnosis_judge_prompt,
     build_llm_desire_judge_prompt,
 )
 from .text_utils import lexical_overlap_score, make_concept_id
@@ -138,6 +139,34 @@ def _l3_judge_desire(
     result, meta = generate_json(
         prompt=prompt,
         schema_name="desire_judge",
+        model_cfg=model_cfg,
+        system_prompt=LLM_JUDGE_SYSTEM_PROMPT,
+    )
+
+    if result is None:
+        return None, meta
+
+    score = result.get("score")
+    if isinstance(score, (int, float)):
+        return int(score), meta
+
+    return None, meta
+
+
+def _l3_judge_diagnosis(
+    ground_truth: str,
+    candidate_diagnosis: str,
+    model_cfg: LLMConfig,
+) -> Tuple[Optional[int], Dict[str, Any]]:
+    """L3: Use LLM to score final diagnosis semantic equivalence."""
+    prompt = build_llm_diagnosis_judge_prompt(
+        ground_truth=ground_truth,
+        candidate_diagnosis=candidate_diagnosis,
+    )
+
+    result, meta = generate_json(
+        prompt=prompt,
+        schema_name="diagnosis_judge",
         model_cfg=model_cfg,
         system_prompt=LLM_JUDGE_SYSTEM_PROMPT,
     )

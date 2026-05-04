@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from bdi_bench.gt_quality_eval import evaluate_gt_quality, summarize_quality_outputs
+from bdi_bench.gt_quality_eval import evaluate_gt_quality, evaluate_gt_quality_pooled, summarize_quality_outputs
 from bdi_bench.llm_client import LLMConfig
 
 
@@ -636,3 +636,98 @@ def test_summarize_quality_outputs_aggregates_merged_case_rows(tmp_path: Path):
     assert summary["judge_fallback_count"] == 1
     assert summary["judge_error_counts"]["json_parse_failed"] == 1
     assert summary["judge_model_tag"] == "judge-a,judge-b"
+
+
+def test_evaluate_gt_quality_pooled_falls_back_after_task_failure_and_preserves_order(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    config_path = tmp_path / "config_list.json"
+    config_path.write_text(
+        json.dumps(
+            [
+                {"model": "judge", "base_url": "https://example.com", "api_key": "k1", "tags": ["tag-a"]},
+                {"model": "judge", "base_url": "https://example.com", "api_key": "k2", "tags": ["tag-b"]},
+            ]
+        ),
+        encoding="utf-8",
+    )
+    cases_path = tmp_path / "bdi_cases.jsonl"
+    gt_path = tmp_path / "gt_bdi.jsonl"
+    case_path = tmp_path / "quality_case.jsonl"
+    hard_path = tmp_path / "hard_checks.jsonl"
+    summary_path = tmp_path / "quality_summary.json"
+    checkpoint_path = tmp_path / "judge_tasks.jsonl"
+    _write_jsonl(
+        cases_path,
+        [
+            {
+                "case_id": "5001",
+                "stage": "inital",
+                "ground_truth": "Dx",
+                "evidence_bank": [{"evidence_id": "ev1", "sentence_text": "Persistent fever is present."}],
+                "gold_goals": [],
+            }
+        ],
+    )
+    _write_jsonl(
+        gt_path,
+        [
+            {
+                "case_id": "5001",
+                "stage": "inital",
+                "_original_index": 7,
+                "gt_beliefs": [{"text": "Persistent fever", "evidence_ids": ["ev1"], "certainty": 1.0}],
+                "gt_desires": [],
+                "gt_intentions": [{"intention_label": "hypothesis_generation"}],
+            }
+        ],
+    )
+
+    calls = []
+
+    def fake_generate_json(prompt, schema_name, model_cfg, system_prompt, max_retries_override=None):
+        calls.append(schema_name)
+        if schema_name == "gt_belief_semantic_judge":
+            return None, {"error_type": "url_error", "retry_count": 0, "json_repair_applied": False}
+        return (
+            {
+                "intention_reasonableness_score": 0.5,
+                "valid_transition_ratio": 1.0,
+                "issues": [],
+                "reason_short": "acceptable",
+            },
+            {"error_type": None, "retry_count": 0, "json_repair_applied": False},
+        )
+
+    monkeypatch.setattr("bdi_bench.gt_quality_eval.generate_json", fake_generate_json)
+
+    summary = evaluate_gt_quality_pooled(
+        bdi_cases_path=str(cases_path),
+        gt_bdi_path=str(gt_path),
+        hard_checks_output_path=str(hard_path),
+        case_output_path=str(case_path),
+        summary_output_path=str(summary_path),
+        hard_fail_policy="zero_score",
+        config_list_path=str(config_path),
+        key_tags=["tag-a", "tag-b"],
+        checkpoint_path=str(checkpoint_path),
+        task_max_attempts=1,
+        retry_cooldown_initial=0,
+        retry_cooldown_max=0,
+        request_interval_sec=0,
+        progress_interval=0,
+        emit_progress=False,
+    )
+
+    rows = [json.loads(line) for line in case_path.read_text(encoding="utf-8").splitlines()]
+    assert calls.count("gt_belief_semantic_judge") == 1
+    assert calls.count("gt_intention_case_judge") == 1
+    assert rows[0]["_original_index"] == 7
+    assert rows[0]["belief_evaluations"][0]["judge_fallback"] == "rule"
+    assert rows[0]["belief_evaluations"][0]["judge_reason"] == "url_error"
+    assert rows[0]["intention_judge"]["method"] == "llm"
+    assert summary["mode"] == "pool"
+    assert summary["worker_count"] == 2
+    assert summary["pool_failed"] == 1
+    assert summary["judge_fallback_count"] == 1

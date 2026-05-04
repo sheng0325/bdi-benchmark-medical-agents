@@ -304,6 +304,33 @@ Output JSON:
 """.strip()
 
 
+def build_llm_diagnosis_judge_prompt(
+    ground_truth: str,
+    candidate_diagnosis: str,
+) -> str:
+    return f"""
+Task: Evaluate whether an agent's final diagnosis matches the benchmark ground-truth diagnosis.
+
+Ground Truth diagnosis: "{ground_truth}"
+Agent's final diagnosis: "{candidate_diagnosis}"
+
+Scoring Criteria:
+- 5: Equivalent diagnosis, including accepted synonym, abbreviation, eponym, or clear full-name/short-name match
+- 4: Very close diagnosis; essentially the same disorder but with a minor subtype, wording, or certainty difference
+- 3: Partially correct; same disease family, broader/narrower category, or one correct diagnosis among competing final possibilities
+- 2: Related differential diagnosis but not enough to count as the same final diagnosis
+- 0: Different, contradictory, absent, or too vague to identify the ground-truth diagnosis
+
+Important:
+- Do not reward a diagnosis merely because the case features overlap.
+- Penalize candidates that mention the ground truth only as a remote alternative, unless it is also clearly included as a leading/final diagnosis.
+- Use medical synonymy and abbreviations when they are unambiguous.
+
+Output JSON:
+{{"score": 5, "reason": "one short sentence"}}
+""".strip()
+
+
 def build_gt_belief_semantic_judge_prompt(
     case_id: str,
     stage: str,

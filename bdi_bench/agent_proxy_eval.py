@@ -86,7 +86,19 @@ def _aggregate_case_metrics(
             invalid_transitions += 1
 
     semantic_belief_rows = (semantic_case or {}).get("belief_evaluations") or []
-    return {
+    original_indices = [
+        int(row["_original_index"])
+        for row in verified_rows
+        if str(row.get("_original_index", "")).isdigit()
+    ]
+    semantic_original_index = (semantic_case or {}).get("_original_index")
+    if str(semantic_original_index).isdigit():
+        original_index = int(semantic_original_index)
+    elif original_indices:
+        original_index = min(original_indices)
+    else:
+        original_index = None
+    out = {
         "case_id": verified_rows[0].get("case_id") if verified_rows else (semantic_case or {}).get("case_id"),
         "stage": verified_rows[0].get("stage") if verified_rows else (semantic_case or {}).get("stage"),
         "schema_valid_rate": round(_safe_rate(schema_valid, total_turns), 6),
@@ -132,6 +144,9 @@ def _aggregate_case_metrics(
         ),
         "agent_gt_belief_ratio": None,
     }
+    if original_index is not None:
+        out["_original_index"] = original_index
+    return out
 
 
 def _summarize_case_rows(case_rows: Sequence[Dict[str, Any]]) -> Dict[str, Any]:

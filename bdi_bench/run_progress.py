@@ -16,6 +16,13 @@ TQDM_RE = re.compile(
 TIME_RE = re.compile(r"\[(?P<elapsed>\d+:\d{2}(?::\d{2})?)<(?P<remaining>\d+:\d{2}(?::\d{2})?)")
 CASE_RE = re.compile(r"case=(?P<case_id>[^,\]]+)")
 TURN_RE = re.compile(r"turn=(?P<turn>\d+)")
+LLM_POOL_RE = re.compile(
+    r"LLM pool:\s+workers=(?P<active_workers>\d+)/(?P<worker_count>\d+)\s+"
+    r"done=(?P<current>\d+)/(?P<total>\d+)\s+"
+    r"ready=(?P<ready>\d+)\s+cooldown=(?P<cooldown>\d+)\s+"
+    r"failed_skipped=(?P<failed_skipped>\d+)\s+retries=(?P<retries>\d+)\s+"
+    r"attempts=(?P<attempts>\d+)\s+rate=(?P<rate>[0-9.]+)/min\s+eta=(?P<eta>\S+)"
+)
 
 
 def _parse_clock_duration(text: str) -> Optional[int]:
@@ -29,6 +36,24 @@ def _parse_clock_duration(text: str) -> Optional[int]:
         hours, minutes, seconds = parts
         return hours * 3600 + minutes * 60 + seconds
     return None
+
+
+def _parse_pool_eta(text: str) -> Optional[int]:
+    value = (text or "").strip()
+    if not value or value == "-":
+        return None
+    suffix = value[-1].lower()
+    if suffix in {"s", "m", "h"}:
+        try:
+            amount = float(value[:-1])
+        except ValueError:
+            return None
+        if suffix == "s":
+            return int(amount)
+        if suffix == "m":
+            return int(amount * 60)
+        return int(amount * 3600)
+    return _parse_clock_duration(value)
 
 
 def _format_seconds(value: Optional[int]) -> str:
@@ -78,6 +103,39 @@ def parse_tqdm_progress(text: str) -> Dict[str, Optional[object]]:
             "turn": int(TURN_RE.search(line).group("turn")) if TURN_RE.search(line) else None,
             "elapsed_seconds": _parse_clock_duration(time_match.group("elapsed")) if time_match else None,
             "eta_seconds": _parse_clock_duration(time_match.group("remaining")) if time_match else None,
+        }
+    return latest
+
+
+def parse_llm_pool_progress(text: str) -> Optional[Dict[str, object]]:
+    latest: Optional[Dict[str, object]] = None
+    for raw_line in (text or "").splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            event = None
+        if isinstance(event, dict) and event.get("event") == "progress_text":
+            line = str(event.get("message") or "")
+        match = LLM_POOL_RE.search(line)
+        if not match:
+            continue
+        latest = {
+            "current": int(match.group("current")),
+            "total": int(match.group("total")),
+            "active_workers": int(match.group("active_workers")),
+            "worker_count": int(match.group("worker_count")),
+            "case_id": "",
+            "label": "pool",
+            "eta_seconds": _parse_pool_eta(match.group("eta")),
+            "ready": int(match.group("ready")),
+            "cooldown": int(match.group("cooldown")),
+            "failed_skipped": int(match.group("failed_skipped")),
+            "retries": int(match.group("retries")),
+            "attempts": int(match.group("attempts")),
+            "rate_per_min": float(match.group("rate")),
         }
     return latest
 
@@ -154,6 +212,16 @@ def _aggregate_parallel_progress(row: Dict) -> Optional[Dict[str, object]]:
         "eta_seconds": max_eta_seconds,
         "estimated_total_seconds": max_total_estimated_seconds,
     }
+
+
+def _aggregate_pool_progress(row: Dict) -> Optional[Dict[str, object]]:
+    log_path = row.get("log_path")
+    if not log_path:
+        return None
+    path = Path(str(log_path))
+    if not path.exists():
+        return None
+    return parse_llm_pool_progress(path.read_text(encoding="utf-8", errors="ignore"))
 
 
 def _parse_repeatability_meta(row: Dict) -> Optional[Tuple[int, int, Path]]:
@@ -246,6 +314,9 @@ def _stage_progress(row: Dict) -> Optional[Dict[str, object]]:
     repeatability = _aggregate_repeatability_progress(row)
     if repeatability is not None:
         return repeatability
+    pool = _aggregate_pool_progress(row)
+    if pool is not None:
+        return pool
     return _aggregate_parallel_progress(row)
 
 
@@ -287,9 +358,20 @@ def _render_detail_cell(row: Dict) -> str:
         bits: List[str] = []
         if stage_progress.get("label"):
             bits.append(str(stage_progress["label"]))
-        bits.append("workers={}".format(stage_progress["active_workers"]))
+        if stage_progress.get("worker_count") is not None:
+            bits.append(
+                "workers={}/{}".format(
+                    stage_progress["active_workers"],
+                    stage_progress["worker_count"],
+                )
+            )
+        else:
+            bits.append("workers={}".format(stage_progress["active_workers"]))
         if stage_progress.get("case_id"):
             bits.append("case={}".format(stage_progress["case_id"]))
+        for key in ("ready", "cooldown", "failed_skipped", "retries"):
+            if stage_progress.get(key) is not None:
+                bits.append("{}={}".format(key, stage_progress[key]))
         return ", ".join(bits)
     if row.get("message"):
         return str(row["message"])

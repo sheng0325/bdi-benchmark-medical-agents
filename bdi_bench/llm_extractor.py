@@ -2,13 +2,14 @@
 
 import re
 from collections import Counter, defaultdict
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from tqdm import tqdm
 
 from .constants import INTENTION_LABELS, OTHER_INTENTION_LABEL
 from .io_utils import iter_jsonl, write_jsonl
 from .llm_client import LLMConfig, generate_json
+from .llm_task_pool import PoolTask, resolve_key_tags, run_task_pool
 from .prompt_templates import EXTRACT_SYSTEM_PROMPT, build_extract_turn_prompt
 from .text_utils import hybrid_overlap_score, make_concept_id
 
@@ -502,3 +503,319 @@ def extract_turn_bdi_llm(
         "belief_drop_reason_counts": dict(belief_drop_reason_counts),
     }
     return summary
+
+
+def _llm_error_row(
+    row: Dict,
+    llm_cfg: LLMConfig,
+    row_retry: int,
+    row_repair: bool,
+    row_error: str,
+) -> Dict:
+    out = dict(row)
+    out.update(
+        {
+            "beliefs": [],
+            "desires": [],
+            "intentions": [],
+            "extract_confidence": 0.0,
+            "parser_status": "error",
+            "prompt_version": "bdi_extract_llm_v1",
+            "model_version": llm_cfg.model,
+            "extract_method": "llm_v1",
+            "api_model": llm_cfg.model,
+            "api_provider": llm_cfg.provider,
+            "retry_count": row_retry,
+            "json_repair_applied": row_repair,
+            "error_type": row_error,
+            "belief_count_raw": 0,
+            "belief_count_kept": 0,
+            "belief_drop_rate": 0.0,
+            "belief_drop_reason_counts": {},
+        }
+    )
+    return out
+
+
+def _llm_success_row(
+    row: Dict,
+    llm_cfg: LLMConfig,
+    chunk_results: List[Dict],
+    row_retry: int,
+    row_repair: bool,
+    evidence_bank: List[Dict],
+    max_beliefs_per_turn: int,
+    belief_min_overlap: float,
+    filter_meta_beliefs: bool,
+) -> Tuple[Dict, Dict, int]:
+    run_id = row.get("run_id", "unknown_run")
+    turn_id = int(row.get("turn_id", 0))
+    beliefs, desires, intentions, conf, belief_stats = _merge_chunk_outputs(
+        chunk_results,
+        run_id=run_id,
+        turn_id=turn_id,
+        evidence_bank=evidence_bank,
+        max_beliefs_per_turn=max_beliefs_per_turn,
+        belief_min_overlap=belief_min_overlap,
+        filter_meta_beliefs=filter_meta_beliefs,
+    )
+    other_intentions = 0
+    if not intentions:
+        intentions = [
+            {
+                "intention_label": OTHER_INTENTION_LABEL,
+                "target_goal": None,
+                "action_span": None,
+                "rationale_short": "no_intention_from_llm",
+            }
+        ]
+    for it in intentions:
+        if it.get("intention_label") == OTHER_INTENTION_LABEL:
+            other_intentions += 1
+
+    out = dict(row)
+    out.update(
+        {
+            "beliefs": beliefs,
+            "desires": desires,
+            "intentions": intentions,
+            "extract_confidence": conf,
+            "parser_status": "success",
+            "prompt_version": "bdi_extract_llm_v1",
+            "model_version": llm_cfg.model,
+            "extract_method": "llm_v1",
+            "api_model": llm_cfg.model,
+            "api_provider": llm_cfg.provider,
+            "retry_count": row_retry,
+            "json_repair_applied": row_repair,
+            "error_type": None,
+            "belief_count_raw": belief_stats["belief_count_raw"],
+            "belief_count_kept": belief_stats["belief_count_kept"],
+            "belief_drop_rate": belief_stats["belief_drop_rate"],
+            "belief_drop_reason_counts": belief_stats["belief_drop_reason_counts"],
+        }
+    )
+    return out, belief_stats, other_intentions
+
+
+def extract_turn_bdi_llm_pooled(
+    raw_traces_path: str,
+    case_jsonl_path: str,
+    output_path: str,
+    config_list_path: str,
+    key_tags: Optional[Sequence[str]] = None,
+    key_file_path: Optional[str] = None,
+    checkpoint_path: Optional[str] = None,
+    chunk_chars: int = 3500,
+    task_max_attempts: int = 5,
+    retry_cooldown_initial: float = 10.0,
+    retry_cooldown_max: float = 60.0,
+    request_interval_sec: float = 0.5,
+    progress_interval: float = 10.0,
+    max_cases: int = 0,
+    evidence_context_top_k: int = 10,
+    max_beliefs_per_turn: int = 6,
+    belief_min_overlap: float = 0.0,
+    filter_meta_beliefs: bool = True,
+    temperature: float = 0.0,
+    max_output_tokens: int = 2000,
+    log_path: Optional[str] = None,
+    emit_progress: bool = True,
+) -> Dict:
+    tags = resolve_key_tags(key_tags=key_tags, key_file_path=key_file_path)
+    representative_cfg = None
+    case_idx = _build_case_index(case_jsonl_path)
+    selected_case_ids = _select_pilot_case_ids(raw_traces_path, max_cases) if max_cases > 0 else set()
+
+    source_rows: List[Dict] = []
+    tasks: List[PoolTask] = []
+    task_payload_by_id: Dict[str, Dict[str, Any]] = {}
+    row_contexts: Dict[int, Dict[str, Any]] = {}
+    for original_index, row in enumerate(iter_jsonl(raw_traces_path)):
+        case_id = str(row.get("case_id"))
+        if selected_case_ids and case_id not in selected_case_ids:
+            continue
+        row_index = len(source_rows)
+        source_rows.append(row)
+        key = (case_id, row.get("stage"))
+        case = case_idx.get(key, {})
+        input_sections = case.get("input_sections", {})
+        evidence_bank = case.get("evidence_bank", [])
+        content = row.get("content", "") or ""
+        turn_id = int(row.get("turn_id", 0))
+        chunks = _chunk_text(content, chunk_chars=chunk_chars)
+        row_contexts[row_index] = {
+            "row": row,
+            "evidence_bank": evidence_bank,
+            "task_ids": [],
+        }
+        for ci, chunk in enumerate(chunks, start=1):
+            evidence_context = _retrieve_evidence_context(chunk, evidence_bank, top_k=evidence_context_top_k)
+            prompt = build_extract_turn_prompt(
+                case_id=case_id,
+                stage=row.get("stage"),
+                speaker_id=row.get("speaker_id"),
+                speaker_role=row.get("speaker_role"),
+                turn_id=turn_id,
+                content_chunk=chunk,
+                chunk_index=ci,
+                chunk_total=len(chunks),
+                input_sections=input_sections,
+                candidate_evidences=evidence_context,
+                max_beliefs_per_turn=max_beliefs_per_turn,
+            )
+            task_id = "{}|{}|{}|{}|{}".format(
+                row_index,
+                case_id,
+                row.get("stage") or "",
+                turn_id,
+                ci,
+            )
+            row_contexts[row_index]["task_ids"].append(task_id)
+            payload = {
+                "prompt": prompt,
+                "row_index": row_index,
+                "chunk_index": ci,
+            }
+            task_payload_by_id[task_id] = payload
+            tasks.append(PoolTask(task_id=task_id, payload=payload))
+
+    if checkpoint_path is None:
+        checkpoint_path = str(output_path) + ".pool_checkpoint.jsonl"
+
+    def worker(task: PoolTask, model_cfg: LLMConfig, key_tag: str, attempt: int):
+        nonlocal representative_cfg
+        if representative_cfg is None:
+            representative_cfg = model_cfg
+        obj, meta = generate_json(
+            prompt=task.payload["prompt"],
+            schema_name="TurnBDIRecordChunk",
+            model_cfg=model_cfg,
+            system_prompt=EXTRACT_SYSTEM_PROMPT,
+            max_retries_override=0,
+        )
+        if obj is None:
+            return None, meta
+        return obj, meta
+
+    pool_summary = run_task_pool(
+        tasks=tasks,
+        checkpoint_path=checkpoint_path,
+        key_tags=tags,
+        config_list_path=config_list_path,
+        worker_func=worker,
+        temperature=temperature,
+        max_output_tokens=max_output_tokens,
+        request_interval_sec=request_interval_sec,
+        task_max_attempts=task_max_attempts,
+        retry_cooldown_initial=retry_cooldown_initial,
+        retry_cooldown_max=retry_cooldown_max,
+        progress_interval=progress_interval,
+        emit_progress=emit_progress,
+        log_path=log_path,
+    )
+    if representative_cfg is None:
+        from .llm_client import load_llm_config_by_tag
+
+        representative_cfg = load_llm_config_by_tag(
+            tag=tags[0],
+            config_list_path=config_list_path,
+            temperature=temperature,
+            max_output_tokens=max_output_tokens,
+            max_retries=0,
+            request_interval_sec=0.0,
+        )
+
+    out_rows: List[Dict] = []
+    success = 0
+    errors = 0
+    other_intentions = 0
+    retry_total = 0
+    json_repair_count = 0
+    error_type_counts: Dict[str, int] = defaultdict(int)
+    belief_raw_total = 0
+    belief_kept_total = 0
+    belief_drop_reason_counts = Counter()
+
+    for row_index in range(len(source_rows)):
+        ctx = row_contexts[row_index]
+        row = ctx["row"]
+        chunk_results: List[Tuple[int, Dict]] = []
+        row_retry = 0
+        row_repair = False
+        row_error = None
+        for task_id in ctx["task_ids"]:
+            record = pool_summary.final_results.get(task_id)
+            if not record or record.get("status") != "completed":
+                row_error = (record or {}).get("error_type") or "pool_task_missing"
+                row_retry += int((record or {}).get("attempts") or 0)
+                break
+            row_retry += max(0, int(record.get("attempts") or 1) - 1)
+            meta = record.get("meta") or {}
+            row_repair = row_repair or bool(meta.get("json_repair_applied"))
+            chunk_index = int(task_payload_by_id.get(task_id, {}).get("chunk_index") or 0)
+            chunk_results.append((chunk_index, record.get("result") or {}))
+
+        retry_total += row_retry
+        if row_repair:
+            json_repair_count += 1
+
+        if row_error:
+            errors += 1
+            error_type_counts[str(row_error)] += 1
+            out_rows.append(_llm_error_row(row, representative_cfg, row_retry, row_repair, str(row_error)))
+            continue
+
+        chunk_results.sort(key=lambda item: item[0])
+        out, belief_stats, row_other_intentions = _llm_success_row(
+            row=row,
+            llm_cfg=representative_cfg,
+            chunk_results=[item[1] for item in chunk_results],
+            row_retry=row_retry,
+            row_repair=row_repair,
+            evidence_bank=ctx["evidence_bank"],
+            max_beliefs_per_turn=max_beliefs_per_turn,
+            belief_min_overlap=belief_min_overlap,
+            filter_meta_beliefs=filter_meta_beliefs,
+        )
+        belief_raw_total += int(belief_stats.get("belief_count_raw", 0))
+        belief_kept_total += int(belief_stats.get("belief_count_kept", 0))
+        belief_drop_reason_counts.update(belief_stats.get("belief_drop_reason_counts", {}))
+        other_intentions += row_other_intentions
+        out_rows.append(out)
+        success += 1
+
+    write_jsonl(output_path, out_rows)
+    return {
+        "raw_traces_path": raw_traces_path,
+        "case_jsonl_path": case_jsonl_path,
+        "output_path": output_path,
+        "checkpoint_path": checkpoint_path,
+        "turns_total": len(out_rows),
+        "turns_success": success,
+        "turns_error": errors,
+        "intention_other_count": other_intentions,
+        "intention_other_rate": (other_intentions / len(out_rows)) if out_rows else 0.0,
+        "extract_method": "llm_v1_pool",
+        "api_model": representative_cfg.model,
+        "api_provider": representative_cfg.provider,
+        "worker_count": pool_summary.worker_count,
+        "pool_completed": pool_summary.completed,
+        "pool_failed": pool_summary.failed,
+        "pool_cooldown_retries": pool_summary.cooldown_retries,
+        "pool_retry_attempts_total": pool_summary.retry_attempts_total,
+        "pool_resumed_final_tasks": pool_summary.resumed_final_tasks,
+        "retry_total": retry_total,
+        "retry_avg_per_turn": (retry_total / len(out_rows)) if out_rows else 0.0,
+        "json_repair_rate": (json_repair_count / len(out_rows)) if out_rows else 0.0,
+        "error_type_counts": dict(error_type_counts),
+        "pilot_case_count": len(selected_case_ids) if selected_case_ids else None,
+        "evidence_context_top_k": evidence_context_top_k,
+        "max_beliefs_per_turn": max_beliefs_per_turn,
+        "belief_min_overlap": belief_min_overlap,
+        "filter_meta_beliefs": filter_meta_beliefs,
+        "belief_count_raw_total": belief_raw_total,
+        "belief_count_kept_total": belief_kept_total,
+        "belief_drop_rate": ((belief_raw_total - belief_kept_total) / belief_raw_total) if belief_raw_total else 0.0,
+        "belief_drop_reason_counts": dict(belief_drop_reason_counts),
+    }

@@ -50,6 +50,10 @@
 #   MAX_CASES          - 本批处理数量上限，0=全部（默认 0）
 #   MAX_RETRIES        - API 最大重试次数（默认 5）
 #   VERIFY_MAX_RETRIES - LLM verify 最大重试次数（默认同 MAX_RETRIES）
+#   RETRY_COOLDOWN_INITIAL - API 失败首次冷却秒数（默认 30）
+#   RETRY_COOLDOWN_MAX - API 失败最大冷却秒数（默认 300）
+#   LLM_POOL_MODE     - 1=在 bdi_extract.py 内使用请求级 key 池（默认 0）
+#   LLM_POOL_KEY_TAGS_STR - pool mode key tag 逗号分隔列表
 #   BATCH_ID           - 批次编号，非空时输出到 OUTPUT_DIR/batch_{BATCH_ID}/（默认空）
 #   BATCH_START        - 起始 case 索引，0-based（默认 0）
 # ============================================================================
@@ -76,6 +80,16 @@ REQUEST_INTERVAL="${REQUEST_INTERVAL:-60}"
 MAX_CASES="${MAX_CASES:-0}"
 MAX_RETRIES="${MAX_RETRIES:-5}"
 VERIFY_MAX_RETRIES="${VERIFY_MAX_RETRIES:-$MAX_RETRIES}"
+RETRY_COOLDOWN_INITIAL="${RETRY_COOLDOWN_INITIAL:-30}"
+RETRY_COOLDOWN_MAX="${RETRY_COOLDOWN_MAX:-300}"
+LLM_POOL_MODE="${LLM_POOL_MODE:-0}"
+LLM_POOL_KEY_TAGS_STR="${LLM_POOL_KEY_TAGS_STR:-}"
+LLM_POOL_KEY_FILE_PATH="${LLM_POOL_KEY_FILE_PATH:-}"
+LLM_POOL_TASK_MAX_ATTEMPTS="${LLM_POOL_TASK_MAX_ATTEMPTS:-5}"
+LLM_POOL_RETRY_COOLDOWN_INITIAL="${LLM_POOL_RETRY_COOLDOWN_INITIAL:-10}"
+LLM_POOL_RETRY_COOLDOWN_MAX="${LLM_POOL_RETRY_COOLDOWN_MAX:-60}"
+LLM_POOL_REQUEST_INTERVAL="${LLM_POOL_REQUEST_INTERVAL:-0.5}"
+LLM_POOL_PROGRESS_INTERVAL="${LLM_POOL_PROGRESS_INTERVAL:-10}"
 BATCH_ID="${BATCH_ID:-}"
 BATCH_START="${BATCH_START:-0}"
 RUN_ROOT="${RUN_ROOT:-}"
@@ -135,6 +149,8 @@ cfg = {
     'max_retries': ${MAX_RETRIES},
     'max_output_tokens': 2000,
     'request_interval_sec': ${REQUEST_INTERVAL},
+    'retry_cooldown_initial_sec': ${RETRY_COOLDOWN_INITIAL},
+    'retry_cooldown_max_sec': ${RETRY_COOLDOWN_MAX},
 }
 
 with open('${OUTPUT_DIR}/_work/model_config.json', 'w') as f:
@@ -164,6 +180,10 @@ echo "Support Labels:   $SUPPORT_LABELS"
 echo "Request Interval: ${REQUEST_INTERVAL}s"
 echo "Max Cases:        $MAX_CASES"
 echo "Max Retries:      $MAX_RETRIES"
+echo "Retry Cooldown:   ${RETRY_COOLDOWN_INITIAL}s -> ${RETRY_COOLDOWN_MAX}s"
+echo "LLM Pool Mode:    $LLM_POOL_MODE"
+echo "LLM Pool Attempts:${LLM_POOL_TASK_MAX_ATTEMPTS}"
+echo "LLM Pool Interval:${LLM_POOL_REQUEST_INTERVAL}s"
 echo "Batch ID:         ${BATCH_ID:-无（全量模式）}"
 echo "Batch Start:      $BATCH_START"
 echo "Run Root:         ${RUN_ROOT:-无}"
@@ -185,6 +205,8 @@ CMD=(
     --extract_mode "$EXTRACT_MODE"
     --verify_mode "$VERIFY_MODE"
     --model_config "$OUTPUT_DIR/_work/model_config.json"
+    --config_list "$CONFIG_LIST_PATH"
+    --model_tag "$MODEL_TAG"
     --quality_profile "$QUALITY_PROFILE"
     --verify_quality_profile "$VERIFY_QUALITY_PROFILE"
     --support_tau "$SUPPORT_TAU"
@@ -194,6 +216,25 @@ CMD=(
     --link_policy "$LINK_POLICY"
     --support_labels "$SUPPORT_LABELS"
 )
+
+if [ "$LLM_POOL_MODE" = "1" ]; then
+    CMD+=(--llm_pool_mode)
+    CMD+=(--pool_task_max_attempts "$LLM_POOL_TASK_MAX_ATTEMPTS")
+    CMD+=(--pool_retry_cooldown_initial "$LLM_POOL_RETRY_COOLDOWN_INITIAL")
+    CMD+=(--pool_retry_cooldown_max "$LLM_POOL_RETRY_COOLDOWN_MAX")
+    CMD+=(--pool_request_interval "$LLM_POOL_REQUEST_INTERVAL")
+    CMD+=(--pool_progress_interval "$LLM_POOL_PROGRESS_INTERVAL")
+    if [ -n "$LLM_POOL_KEY_FILE_PATH" ]; then
+        CMD+=(--key_file_path "$LLM_POOL_KEY_FILE_PATH")
+    elif [ -n "$LLM_POOL_KEY_TAGS_STR" ]; then
+        IFS=',' read -r -a _pool_key_tags <<< "$LLM_POOL_KEY_TAGS_STR"
+        for tag in "${_pool_key_tags[@]}"; do
+            [ -n "$tag" ] && CMD+=(--key_tag "$tag")
+        done
+    else
+        CMD+=(--key_tag "$MODEL_TAG")
+    fi
+fi
 
 if [ -n "$MAX_BELIEFS_PER_TURN" ]; then
     CMD+=(--max_beliefs_per_turn "$MAX_BELIEFS_PER_TURN")

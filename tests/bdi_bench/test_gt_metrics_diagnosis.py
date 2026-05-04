@@ -88,6 +88,37 @@ def test_dc_acc_matches_fenced_json_most_likely_diagnosis():
     assert row["diagnosis_evaluation"]["match_method"] == "substring"
 
 
+def test_dc_acc_uses_semantic_diagnosis_score_from_comparison():
+    row = _compute_gt_metrics(
+        _trace_with_turns(
+            [
+                "Please diagnose.",
+                """```json
+{
+  "Most Likely Diagnosis": "Retinal hemangioblastomas suspicious for VHL disease"
+}
+```""",
+            ]
+        ),
+        {
+            **_comparison("Von Hippel-Lindau disease"),
+            "diagnosis_comparison": {
+                "ground_truth": "Von Hippel-Lindau disease",
+                "final_diagnosis_candidate": "Retinal hemangioblastomas suspicious for VHL disease",
+                "candidate_source": "turn:2:json:Most Likely Diagnosis",
+                "match_score": 4,
+                "match_method": "llm_semantic_pool",
+                "matched": True,
+                "l3_calls": 1,
+            },
+        },
+    )
+
+    assert row["metrics"]["DC_acc"] == 0.8
+    assert row["diagnosis_evaluation"]["match_method"] == "llm_semantic_pool"
+    assert row["diagnosis_evaluation"]["match_score"] == 4
+
+
 def test_dc_acc_ignores_repeated_suffix_in_ground_truth_label():
     row = _compute_gt_metrics(
         _trace_with_turns(
@@ -133,4 +164,5 @@ def test_dc_acc_returns_empty_audit_when_no_final_diagnosis_text():
         "final_diagnosis_candidate": "",
         "candidate_source": "",
         "match_method": "missing_candidate",
+        "match_score": 0,
     }

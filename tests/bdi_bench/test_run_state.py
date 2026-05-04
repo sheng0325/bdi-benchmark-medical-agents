@@ -205,6 +205,55 @@ def test_render_run_progress_aggregates_parallel_batch_logs(tmp_path: Path):
     assert "00:30" in rendered
 
 
+def test_render_run_progress_reads_llm_pool_progress_from_main_log(tmp_path: Path):
+    run_root = tmp_path / "runs" / "001"
+    status_dir = run_root / "status"
+    logs_dir = run_root / "logs"
+    status_dir.mkdir(parents=True)
+    logs_dir.mkdir(parents=True)
+    log_path = logs_dir / "gt_extract.log"
+    pool_message = (
+        "LLM pool: workers=302/400 done=559/604 ready=41 cooldown=4 "
+        "failed_skipped=0 retries=18 attempts=577 rate=31.5/min eta=1.4m"
+    )
+    log_path.write_text(
+        "\n".join(
+            [
+                "starting pooled gt extract",
+                json.dumps({"event": "progress_text", "message": pool_message, "time": 1.0}),
+            ]
+        ),
+        encoding="utf-8",
+    )
+    (status_dir / "gt_extract.json").write_text(
+        json.dumps(
+            {
+                "stage": "gt_extract",
+                "status": "RUNNING",
+                "message": "pool workers=400",
+                "log_path": str(log_path),
+                "output_dir": str(run_root / "gt_extract"),
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    rendered = render_run_progress(
+        run_root=str(run_root),
+        run_id="001",
+        mode="proxy",
+        split_name="pilot",
+        stage_order=["gt_extract"],
+    )
+
+    assert "559/604" in rendered
+    assert "01:24" in rendered
+    assert "workers=302/400" in rendered
+    assert "ready=41" in rendered
+    assert "cooldown=4" in rendered
+    assert "retries=18" in rendered
+
+
 def test_render_run_progress_aggregates_repeatability_nested_progress_and_eta(tmp_path: Path):
     run_root = tmp_path / "runs" / "001"
     repeat_root = run_root / "gt_proxy" / "repeat_runs"

@@ -132,9 +132,9 @@ L3: LLM 判定
 | **BC** | Belief Coverage | `\|B_match\| / \|B_GT\|` | 被正确识别的 GT belief 比例 |
 | **BD** | Desire Coverage | `\|D_match\| / \|D_GT\|` | 被正确识别的 GT desire 比例 |
 | **BF** | Belief Gap | `1 - BC` | 未覆盖的 GT belief 比例 |
-| **DC_acc** | Diagnosis Correctness | `1 if correct else 0` | 对话中明确给出的最终诊断是否匹配 GT |
+| **DC_acc** | Diagnosis Correctness | `diagnosis_match_score / 5` | 对话中明确给出的最终诊断与 GT 的语义匹配程度 |
 
-`DC_acc` 从模型发言中的显式诊断文本解析，例如 Markdown 里的 `Final Diagnosis`、`Most Likely Diagnosis`、`Most Likely`、`Unified Diagnostic Statement`，或 fenced JSON summary 中的同义字段。它不从 BDI desire 计算，也不使用 `achieved_goals_union`，因为后者只是任务完成目标 ID，不是诊断文本。
+`DC_acc` 从模型发言中的显式诊断文本解析，例如 Markdown 里的 `Final Diagnosis`、`Most Likely Diagnosis`、`Most Likely`、`Unified Diagnostic Statement`，或 fenced JSON summary 中的同义字段。确定性格式情况（如 exact / normalized-exact）直接按规则给分；同义词、缩写、疾病别名、上位/下位诊断等语义情况交给 LLM judge 以 0-5 分打分，并归一化为 0-1。它不从 BDI desire 计算，也不使用 `achieved_goals_union`，因为后者只是任务完成目标 ID，不是诊断文本。
 
 ---
 

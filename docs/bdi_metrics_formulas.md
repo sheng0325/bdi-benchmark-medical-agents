@@ -264,13 +264,13 @@ Range: `[0, 1]`. Lower is better.
 
 ### 8.4 Diagnosis Correctness (DC_acc)
 
-**Meaning**: Whether the final diagnosis stated in the agent dialogue matches ground truth.
+**Meaning**: How closely the final diagnosis stated in the agent dialogue matches ground truth.
 
-`DC_acc = 1 if diagnosis_correct else 0`
+`DC_acc = diagnosis_match_score / 5`
 
-Range: `{0, 1}`. Binary metric.
+Range: `[0, 1]`. Higher is better.
 
-Implementation note: `DC_acc` is computed from explicit final-diagnosis text in model turns, such as Markdown labels (`Final Diagnosis`, `Most Likely Diagnosis`, `Most Likely`, `Unified Diagnostic Statement`) or fenced JSON summary fields with the same meanings. It is not computed from BDI desires and must not use `achieved_goals_union`, because achieved goals are task-completion IDs rather than diagnosis text.
+Implementation note: `DC_acc` is computed from explicit final-diagnosis text in model turns, such as Markdown labels (`Final Diagnosis`, `Most Likely Diagnosis`, `Most Likely`, `Unified Diagnostic Statement`) or fenced JSON summary fields with the same meanings. Deterministic formatting cases such as exact or normalized-exact matches receive score 5 without an LLM call; semantic equivalence, synonyms, abbreviations, and broader/narrower disease-family matches are scored by the LLM judge on the same 0-5 scale used for BDI semantic pairing. It is not computed from BDI desires and must not use `achieved_goals_union`, because achieved goals are task-completion IDs rather than diagnosis text.
 
 ---
 

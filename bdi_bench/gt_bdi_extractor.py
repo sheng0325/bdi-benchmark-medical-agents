@@ -99,6 +99,9 @@ def extract_gt_bdi_from_cases(
     temperature: float = 0.0,
     max_output_tokens: int = 2000,
     request_interval_sec: float = 0.0,
+    max_retries: int = 5,
+    retry_cooldown_initial_sec: float = 30.0,
+    retry_cooldown_max_sec: float = 300.0,
     limit: Optional[int] = None,
     skip_existing: bool = True,
     batch_start: int = 0,
@@ -134,6 +137,9 @@ def extract_gt_bdi_from_cases(
         temperature=temperature,
         max_output_tokens=max_output_tokens,
         request_interval_sec=request_interval_sec,
+        max_retries=max_retries,
+        retry_cooldown_initial_sec=retry_cooldown_initial_sec,
+        retry_cooldown_max_sec=retry_cooldown_max_sec,
     )
 
     existing_ids = set()
@@ -213,6 +219,9 @@ def extract_gt_bdi_from_cases(
         "model": model_cfg.model,
         "temperature": temperature,
         "max_beliefs": max_beliefs,
+        "max_retries": max_retries,
+        "retry_cooldown_initial_sec": retry_cooldown_initial_sec,
+        "retry_cooldown_max_sec": retry_cooldown_max_sec,
         "selected_case_ids": len(selected_case_ids),
         "total_cases": len(cases),
         "extracted": len(extracted),
@@ -233,6 +242,9 @@ def run_gt_bdi_extraction(
     max_beliefs: Optional[int] = None,
     temperature: float = 0.0,
     request_interval_sec: float = 0.0,
+    max_retries: int = 5,
+    retry_cooldown_initial_sec: float = 30.0,
+    retry_cooldown_max_sec: float = 300.0,
     limit: Optional[int] = None,
 ) -> Dict[str, Any]:
     """
@@ -253,5 +265,8 @@ def run_gt_bdi_extraction(
         max_beliefs=max_beliefs,
         temperature=temperature,
         request_interval_sec=request_interval_sec,
+        max_retries=max_retries,
+        retry_cooldown_initial_sec=retry_cooldown_initial_sec,
+        retry_cooldown_max_sec=retry_cooldown_max_sec,
         limit=limit,
     )

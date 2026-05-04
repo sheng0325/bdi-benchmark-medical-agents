@@ -6,7 +6,7 @@ import argparse
 from bdi_bench.extractor import extract_turn_bdi
 from bdi_bench.io_utils import maybe_write_json, resolve_output_path
 from bdi_bench.llm_client import load_model_config
-from bdi_bench.llm_extractor import extract_turn_bdi_llm
+from bdi_bench.llm_extractor import extract_turn_bdi_llm, extract_turn_bdi_llm_pooled
 from bdi_bench.run_manifest import assert_manifest_artifact, update_manifest
 
 
@@ -34,6 +34,25 @@ def main() -> None:
     )
     parser.add_argument("--chunk_chars", type=int, default=3500, help="Chunk size for long turn content.")
     parser.add_argument("--max_retries", type=int, default=3, help="Max API retries per chunk in llm mode.")
+    parser.add_argument(
+        "--llm_pool_mode",
+        action="store_true",
+        help="Use request-level API key pool for LLM extraction.",
+    )
+    parser.add_argument(
+        "--config_list",
+        default="configs/config_list.json",
+        help="Config list used by --llm_pool_mode.",
+    )
+    parser.add_argument("--key_tag", action="append", default=[], help="API key tag for --llm_pool_mode.")
+    parser.add_argument("--key_file_path", default=None, help="File containing API key tags for --llm_pool_mode.")
+    parser.add_argument("--pool_checkpoint", default=None, help="JSONL checkpoint path for --llm_pool_mode.")
+    parser.add_argument("--pool_task_max_attempts", type=int, default=5)
+    parser.add_argument("--pool_retry_cooldown_initial", type=float, default=10.0)
+    parser.add_argument("--pool_retry_cooldown_max", type=float, default=60.0)
+    parser.add_argument("--pool_request_interval", type=float, default=0.5)
+    parser.add_argument("--pool_progress_interval", type=float, default=10.0)
+    parser.add_argument("--pool_log_path", default=None)
     parser.add_argument(
         "--belief_min_overlap",
         type=float,
@@ -132,20 +151,43 @@ def main() -> None:
             args.filter_meta_beliefs if args.filter_meta_beliefs is not None else profile["filter_meta_beliefs"]
         )
 
-        llm_cfg = load_model_config(args.model_config)
-        summary = extract_turn_bdi_llm(
-            raw_traces_path=args.raw_traces,
-            case_jsonl_path=args.cases,
-            output_path=output_path,
-            llm_cfg=llm_cfg,
-            chunk_chars=args.chunk_chars,
-            max_retries=args.max_retries,
-            max_cases=args.max_cases,
-            evidence_context_top_k=evidence_context_top_k,
-            max_beliefs_per_turn=max_beliefs_per_turn,
-            belief_min_overlap=belief_min_overlap,
-            filter_meta_beliefs=filter_meta_beliefs,
-        )
+        if args.llm_pool_mode:
+            summary = extract_turn_bdi_llm_pooled(
+                raw_traces_path=args.raw_traces,
+                case_jsonl_path=args.cases,
+                output_path=output_path,
+                config_list_path=args.config_list,
+                key_tags=args.key_tag,
+                key_file_path=args.key_file_path,
+                checkpoint_path=args.pool_checkpoint,
+                chunk_chars=args.chunk_chars,
+                task_max_attempts=args.pool_task_max_attempts,
+                retry_cooldown_initial=args.pool_retry_cooldown_initial,
+                retry_cooldown_max=args.pool_retry_cooldown_max,
+                request_interval_sec=args.pool_request_interval,
+                progress_interval=args.pool_progress_interval,
+                max_cases=args.max_cases,
+                evidence_context_top_k=evidence_context_top_k,
+                max_beliefs_per_turn=max_beliefs_per_turn,
+                belief_min_overlap=belief_min_overlap,
+                filter_meta_beliefs=filter_meta_beliefs,
+                log_path=args.pool_log_path,
+            )
+        else:
+            llm_cfg = load_model_config(args.model_config)
+            summary = extract_turn_bdi_llm(
+                raw_traces_path=args.raw_traces,
+                case_jsonl_path=args.cases,
+                output_path=output_path,
+                llm_cfg=llm_cfg,
+                chunk_chars=args.chunk_chars,
+                max_retries=args.max_retries,
+                max_cases=args.max_cases,
+                evidence_context_top_k=evidence_context_top_k,
+                max_beliefs_per_turn=max_beliefs_per_turn,
+                belief_min_overlap=belief_min_overlap,
+                filter_meta_beliefs=filter_meta_beliefs,
+            )
         summary["quality_profile"] = args.quality_profile
 
     update_manifest(
@@ -166,6 +208,7 @@ def main() -> None:
                 "max_cases": args.max_cases,
                 "chunk_chars": args.chunk_chars,
                 "max_retries": args.max_retries,
+                "llm_pool_mode": args.llm_pool_mode,
             },
         },
     )
