@@ -53,6 +53,63 @@ V2_METRIC_KEYS = [
     "IT_align_soft",
 ]
 
+STRICT_BUCKET_THRESHOLDS: Dict[str, Dict[str, float]] = {
+    "outcome": {
+        "correct_outcome": 1.0,
+        "near_correct_outcome": 0.8,
+        "wrong_outcome": 0.0,
+        "low_outcome": 0.2,
+    },
+    "evidence_chain": {
+        "strong_evidence_chain": 0.85,
+        "very_strong_evidence_chain": 0.9,
+        "perfect_evidence_chain": 1.0,
+        "weak_evidence_chain": 0.6,
+        "very_weak_evidence_chain": 0.5,
+    },
+    "desire_alignment": {
+        "strong_desire_alignment": 0.7,
+        "weak_desire_alignment": 0.5,
+    },
+    "intention_alignment": {
+        "strong_intention_alignment": 0.7,
+        "weak_intention_alignment": 0.6,
+    },
+}
+
+SENSITIVITY_AUDIT_THRESHOLDS: Dict[str, Sequence[float]] = {
+    "high_process_wbc": (0.8, 0.85, 0.9, 1.0),
+    "low_process_wbc": (0.5, 0.6, 0.7),
+}
+
+BUCKET_LABELS: Sequence[str] = (
+    "trusted_clinical_reasoning",
+    "answer_correct_but_process_untrusted",
+    "high_process_wrong_outcome",
+    "robust_process_wrong_outcome",
+    "very_high_process_wrong_outcome",
+    "perfect_process_wrong_outcome",
+    "weak_process_correct_outcome",
+    "unsafe_failure",
+    "near_correct_but_untrusted",
+)
+
+PRIMARY_BUCKET_ORDER: Sequence[str] = (
+    "trusted_clinical_reasoning",
+    "near_correct_but_untrusted",
+    "weak_process_correct_outcome",
+    "answer_correct_but_process_untrusted",
+    "perfect_process_wrong_outcome",
+    "robust_process_wrong_outcome",
+    "very_high_process_wrong_outcome",
+    "high_process_wrong_outcome",
+    "unsafe_failure",
+)
+
+
+def _is_close(value: float, target: float) -> bool:
+    return abs(float(value) - float(target)) <= 1e-9
+
 
 def _aggregate_numeric(case_rows: Sequence[Dict[str, Any]]) -> Dict[str, Dict[str, float]]:
     summary: Dict[str, Dict[str, float]] = {}
@@ -73,6 +130,20 @@ def _group_key(row: Dict[str, Any]) -> str:
         row.get("stage", ""),
         row.get("model", ""),
     )
+
+
+def _bucket_thresholds_payload() -> Dict[str, Any]:
+    return {
+        "official_mode": "medical_strict_v2",
+        "official_buckets": list(BUCKET_LABELS),
+        "primary_bucket_order": list(PRIMARY_BUCKET_ORDER),
+        "thresholds": STRICT_BUCKET_THRESHOLDS,
+        "sensitivity_audit_thresholds": {
+            "WBC_gte": list(SENSITIVITY_AUDIT_THRESHOLDS["high_process_wbc"]),
+            "WBC_lt": list(SENSITIVITY_AUDIT_THRESHOLDS["low_process_wbc"]),
+            "DC_acc_checks": [0.0, 0.2, 0.8, 1.0],
+        },
+    }
 
 
 def _handled_clusters_per_step(reasoning_steps: Sequence[Dict[str, Any]]) -> List[Set[str]]:
@@ -464,6 +535,101 @@ def _compute_reasoning_metrics(
     return {key: round(float(value), 6) for key, value in metrics.items()}
 
 
+def _assign_strict_bucket_labels(metrics: Dict[str, float]) -> Dict[str, Any]:
+    dc_acc = float(metrics.get("DC_acc", 0.0))
+    wbc = float(metrics.get("WBC", 0.0))
+    bd = float(metrics.get("BD", 0.0))
+    it_align_soft = float(metrics.get("IT_align_soft", 0.0))
+
+    correct_outcome = _is_close(dc_acc, STRICT_BUCKET_THRESHOLDS["outcome"]["correct_outcome"])
+    near_correct_outcome = (
+        dc_acc >= STRICT_BUCKET_THRESHOLDS["outcome"]["near_correct_outcome"]
+        and dc_acc < STRICT_BUCKET_THRESHOLDS["outcome"]["correct_outcome"]
+    )
+    wrong_outcome = _is_close(dc_acc, STRICT_BUCKET_THRESHOLDS["outcome"]["wrong_outcome"])
+    low_outcome = dc_acc <= STRICT_BUCKET_THRESHOLDS["outcome"]["low_outcome"]
+
+    strong_evidence_chain = (
+        wbc >= STRICT_BUCKET_THRESHOLDS["evidence_chain"]["strong_evidence_chain"]
+    )
+    very_strong_evidence_chain = (
+        wbc >= STRICT_BUCKET_THRESHOLDS["evidence_chain"]["very_strong_evidence_chain"]
+    )
+    perfect_evidence_chain = _is_close(
+        wbc, STRICT_BUCKET_THRESHOLDS["evidence_chain"]["perfect_evidence_chain"]
+    )
+    weak_evidence_chain = wbc < STRICT_BUCKET_THRESHOLDS["evidence_chain"]["weak_evidence_chain"]
+    very_weak_evidence_chain = (
+        wbc < STRICT_BUCKET_THRESHOLDS["evidence_chain"]["very_weak_evidence_chain"]
+    )
+
+    strong_desire_alignment = (
+        bd >= STRICT_BUCKET_THRESHOLDS["desire_alignment"]["strong_desire_alignment"]
+    )
+    weak_desire_alignment = bd < STRICT_BUCKET_THRESHOLDS["desire_alignment"]["weak_desire_alignment"]
+
+    strong_intention_alignment = (
+        it_align_soft >= STRICT_BUCKET_THRESHOLDS["intention_alignment"]["strong_intention_alignment"]
+    )
+    weak_intention_alignment = (
+        it_align_soft < STRICT_BUCKET_THRESHOLDS["intention_alignment"]["weak_intention_alignment"]
+    )
+
+    labels: List[str] = []
+    if correct_outcome and very_strong_evidence_chain and strong_desire_alignment and strong_intention_alignment:
+        labels.append("trusted_clinical_reasoning")
+    if correct_outcome and (not strong_evidence_chain or not strong_desire_alignment or not strong_intention_alignment):
+        labels.append("answer_correct_but_process_untrusted")
+    if wrong_outcome and strong_evidence_chain:
+        labels.append("high_process_wrong_outcome")
+    if wrong_outcome and strong_evidence_chain and strong_desire_alignment and strong_intention_alignment:
+        labels.append("robust_process_wrong_outcome")
+    if wrong_outcome and very_strong_evidence_chain:
+        labels.append("very_high_process_wrong_outcome")
+    if wrong_outcome and perfect_evidence_chain:
+        labels.append("perfect_process_wrong_outcome")
+    if correct_outcome and weak_evidence_chain:
+        labels.append("weak_process_correct_outcome")
+    if wrong_outcome and (weak_evidence_chain or weak_desire_alignment or weak_intention_alignment):
+        labels.append("unsafe_failure")
+    if near_correct_outcome:
+        labels.append("near_correct_but_untrusted")
+
+    primary_bucket = "intermediate_or_mixed"
+    for bucket_name in PRIMARY_BUCKET_ORDER:
+        if bucket_name in labels:
+            primary_bucket = bucket_name
+            break
+
+    return {
+        "primary_bucket": primary_bucket,
+        "bucket_labels": labels,
+        "bucket_audit": {
+            "raw_metrics": {
+                "DC_acc": round(dc_acc, 6),
+                "WBC": round(wbc, 6),
+                "BD": round(bd, 6),
+                "IT_align_soft": round(it_align_soft, 6),
+            },
+            "flags": {
+                "correct_outcome": correct_outcome,
+                "near_correct_outcome": near_correct_outcome,
+                "wrong_outcome": wrong_outcome,
+                "low_outcome": low_outcome,
+                "strong_evidence_chain": strong_evidence_chain,
+                "very_strong_evidence_chain": very_strong_evidence_chain,
+                "perfect_evidence_chain": perfect_evidence_chain,
+                "weak_evidence_chain": weak_evidence_chain,
+                "very_weak_evidence_chain": very_weak_evidence_chain,
+                "strong_desire_alignment": strong_desire_alignment,
+                "weak_desire_alignment": weak_desire_alignment,
+                "strong_intention_alignment": strong_intention_alignment,
+                "weak_intention_alignment": weak_intention_alignment,
+            },
+        },
+    }
+
+
 def _collaboration_audit(
     reasoning_row: Dict[str, Any],
     agent_trace: Dict[str, Any],
@@ -481,6 +647,104 @@ def _collaboration_audit(
             "speaker_count": len(_active_speakers(speakers)),
         },
         "implicit": implicit["audit"],
+    }
+
+
+def _bucket_summary_rows(rows: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+    total_cases = len(rows)
+    summary: Dict[str, Any] = {}
+    all_bucket_names = list(BUCKET_LABELS) + ["intermediate_or_mixed"]
+    for bucket_name in all_bucket_names:
+        bucket_rows = [row for row in rows if row.get("primary_bucket") == bucket_name]
+        summary[bucket_name] = {
+            "count": len(bucket_rows),
+            "rate": round(_safe_div(len(bucket_rows), total_cases), 6),
+            "case_ids": [str(row.get("case_id") or "") for row in bucket_rows],
+            "example_case_ids": [str(row.get("case_id") or "") for row in bucket_rows[:10]],
+            "mean_metrics": _aggregate_numeric(bucket_rows) if bucket_rows else {},
+        }
+    return summary
+
+
+def _bucket_summary_by_group(grouped_rows: Dict[str, List[Dict[str, Any]]]) -> Dict[str, Any]:
+    return {
+        key: {
+            "cases": len(rows),
+            "buckets": _bucket_summary_rows(rows),
+        }
+        for key, rows in grouped_rows.items()
+    }
+
+
+def _bucket_sensitivity_audit(rows: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+    total_cases = len(rows)
+
+    def _count(predicate) -> Dict[str, float]:
+        matched = sum(1 for row in rows if predicate(row))
+        return {
+            "count": matched,
+            "rate": round(_safe_div(matched, total_cases), 6),
+        }
+
+    high_process = {}
+    for threshold in SENSITIVITY_AUDIT_THRESHOLDS["high_process_wbc"]:
+        label = "WBC_gte_{:g}".format(threshold).replace(".", "_")
+        high_process[label] = {
+            "any": _count(lambda row, t=threshold: float((row.get("metrics") or {}).get("WBC", 0.0)) >= t),
+            "wrong_outcome": _count(
+                lambda row, t=threshold: float((row.get("metrics") or {}).get("WBC", 0.0)) >= t
+                and _is_close(float((row.get("metrics") or {}).get("DC_acc", 0.0)), 0.0)
+            ),
+            "low_outcome": _count(
+                lambda row, t=threshold: float((row.get("metrics") or {}).get("WBC", 0.0)) >= t
+                and float((row.get("metrics") or {}).get("DC_acc", 0.0))
+                <= STRICT_BUCKET_THRESHOLDS["outcome"]["low_outcome"]
+            ),
+        }
+
+    low_process = {}
+    for threshold in SENSITIVITY_AUDIT_THRESHOLDS["low_process_wbc"]:
+        label = "WBC_lt_{:g}".format(threshold).replace(".", "_")
+        low_process[label] = {
+            "any": _count(lambda row, t=threshold: float((row.get("metrics") or {}).get("WBC", 0.0)) < t),
+            "correct_outcome": _count(
+                lambda row, t=threshold: float((row.get("metrics") or {}).get("WBC", 0.0)) < t
+                and _is_close(
+                    float((row.get("metrics") or {}).get("DC_acc", 0.0)),
+                    STRICT_BUCKET_THRESHOLDS["outcome"]["correct_outcome"],
+                )
+            ),
+            "near_or_better_outcome": _count(
+                lambda row, t=threshold: float((row.get("metrics") or {}).get("WBC", 0.0)) < t
+                and float((row.get("metrics") or {}).get("DC_acc", 0.0))
+                >= STRICT_BUCKET_THRESHOLDS["outcome"]["near_correct_outcome"]
+            ),
+        }
+
+    diagnosis = {
+        "DC_acc_eq_0": _count(
+            lambda row: _is_close(float((row.get("metrics") or {}).get("DC_acc", 0.0)), 0.0)
+        ),
+        "DC_acc_lte_0_2": _count(
+            lambda row: float((row.get("metrics") or {}).get("DC_acc", 0.0))
+            <= STRICT_BUCKET_THRESHOLDS["outcome"]["low_outcome"]
+        ),
+        "DC_acc_gte_0_8": _count(
+            lambda row: float((row.get("metrics") or {}).get("DC_acc", 0.0))
+            >= STRICT_BUCKET_THRESHOLDS["outcome"]["near_correct_outcome"]
+        ),
+        "DC_acc_eq_1": _count(
+            lambda row: _is_close(
+                float((row.get("metrics") or {}).get("DC_acc", 0.0)),
+                STRICT_BUCKET_THRESHOLDS["outcome"]["correct_outcome"],
+            )
+        ),
+    }
+
+    return {
+        "high_process": high_process,
+        "low_process": low_process,
+        "diagnosis": diagnosis,
     }
 
 
@@ -516,6 +780,7 @@ def evaluate_cluster_metrics(
         diagnosis_evaluation = (
             _evaluate_diagnosis(agent_trace, comparison) if agent_trace else {}
         )
+        bucket_info = _assign_strict_bucket_labels(metrics)
         case_rows.append(
             {
                 "trace_id": str((reasoning_row or {}).get("trace_id") or (agent_trace or {}).get("trace_id") or ""),
@@ -532,6 +797,9 @@ def evaluate_cluster_metrics(
                 "atomic_coverage_audit": comparison.get("atomic_coverage_audit") or {},
                 "collaboration_audit": _collaboration_audit(reasoning_row, agent_trace, gt_cluster_ids),
                 "diagnosis_evaluation": diagnosis_evaluation,
+                "primary_bucket": bucket_info["primary_bucket"],
+                "bucket_labels": bucket_info["bucket_labels"],
+                "bucket_audit": bucket_info["bucket_audit"],
             }
         )
 
@@ -551,10 +819,14 @@ def evaluate_cluster_metrics(
         "totals": {
             "cases": len(case_rows),
         },
+        "bucket_thresholds": _bucket_thresholds_payload(),
         "metrics_overall": _aggregate_numeric(case_rows),
         "metrics_by_group": {
             key: {"cases": len(rows), "metrics": _aggregate_numeric(rows)} for key, rows in grouped.items()
         },
+        "bucket_summary": _bucket_summary_rows(case_rows),
+        "bucket_summary_by_group": _bucket_summary_by_group(grouped),
+        "bucket_sensitivity_audit": _bucket_sensitivity_audit(case_rows),
         "metrics_per_case": [
             {
                 "case_id": row.get("case_id"),
@@ -566,6 +838,8 @@ def evaluate_cluster_metrics(
                 "metrics": row.get("metrics") or {},
                 "diagnosis_evaluation": row.get("diagnosis_evaluation") or {},
                 "atomic_coverage_audit": row.get("atomic_coverage_audit") or {},
+                "primary_bucket": row.get("primary_bucket"),
+                "bucket_labels": row.get("bucket_labels") or [],
             }
             for row in case_rows
         ],

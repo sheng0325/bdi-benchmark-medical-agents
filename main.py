@@ -66,12 +66,48 @@ def parse_args():
         default="output",
         help="log file",
     )
+    parser.add_argument(
+        "--output_model_name",
+        type=str,
+        default=None,
+        help="directory name to use under output; defaults to model_name",
+    )
     parser.add_argument("--num_doctors", type=int, default=3, help="number of experts")
     parser.add_argument("--n_round", type=int, default=13, help="attempt_vote")
+    parser.add_argument(
+        "--case_start",
+        type=int,
+        default=0,
+        help="inclusive start index for dataset slicing",
+    )
+    parser.add_argument(
+        "--case_end",
+        type=int,
+        default=None,
+        help="exclusive end index for dataset slicing; defaults to dataset length",
+    )
 
     args = parser.parse_args()
 
     return args
+
+
+def resolve_case_range(args, data_len):
+    case_start = args.case_start
+    case_end = data_len if args.case_end is None else args.case_end
+
+    if case_start < 0:
+        raise ValueError("case_start must be >= 0")
+    if case_end > data_len:
+        raise ValueError("case_end must be <= data_len")
+    if case_start > case_end:
+        raise ValueError("case_start must be <= case_end")
+
+    return case_start, case_end
+
+
+def resolve_output_model_name(args):
+    return args.output_model_name or args.model_name
 
 
 # @simple_retry(max_attempts=100, delay=1)
@@ -95,7 +131,7 @@ def process_single_case(args, dataset, idx, output_dir, model_config):
         output_dir,
         "MAC",
         args.stage,
-        args.model_name,
+        resolve_output_model_name(args),
         identify,
         str(args.times),
     )
@@ -228,10 +264,11 @@ def main():
     dataset = MedDataset(dataname=args.dataset_name)
 
     data_len = len(dataset)
+    case_start, case_end = resolve_case_range(args, data_len)
 
     output_dir = args.output_dir
 
-    for idx in tqdm(range(data_len)):
+    for idx in tqdm(range(case_start, case_end)):
         try:
             process_single_case(args, dataset, idx, output_dir, model_config)
         except Exception as e:

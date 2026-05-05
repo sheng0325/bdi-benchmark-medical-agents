@@ -919,6 +919,10 @@ def test_cluster_metrics_computes_full_bdi_v2_metric_set(tmp_path):
         }
     assert set(summary["metrics_overall"]) == expected_keys
     assert summary["metrics_overall"]["WBC"]["mean"] == 0.3
+    assert summary["bucket_thresholds"]["official_mode"] == "medical_strict_v2"
+    assert "trusted_clinical_reasoning" in summary["bucket_summary"]
+    assert "a|inital|m" in summary["bucket_summary_by_group"]
+    assert "high_process" in summary["bucket_sensitivity_audit"]
     rows = list(iter_jsonl(str(case_output_path)))
     assert rows[0]["metrics"]["BC"] == 0.5
     assert rows[0]["metrics"]["BD"] == 0.5
@@ -926,6 +930,9 @@ def test_cluster_metrics_computes_full_bdi_v2_metric_set(tmp_path):
     assert rows[0]["metrics"]["IT_align_soft"] == 0.75
     assert rows[0]["metrics"]["DC_acc"] == 1.0
     assert rows[0]["metrics"]["IC"] == 0.0
+    assert rows[0]["primary_bucket"] == "answer_correct_but_process_untrusted"
+    assert rows[0]["bucket_labels"] == ["answer_correct_but_process_untrusted"]
+    assert rows[1]["primary_bucket"] == "unsafe_failure"
     assert rows[0]["collaboration_audit"]["explicit"]["active_speakers"] == [
         "Doctor0",
         "Doctor1",
@@ -1089,6 +1096,128 @@ def test_cluster_metrics_scores_implicit_collaboration_from_single_long_turn(tmp
         "proposal",
         "synthesis",
     ]
+
+
+def test_cluster_metrics_assigns_medical_strict_buckets(tmp_path):
+    from bdi_bench.cluster_metrics import evaluate_cluster_metrics
+
+    comparisons_path = tmp_path / "cluster_comparison.jsonl"
+    reasoning_path = tmp_path / "reasoning_steps.jsonl"
+    agent_traces_path = tmp_path / "agent_traces.jsonl"
+    case_output_path = tmp_path / "cluster_metrics_case.jsonl"
+    summary_output_path = tmp_path / "cluster_metrics_summary.json"
+
+    comparison_rows = [
+        ("c1", 0.92, 0.8, 0.75, 1.0),
+        ("c2", 0.8, 0.8, 0.75, 1.0),
+        ("c3", 0.88, 0.6, 0.65, 0.0),
+        ("c4", 0.88, 0.75, 0.75, 0.0),
+        ("c5", 0.91, 0.6, 0.65, 0.0),
+        ("c6", 1.0, 0.6, 0.65, 0.0),
+        ("c7", 0.55, 0.8, 0.75, 1.0),
+        ("c8", 0.55, 0.4, 0.5, 0.0),
+        ("c9", 0.9, 0.8, 0.8, 0.8),
+    ]
+
+    _write_jsonl(
+        comparisons_path,
+        [
+            {
+                "case_id": case_id,
+                "stage": "inital",
+                "model": "m",
+                "architecture": "a",
+                "cluster_comparisons": [],
+                "desire_comparisons": [],
+                "intention_alignment": {"alignment_score": 0.0},
+                "metrics": {
+                    "BC": 0.0,
+                    "BD": bd,
+                    "BF": 1.0,
+                    "WBC": wbc,
+                    "IT_align": 0.0,
+                    "IT_align_soft": it_align_soft,
+                    "DC_acc": dc_acc,
+                },
+                "atomic_coverage_audit": {
+                    "atomic_coverage": 0.0,
+                    "missing_atomic_findings": [],
+                    "over_fragmentation_warning": False,
+                },
+            }
+            for case_id, wbc, bd, it_align_soft, dc_acc in comparison_rows
+        ],
+    )
+    _write_jsonl(
+        reasoning_path,
+        [
+            {
+                "trace_id": "trace-{}".format(case_id),
+                "run_id": "run1",
+                "case_id": case_id,
+                "stage": "inital",
+                "model": "m",
+                "architecture": "a",
+                "reasoning_steps": [],
+            }
+            for case_id, _wbc, _bd, _it_align_soft, _dc_acc in comparison_rows
+        ],
+    )
+    _write_jsonl(
+        agent_traces_path,
+        [
+            {
+                "trace_id": "trace-{}".format(case_id),
+                "case_id": case_id,
+                "stage": "inital",
+                "turns": [],
+                "case_context": {
+                    "evidence_bank_ids": [],
+                    "gold_goals": [],
+                    "achieved_goals_union": [],
+                },
+            }
+            for case_id, _wbc, _bd, _it_align_soft, _dc_acc in comparison_rows
+        ],
+    )
+
+    summary = evaluate_cluster_metrics(
+        cluster_comparison_path=str(comparisons_path),
+        reasoning_steps_path=str(reasoning_path),
+        agent_traces_path=str(agent_traces_path),
+        case_output_path=str(case_output_path),
+        summary_output_path=str(summary_output_path),
+    )
+
+    rows = {row["case_id"]: row for row in iter_jsonl(str(case_output_path))}
+    assert rows["c1"]["primary_bucket"] == "trusted_clinical_reasoning"
+    assert rows["c2"]["primary_bucket"] == "answer_correct_but_process_untrusted"
+    assert rows["c3"]["primary_bucket"] == "high_process_wrong_outcome"
+    assert rows["c4"]["primary_bucket"] == "robust_process_wrong_outcome"
+    assert rows["c5"]["primary_bucket"] == "very_high_process_wrong_outcome"
+    assert rows["c6"]["primary_bucket"] == "perfect_process_wrong_outcome"
+    assert rows["c7"]["primary_bucket"] == "weak_process_correct_outcome"
+    assert rows["c8"]["primary_bucket"] == "unsafe_failure"
+    assert rows["c9"]["primary_bucket"] == "near_correct_but_untrusted"
+    assert rows["c6"]["bucket_labels"] == [
+        "high_process_wrong_outcome",
+        "very_high_process_wrong_outcome",
+        "perfect_process_wrong_outcome",
+    ]
+
+    assert summary["bucket_summary"]["trusted_clinical_reasoning"]["count"] == 1
+    assert summary["bucket_summary"]["answer_correct_but_process_untrusted"]["count"] == 1
+    assert summary["bucket_summary"]["high_process_wrong_outcome"]["count"] == 1
+    assert summary["bucket_summary"]["robust_process_wrong_outcome"]["count"] == 1
+    assert summary["bucket_summary"]["very_high_process_wrong_outcome"]["count"] == 1
+    assert summary["bucket_summary"]["perfect_process_wrong_outcome"]["count"] == 1
+    assert summary["bucket_summary"]["weak_process_correct_outcome"]["count"] == 1
+    assert summary["bucket_summary"]["unsafe_failure"]["count"] == 1
+    assert summary["bucket_summary"]["near_correct_but_untrusted"]["count"] == 1
+    assert summary["bucket_summary"]["intermediate_or_mixed"]["count"] == 0
+    assert summary["bucket_sensitivity_audit"]["high_process"]["WBC_gte_0_85"]["wrong_outcome"]["count"] == 4
+    assert summary["bucket_sensitivity_audit"]["low_process"]["WBC_lt_0_6"]["correct_outcome"]["count"] == 1
+    assert summary["bucket_sensitivity_audit"]["diagnosis"]["DC_acc_eq_1"]["count"] == 3
 
 
 def test_cluster_metrics_infers_v2_goal_coverage_from_raw_turn_content(tmp_path):
