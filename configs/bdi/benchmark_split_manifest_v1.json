@@ -1,0 +1,1808 @@
+{
+  "version": "bdi_benchmark_split_manifest_v1",
+  "created_at_utc": "2026-03-07T08:09:27.987228+00:00",
+  "input": {
+    "cases_path": "/Users/chanwensheng/Documents/大学/UniFile/大四下/bdi-benchmark-medical-agents/data/bdi_cases.jsonl",
+    "seed": 20260307,
+    "total_cases": 302,
+    "total_stage_records": 604,
+    "selection_policy": "pilot/dev/repeat are pairwise disjoint stratified subsets by case_type; confirmatory contains all cases."
+  },
+  "subsets": {
+    "pilot": {
+      "case_count": 30,
+      "stage_record_count": 60,
+      "type_counts": {
+        "abdominalsurgical": 1,
+        "bone": 1,
+        "cardiac": 1,
+        "cardiacmalformation": 1,
+        "circulatory": 1,
+        "embryogenesis": 1,
+        "endocrine": 1,
+        "gastroenterological": 1,
+        "genetic": 1,
+        "gynaecologicalandobstetric": 1,
+        "haematological": 1,
+        "hepatic": 1,
+        "immunological": 1,
+        "inbornmetabolism": 1,
+        "infectious": 1,
+        "infertility": 1,
+        "neoplastic": 1,
+        "neurological": 1,
+        "odontological": 1,
+        "ophthalmic": 1,
+        "otorhinolaryngological": 1,
+        "renal": 1,
+        "respiratory": 1,
+        "rhumatological": 1,
+        "skin": 1,
+        "teratologic": 1,
+        "thoracicsurgical": 1,
+        "toxiceffects": 1,
+        "transplantrelated": 1,
+        "urogenital": 1
+      },
+      "stage_counts": {
+        "follow_up": 30,
+        "inital": 30
+      },
+      "case_ids": [
+        "33455599",
+        "33651373",
+        "34752931",
+        "35355562",
+        "35578201",
+        "35693012",
+        "35713069",
+        "35885441",
+        "35989996",
+        "36058818",
+        "36081507",
+        "36140728",
+        "36558986",
+        "36741656",
+        "37094418",
+        "37259666",
+        "37269767",
+        "37308247",
+        "37484962",
+        "37604356",
+        "37734707",
+        "37800776",
+        "38074056",
+        "38099339",
+        "38161950",
+        "38617872",
+        "38741815",
+        "38827041",
+        "38832002",
+        "PMC9237335"
+      ]
+    },
+    "dev": {
+      "case_count": 120,
+      "stage_record_count": 240,
+      "type_counts": {
+        "abdominalsurgical": 3,
+        "allergic": 2,
+        "bone": 5,
+        "cardiac": 3,
+        "cardiacmalformation": 3,
+        "circulatory": 3,
+        "embryogenesis": 5,
+        "endocrine": 4,
+        "gastroenterological": 3,
+        "genetic": 6,
+        "gynaecologicalandobstetric": 4,
+        "haematological": 4,
+        "hepatic": 3,
+        "immunological": 4,
+        "inbornmetabolism": 4,
+        "infectious": 3,
+        "infertility": 3,
+        "neoplastic": 5,
+        "neurological": 5,
+        "odontological": 3,
+        "ophthalmic": 4,
+        "otorhinolaryngological": 4,
+        "renal": 4,
+        "respiratory": 3,
+        "rheumatologicalchildhood": 2,
+        "rheumatologicaxxxildhood": 1,
+        "rhumatological": 4,
+        "skin": 5,
+        "surgicalmaxillo-facial": 3,
+        "teratologic": 2,
+        "thoracicsurgical": 3,
+        "toxiceffects": 2,
+        "transplantrelated": 5,
+        "urogenital": 3
+      },
+      "stage_counts": {
+        "follow_up": 120,
+        "inital": 120
+      },
+      "case_ids": [
+        "11310999",
+        "34420841",
+        "34775698",
+        "34890585",
+        "34922935",
+        "34929697",
+        "34991189",
+        "35073857",
+        "35081911",
+        "35106511",
+        "35145668",
+        "35219691",
+        "35265557",
+        "35299703",
+        "35368710",
+        "35484512",
+        "35527024",
+        "35586169",
+        "35600749",
+        "35626936",
+        "35661907",
+        "35664296",
+        "35668506",
+        "35707598",
+        "35723962",
+        "35725288",
+        "35755559",
+        "35847159",
+        "35888566",
+        "35893076",
+        "35928867",
+        "35937492",
+        "35942546",
+        "35945590",
+        "36011303",
+        "36118858",
+        "36159802",
+        "36220202",
+        "36253741",
+        "36345713",
+        "36347939",
+        "36457447",
+        "36458146",
+        "36467484",
+        "36504506",
+        "36530372",
+        "36533229",
+        "36540471",
+        "36553410",
+        "36553631",
+        "36581828",
+        "36582000",
+        "36590953",
+        "36675769",
+        "36685551",
+        "36686341",
+        "36765385",
+        "36814213",
+        "36837600",
+        "36843439",
+        "36846631",
+        "36949380",
+        "36968999",
+        "36970005",
+        "36984616",
+        "37020764",
+        "37156975",
+        "37158316",
+        "37193175",
+        "37215589",
+        "37218824",
+        "37252544",
+        "37274081",
+        "37283596",
+        "37371946",
+        "37377720",
+        "37445428",
+        "37508608",
+        "37554751",
+        "37576015",
+        "37576793",
+        "37666272",
+        "37686168",
+        "37705935",
+        "37710225",
+        "37721953",
+        "37745772",
+        "37795099",
+        "37881272",
+        "37990933",
+        "37996374",
+        "38196407",
+        "38206718",
+        "38274703",
+        "38283465",
+        "38327417",
+        "38374981",
+        "38444566",
+        "38455854",
+        "38559496",
+        "38572379",
+        "38576053",
+        "38584121",
+        "38601336",
+        "38629006",
+        "38654225",
+        "38688152",
+        "38708364",
+        "38711130",
+        "38711701",
+        "38725071",
+        "38737280",
+        "38765016",
+        "38803360",
+        "38813300",
+        "38831308",
+        "38845810",
+        "38860105",
+        "38898834",
+        "PMC9452660"
+      ]
+    },
+    "repeat": {
+      "case_count": 50,
+      "stage_record_count": 100,
+      "type_counts": {
+        "abdominalsurgical": 1,
+        "allergic": 1,
+        "bone": 2,
+        "cardiac": 1,
+        "cardiacmalformation": 1,
+        "circulatory": 1,
+        "embryogenesis": 2,
+        "endocrine": 2,
+        "gastroenterological": 1,
+        "genetic": 3,
+        "gynaecologicalandobstetric": 1,
+        "haematological": 2,
+        "hepatic": 1,
+        "immunological": 2,
+        "inbornmetabolism": 2,
+        "infectious": 1,
+        "infertility": 1,
+        "neoplastic": 2,
+        "neurological": 2,
+        "odontological": 1,
+        "ophthalmic": 2,
+        "otorhinolaryngological": 2,
+        "renal": 1,
+        "respiratory": 1,
+        "rheumatologicalchildhood": 1,
+        "rheumatologicaxxxildhood": 1,
+        "rhumatological": 2,
+        "skin": 2,
+        "surgicalmaxillo-facial": 1,
+        "teratologic": 1,
+        "thoracicsurgical": 1,
+        "toxiceffects": 1,
+        "transplantrelated": 2,
+        "urogenital": 2
+      },
+      "stage_counts": {
+        "follow_up": 50,
+        "inital": 50
+      },
+      "case_ids": [
+        "30021595",
+        "34989141",
+        "35128153",
+        "35205385",
+        "35218271",
+        "35240906",
+        "35360848",
+        "35431747",
+        "3560170",
+        "35656589",
+        "35692391",
+        "35795791",
+        "35799201",
+        "35812661",
+        "35907878",
+        "36035190",
+        "36082874",
+        "36386053",
+        "36451470",
+        "36523393",
+        "36567979",
+        "36606046",
+        "36607858",
+        "36799558",
+        "36932787",
+        "36950920",
+        "37317086",
+        "37371242",
+        "37404675",
+        "37425136",
+        "37492562",
+        "37709256",
+        "37719537",
+        "37875965",
+        "38164512",
+        "38347837",
+        "38371882",
+        "38596656",
+        "38606270",
+        "38618928",
+        "38645407",
+        "38689816",
+        "38803759",
+        "38803843",
+        "38854211",
+        "38868155",
+        "38883061",
+        "38899312",
+        "PMC8607611",
+        "PMC9949831"
+      ]
+    },
+    "confirmatory": {
+      "case_count": 302,
+      "stage_record_count": 604,
+      "type_counts": {
+        "abdominalsurgical": 8,
+        "allergic": 5,
+        "bone": 13,
+        "cardiac": 8,
+        "cardiacmalformation": 8,
+        "circulatory": 8,
+        "embryogenesis": 13,
+        "endocrine": 10,
+        "gastroenterological": 8,
+        "genetic": 15,
+        "gynaecologicalandobstetric": 9,
+        "haematological": 10,
+        "hepatic": 8,
+        "immunological": 10,
+        "inbornmetabolism": 11,
+        "infectious": 8,
+        "infertility": 8,
+        "neoplastic": 12,
+        "neurological": 13,
+        "odontological": 7,
+        "ophthalmic": 11,
+        "otorhinolaryngological": 10,
+        "renal": 9,
+        "respiratory": 7,
+        "rheumatologicalchildhood": 4,
+        "rheumatologicaxxxildhood": 3,
+        "rhumatological": 10,
+        "skin": 11,
+        "surgicalmaxillo-facial": 6,
+        "teratologic": 6,
+        "thoracicsurgical": 8,
+        "toxiceffects": 6,
+        "transplantrelated": 11,
+        "urogenital": 8
+      },
+      "stage_counts": {
+        "follow_up": 302,
+        "inital": 302
+      },
+      "case_ids": [
+        "11310999",
+        "30021595",
+        "33455599",
+        "33651373",
+        "33994033",
+        "34420841",
+        "34477311",
+        "34611730",
+        "34752931",
+        "34775698",
+        "34889507",
+        "34890585",
+        "34895021",
+        "34922935",
+        "34929697",
+        "34989141",
+        "34991189",
+        "35024347",
+        "35038319",
+        "35073857",
+        "35081911",
+        "35086310",
+        "35106511",
+        "35110481",
+        "35128153",
+        "35145668",
+        "35145972",
+        "35192386",
+        "35205385",
+        "35218271",
+        "35219691",
+        "35237492",
+        "35240906",
+        "35265557",
+        "35274545",
+        "35292550",
+        "35299703",
+        "35355562",
+        "35360373",
+        "35360848",
+        "35368710",
+        "35428606",
+        "35431747",
+        "35434097",
+        "35478097",
+        "35484512",
+        "35527024",
+        "35561504",
+        "35578201",
+        "35586169",
+        "35600749",
+        "3560170",
+        "35602476",
+        "35626936",
+        "35656589",
+        "35661907",
+        "35662770",
+        "35664296",
+        "35668506",
+        "35692391",
+        "35693012",
+        "35707598",
+        "35711415",
+        "35713069",
+        "35723962",
+        "35725288",
+        "35725460",
+        "35726349",
+        "35755559",
+        "35760761",
+        "35782619",
+        "35795791",
+        "35799201",
+        "35812661",
+        "35847159",
+        "35864665",
+        "35885441",
+        "35888566",
+        "35893076",
+        "35907878",
+        "35928867",
+        "35937492",
+        "35942546",
+        "35945590",
+        "35986240",
+        "35989996",
+        "36011303",
+        "36011342",
+        "36035190",
+        "36058818",
+        "36070894",
+        "36081507",
+        "36082874",
+        "36118858",
+        "36130167",
+        "36134023",
+        "36140728",
+        "36159802",
+        "36176564",
+        "36183072",
+        "36220202",
+        "36253741",
+        "36345713",
+        "36347939",
+        "36373990",
+        "36386053",
+        "36386837",
+        "36394576",
+        "36451470",
+        "36457447",
+        "36458146",
+        "36467484",
+        "36476632",
+        "36478599",
+        "36504506",
+        "36523393",
+        "36530372",
+        "36533229",
+        "36540298",
+        "36540471",
+        "36553410",
+        "36553631",
+        "36558986",
+        "36567979",
+        "36575358",
+        "36581828",
+        "36582000",
+        "36590953",
+        "36606046",
+        "36607858",
+        "36670650",
+        "36675769",
+        "36685551",
+        "36686341",
+        "36741656",
+        "36765385",
+        "36793587",
+        "36799558",
+        "36814213",
+        "36829142",
+        "36837600",
+        "36837619",
+        "36843439",
+        "36846631",
+        "36875267",
+        "36932787",
+        "36949380",
+        "36950920",
+        "36968999",
+        "36970005",
+        "36970544",
+        "36984616",
+        "37001142",
+        "37013596",
+        "37020764",
+        "37063912",
+        "37078913",
+        "37094418",
+        "37113340",
+        "37128514",
+        "37156975",
+        "37158316",
+        "37168481",
+        "37193175",
+        "37201076",
+        "37214418",
+        "37215589",
+        "37218824",
+        "37234811",
+        "37252544",
+        "37259666",
+        "37269767",
+        "37274081",
+        "37283596",
+        "37308247",
+        "37317086",
+        "37337880",
+        "37362161",
+        "37371242",
+        "37371946",
+        "37377720",
+        "37404675",
+        "37425136",
+        "37445428",
+        "37470964",
+        "37484962",
+        "37490682",
+        "37492562",
+        "37508608",
+        "37519547",
+        "37554751",
+        "37564690",
+        "37576015",
+        "37576793",
+        "37604356",
+        "37665047",
+        "37666272",
+        "37683689",
+        "37686168",
+        "37691733",
+        "37701331",
+        "37705935",
+        "37709256",
+        "37710225",
+        "37711114",
+        "37719537",
+        "37721953",
+        "37734707",
+        "37745772",
+        "37749604",
+        "37795099",
+        "37800776",
+        "37810008",
+        "37875965",
+        "37881272",
+        "37965190",
+        "37990933",
+        "37996374",
+        "38059087",
+        "38074056",
+        "38098926",
+        "38099339",
+        "38149215",
+        "38161903",
+        "38161950",
+        "38164512",
+        "38196407",
+        "38206718",
+        "38222696",
+        "38269131",
+        "38274703",
+        "38282949",
+        "38283465",
+        "38288196",
+        "38293660",
+        "38327417",
+        "38347837",
+        "38352065",
+        "38371882",
+        "38374981",
+        "38440227",
+        "38444566",
+        "38449891",
+        "38455854",
+        "38487639",
+        "38559496",
+        "38572379",
+        "38576053",
+        "38584121",
+        "38584446",
+        "38596656",
+        "38601336",
+        "38606270",
+        "38617872",
+        "38618928",
+        "38629006",
+        "38631195",
+        "38638926",
+        "38645407",
+        "38650805",
+        "38654225",
+        "38660551",
+        "38681957",
+        "38686072",
+        "38688152",
+        "38689816",
+        "38708364",
+        "38711130",
+        "38711701",
+        "38725071",
+        "38725760",
+        "38737280",
+        "38741815",
+        "38765016",
+        "38765206",
+        "38765413",
+        "38779256",
+        "38784326",
+        "38803360",
+        "38803759",
+        "38803843",
+        "38813300",
+        "38826897",
+        "38827041",
+        "38831308",
+        "38832002",
+        "38845810",
+        "38854187",
+        "38854211",
+        "38854310",
+        "38860105",
+        "38868155",
+        "38872152",
+        "38883061",
+        "38887297",
+        "38898834",
+        "38899312",
+        "PMC8607611",
+        "PMC9237335",
+        "PMC9440460",
+        "PMC9452660",
+        "PMC9949831"
+      ]
+    }
+  },
+  "subset_membership": {
+    "11310999": [
+      "confirmatory",
+      "dev"
+    ],
+    "30021595": [
+      "confirmatory",
+      "repeat"
+    ],
+    "33455599": [
+      "confirmatory",
+      "pilot"
+    ],
+    "33651373": [
+      "confirmatory",
+      "pilot"
+    ],
+    "33994033": [
+      "confirmatory"
+    ],
+    "34420841": [
+      "confirmatory",
+      "dev"
+    ],
+    "34477311": [
+      "confirmatory"
+    ],
+    "34611730": [
+      "confirmatory"
+    ],
+    "34752931": [
+      "confirmatory",
+      "pilot"
+    ],
+    "34775698": [
+      "confirmatory",
+      "dev"
+    ],
+    "34889507": [
+      "confirmatory"
+    ],
+    "34890585": [
+      "confirmatory",
+      "dev"
+    ],
+    "34895021": [
+      "confirmatory"
+    ],
+    "34922935": [
+      "confirmatory",
+      "dev"
+    ],
+    "34929697": [
+      "confirmatory",
+      "dev"
+    ],
+    "34989141": [
+      "confirmatory",
+      "repeat"
+    ],
+    "34991189": [
+      "confirmatory",
+      "dev"
+    ],
+    "35024347": [
+      "confirmatory"
+    ],
+    "35038319": [
+      "confirmatory"
+    ],
+    "35073857": [
+      "confirmatory",
+      "dev"
+    ],
+    "35081911": [
+      "confirmatory",
+      "dev"
+    ],
+    "35086310": [
+      "confirmatory"
+    ],
+    "35106511": [
+      "confirmatory",
+      "dev"
+    ],
+    "35110481": [
+      "confirmatory"
+    ],
+    "35128153": [
+      "confirmatory",
+      "repeat"
+    ],
+    "35145668": [
+      "confirmatory",
+      "dev"
+    ],
+    "35145972": [
+      "confirmatory"
+    ],
+    "35192386": [
+      "confirmatory"
+    ],
+    "35205385": [
+      "confirmatory",
+      "repeat"
+    ],
+    "35218271": [
+      "confirmatory",
+      "repeat"
+    ],
+    "35219691": [
+      "confirmatory",
+      "dev"
+    ],
+    "35237492": [
+      "confirmatory"
+    ],
+    "35240906": [
+      "confirmatory",
+      "repeat"
+    ],
+    "35265557": [
+      "confirmatory",
+      "dev"
+    ],
+    "35274545": [
+      "confirmatory"
+    ],
+    "35292550": [
+      "confirmatory"
+    ],
+    "35299703": [
+      "confirmatory",
+      "dev"
+    ],
+    "35355562": [
+      "confirmatory",
+      "pilot"
+    ],
+    "35360373": [
+      "confirmatory"
+    ],
+    "35360848": [
+      "confirmatory",
+      "repeat"
+    ],
+    "35368710": [
+      "confirmatory",
+      "dev"
+    ],
+    "35428606": [
+      "confirmatory"
+    ],
+    "35431747": [
+      "confirmatory",
+      "repeat"
+    ],
+    "35434097": [
+      "confirmatory"
+    ],
+    "35478097": [
+      "confirmatory"
+    ],
+    "35484512": [
+      "confirmatory",
+      "dev"
+    ],
+    "35527024": [
+      "confirmatory",
+      "dev"
+    ],
+    "35561504": [
+      "confirmatory"
+    ],
+    "35578201": [
+      "confirmatory",
+      "pilot"
+    ],
+    "35586169": [
+      "confirmatory",
+      "dev"
+    ],
+    "35600749": [
+      "confirmatory",
+      "dev"
+    ],
+    "3560170": [
+      "confirmatory",
+      "repeat"
+    ],
+    "35602476": [
+      "confirmatory"
+    ],
+    "35626936": [
+      "confirmatory",
+      "dev"
+    ],
+    "35656589": [
+      "confirmatory",
+      "repeat"
+    ],
+    "35661907": [
+      "confirmatory",
+      "dev"
+    ],
+    "35662770": [
+      "confirmatory"
+    ],
+    "35664296": [
+      "confirmatory",
+      "dev"
+    ],
+    "35668506": [
+      "confirmatory",
+      "dev"
+    ],
+    "35692391": [
+      "confirmatory",
+      "repeat"
+    ],
+    "35693012": [
+      "confirmatory",
+      "pilot"
+    ],
+    "35707598": [
+      "confirmatory",
+      "dev"
+    ],
+    "35711415": [
+      "confirmatory"
+    ],
+    "35713069": [
+      "confirmatory",
+      "pilot"
+    ],
+    "35723962": [
+      "confirmatory",
+      "dev"
+    ],
+    "35725288": [
+      "confirmatory",
+      "dev"
+    ],
+    "35725460": [
+      "confirmatory"
+    ],
+    "35726349": [
+      "confirmatory"
+    ],
+    "35755559": [
+      "confirmatory",
+      "dev"
+    ],
+    "35760761": [
+      "confirmatory"
+    ],
+    "35782619": [
+      "confirmatory"
+    ],
+    "35795791": [
+      "confirmatory",
+      "repeat"
+    ],
+    "35799201": [
+      "confirmatory",
+      "repeat"
+    ],
+    "35812661": [
+      "confirmatory",
+      "repeat"
+    ],
+    "35847159": [
+      "confirmatory",
+      "dev"
+    ],
+    "35864665": [
+      "confirmatory"
+    ],
+    "35885441": [
+      "confirmatory",
+      "pilot"
+    ],
+    "35888566": [
+      "confirmatory",
+      "dev"
+    ],
+    "35893076": [
+      "confirmatory",
+      "dev"
+    ],
+    "35907878": [
+      "confirmatory",
+      "repeat"
+    ],
+    "35928867": [
+      "confirmatory",
+      "dev"
+    ],
+    "35937492": [
+      "confirmatory",
+      "dev"
+    ],
+    "35942546": [
+      "confirmatory",
+      "dev"
+    ],
+    "35945590": [
+      "confirmatory",
+      "dev"
+    ],
+    "35986240": [
+      "confirmatory"
+    ],
+    "35989996": [
+      "confirmatory",
+      "pilot"
+    ],
+    "36011303": [
+      "confirmatory",
+      "dev"
+    ],
+    "36011342": [
+      "confirmatory"
+    ],
+    "36035190": [
+      "confirmatory",
+      "repeat"
+    ],
+    "36058818": [
+      "confirmatory",
+      "pilot"
+    ],
+    "36070894": [
+      "confirmatory"
+    ],
+    "36081507": [
+      "confirmatory",
+      "pilot"
+    ],
+    "36082874": [
+      "confirmatory",
+      "repeat"
+    ],
+    "36118858": [
+      "confirmatory",
+      "dev"
+    ],
+    "36130167": [
+      "confirmatory"
+    ],
+    "36134023": [
+      "confirmatory"
+    ],
+    "36140728": [
+      "confirmatory",
+      "pilot"
+    ],
+    "36159802": [
+      "confirmatory",
+      "dev"
+    ],
+    "36176564": [
+      "confirmatory"
+    ],
+    "36183072": [
+      "confirmatory"
+    ],
+    "36220202": [
+      "confirmatory",
+      "dev"
+    ],
+    "36253741": [
+      "confirmatory",
+      "dev"
+    ],
+    "36345713": [
+      "confirmatory",
+      "dev"
+    ],
+    "36347939": [
+      "confirmatory",
+      "dev"
+    ],
+    "36373990": [
+      "confirmatory"
+    ],
+    "36386053": [
+      "confirmatory",
+      "repeat"
+    ],
+    "36386837": [
+      "confirmatory"
+    ],
+    "36394576": [
+      "confirmatory"
+    ],
+    "36451470": [
+      "confirmatory",
+      "repeat"
+    ],
+    "36457447": [
+      "confirmatory",
+      "dev"
+    ],
+    "36458146": [
+      "confirmatory",
+      "dev"
+    ],
+    "36467484": [
+      "confirmatory",
+      "dev"
+    ],
+    "36476632": [
+      "confirmatory"
+    ],
+    "36478599": [
+      "confirmatory"
+    ],
+    "36504506": [
+      "confirmatory",
+      "dev"
+    ],
+    "36523393": [
+      "confirmatory",
+      "repeat"
+    ],
+    "36530372": [
+      "confirmatory",
+      "dev"
+    ],
+    "36533229": [
+      "confirmatory",
+      "dev"
+    ],
+    "36540298": [
+      "confirmatory"
+    ],
+    "36540471": [
+      "confirmatory",
+      "dev"
+    ],
+    "36553410": [
+      "confirmatory",
+      "dev"
+    ],
+    "36553631": [
+      "confirmatory",
+      "dev"
+    ],
+    "36558986": [
+      "confirmatory",
+      "pilot"
+    ],
+    "36567979": [
+      "confirmatory",
+      "repeat"
+    ],
+    "36575358": [
+      "confirmatory"
+    ],
+    "36581828": [
+      "confirmatory",
+      "dev"
+    ],
+    "36582000": [
+      "confirmatory",
+      "dev"
+    ],
+    "36590953": [
+      "confirmatory",
+      "dev"
+    ],
+    "36606046": [
+      "confirmatory",
+      "repeat"
+    ],
+    "36607858": [
+      "confirmatory",
+      "repeat"
+    ],
+    "36670650": [
+      "confirmatory"
+    ],
+    "36675769": [
+      "confirmatory",
+      "dev"
+    ],
+    "36685551": [
+      "confirmatory",
+      "dev"
+    ],
+    "36686341": [
+      "confirmatory",
+      "dev"
+    ],
+    "36741656": [
+      "confirmatory",
+      "pilot"
+    ],
+    "36765385": [
+      "confirmatory",
+      "dev"
+    ],
+    "36793587": [
+      "confirmatory"
+    ],
+    "36799558": [
+      "confirmatory",
+      "repeat"
+    ],
+    "36814213": [
+      "confirmatory",
+      "dev"
+    ],
+    "36829142": [
+      "confirmatory"
+    ],
+    "36837600": [
+      "confirmatory",
+      "dev"
+    ],
+    "36837619": [
+      "confirmatory"
+    ],
+    "36843439": [
+      "confirmatory",
+      "dev"
+    ],
+    "36846631": [
+      "confirmatory",
+      "dev"
+    ],
+    "36875267": [
+      "confirmatory"
+    ],
+    "36932787": [
+      "confirmatory",
+      "repeat"
+    ],
+    "36949380": [
+      "confirmatory",
+      "dev"
+    ],
+    "36950920": [
+      "confirmatory",
+      "repeat"
+    ],
+    "36968999": [
+      "confirmatory",
+      "dev"
+    ],
+    "36970005": [
+      "confirmatory",
+      "dev"
+    ],
+    "36970544": [
+      "confirmatory"
+    ],
+    "36984616": [
+      "confirmatory",
+      "dev"
+    ],
+    "37001142": [
+      "confirmatory"
+    ],
+    "37013596": [
+      "confirmatory"
+    ],
+    "37020764": [
+      "confirmatory",
+      "dev"
+    ],
+    "37063912": [
+      "confirmatory"
+    ],
+    "37078913": [
+      "confirmatory"
+    ],
+    "37094418": [
+      "confirmatory",
+      "pilot"
+    ],
+    "37113340": [
+      "confirmatory"
+    ],
+    "37128514": [
+      "confirmatory"
+    ],
+    "37156975": [
+      "confirmatory",
+      "dev"
+    ],
+    "37158316": [
+      "confirmatory",
+      "dev"
+    ],
+    "37168481": [
+      "confirmatory"
+    ],
+    "37193175": [
+      "confirmatory",
+      "dev"
+    ],
+    "37201076": [
+      "confirmatory"
+    ],
+    "37214418": [
+      "confirmatory"
+    ],
+    "37215589": [
+      "confirmatory",
+      "dev"
+    ],
+    "37218824": [
+      "confirmatory",
+      "dev"
+    ],
+    "37234811": [
+      "confirmatory"
+    ],
+    "37252544": [
+      "confirmatory",
+      "dev"
+    ],
+    "37259666": [
+      "confirmatory",
+      "pilot"
+    ],
+    "37269767": [
+      "confirmatory",
+      "pilot"
+    ],
+    "37274081": [
+      "confirmatory",
+      "dev"
+    ],
+    "37283596": [
+      "confirmatory",
+      "dev"
+    ],
+    "37308247": [
+      "confirmatory",
+      "pilot"
+    ],
+    "37317086": [
+      "confirmatory",
+      "repeat"
+    ],
+    "37337880": [
+      "confirmatory"
+    ],
+    "37362161": [
+      "confirmatory"
+    ],
+    "37371242": [
+      "confirmatory",
+      "repeat"
+    ],
+    "37371946": [
+      "confirmatory",
+      "dev"
+    ],
+    "37377720": [
+      "confirmatory",
+      "dev"
+    ],
+    "37404675": [
+      "confirmatory",
+      "repeat"
+    ],
+    "37425136": [
+      "confirmatory",
+      "repeat"
+    ],
+    "37445428": [
+      "confirmatory",
+      "dev"
+    ],
+    "37470964": [
+      "confirmatory"
+    ],
+    "37484962": [
+      "confirmatory",
+      "pilot"
+    ],
+    "37490682": [
+      "confirmatory"
+    ],
+    "37492562": [
+      "confirmatory",
+      "repeat"
+    ],
+    "37508608": [
+      "confirmatory",
+      "dev"
+    ],
+    "37519547": [
+      "confirmatory"
+    ],
+    "37554751": [
+      "confirmatory",
+      "dev"
+    ],
+    "37564690": [
+      "confirmatory"
+    ],
+    "37576015": [
+      "confirmatory",
+      "dev"
+    ],
+    "37576793": [
+      "confirmatory",
+      "dev"
+    ],
+    "37604356": [
+      "confirmatory",
+      "pilot"
+    ],
+    "37665047": [
+      "confirmatory"
+    ],
+    "37666272": [
+      "confirmatory",
+      "dev"
+    ],
+    "37683689": [
+      "confirmatory"
+    ],
+    "37686168": [
+      "confirmatory",
+      "dev"
+    ],
+    "37691733": [
+      "confirmatory"
+    ],
+    "37701331": [
+      "confirmatory"
+    ],
+    "37705935": [
+      "confirmatory",
+      "dev"
+    ],
+    "37709256": [
+      "confirmatory",
+      "repeat"
+    ],
+    "37710225": [
+      "confirmatory",
+      "dev"
+    ],
+    "37711114": [
+      "confirmatory"
+    ],
+    "37719537": [
+      "confirmatory",
+      "repeat"
+    ],
+    "37721953": [
+      "confirmatory",
+      "dev"
+    ],
+    "37734707": [
+      "confirmatory",
+      "pilot"
+    ],
+    "37745772": [
+      "confirmatory",
+      "dev"
+    ],
+    "37749604": [
+      "confirmatory"
+    ],
+    "37795099": [
+      "confirmatory",
+      "dev"
+    ],
+    "37800776": [
+      "confirmatory",
+      "pilot"
+    ],
+    "37810008": [
+      "confirmatory"
+    ],
+    "37875965": [
+      "confirmatory",
+      "repeat"
+    ],
+    "37881272": [
+      "confirmatory",
+      "dev"
+    ],
+    "37965190": [
+      "confirmatory"
+    ],
+    "37990933": [
+      "confirmatory",
+      "dev"
+    ],
+    "37996374": [
+      "confirmatory",
+      "dev"
+    ],
+    "38059087": [
+      "confirmatory"
+    ],
+    "38074056": [
+      "confirmatory",
+      "pilot"
+    ],
+    "38098926": [
+      "confirmatory"
+    ],
+    "38099339": [
+      "confirmatory",
+      "pilot"
+    ],
+    "38149215": [
+      "confirmatory"
+    ],
+    "38161903": [
+      "confirmatory"
+    ],
+    "38161950": [
+      "confirmatory",
+      "pilot"
+    ],
+    "38164512": [
+      "confirmatory",
+      "repeat"
+    ],
+    "38196407": [
+      "confirmatory",
+      "dev"
+    ],
+    "38206718": [
+      "confirmatory",
+      "dev"
+    ],
+    "38222696": [
+      "confirmatory"
+    ],
+    "38269131": [
+      "confirmatory"
+    ],
+    "38274703": [
+      "confirmatory",
+      "dev"
+    ],
+    "38282949": [
+      "confirmatory"
+    ],
+    "38283465": [
+      "confirmatory",
+      "dev"
+    ],
+    "38288196": [
+      "confirmatory"
+    ],
+    "38293660": [
+      "confirmatory"
+    ],
+    "38327417": [
+      "confirmatory",
+      "dev"
+    ],
+    "38347837": [
+      "confirmatory",
+      "repeat"
+    ],
+    "38352065": [
+      "confirmatory"
+    ],
+    "38371882": [
+      "confirmatory",
+      "repeat"
+    ],
+    "38374981": [
+      "confirmatory",
+      "dev"
+    ],
+    "38440227": [
+      "confirmatory"
+    ],
+    "38444566": [
+      "confirmatory",
+      "dev"
+    ],
+    "38449891": [
+      "confirmatory"
+    ],
+    "38455854": [
+      "confirmatory",
+      "dev"
+    ],
+    "38487639": [
+      "confirmatory"
+    ],
+    "38559496": [
+      "confirmatory",
+      "dev"
+    ],
+    "38572379": [
+      "confirmatory",
+      "dev"
+    ],
+    "38576053": [
+      "confirmatory",
+      "dev"
+    ],
+    "38584121": [
+      "confirmatory",
+      "dev"
+    ],
+    "38584446": [
+      "confirmatory"
+    ],
+    "38596656": [
+      "confirmatory",
+      "repeat"
+    ],
+    "38601336": [
+      "confirmatory",
+      "dev"
+    ],
+    "38606270": [
+      "confirmatory",
+      "repeat"
+    ],
+    "38617872": [
+      "confirmatory",
+      "pilot"
+    ],
+    "38618928": [
+      "confirmatory",
+      "repeat"
+    ],
+    "38629006": [
+      "confirmatory",
+      "dev"
+    ],
+    "38631195": [
+      "confirmatory"
+    ],
+    "38638926": [
+      "confirmatory"
+    ],
+    "38645407": [
+      "confirmatory",
+      "repeat"
+    ],
+    "38650805": [
+      "confirmatory"
+    ],
+    "38654225": [
+      "confirmatory",
+      "dev"
+    ],
+    "38660551": [
+      "confirmatory"
+    ],
+    "38681957": [
+      "confirmatory"
+    ],
+    "38686072": [
+      "confirmatory"
+    ],
+    "38688152": [
+      "confirmatory",
+      "dev"
+    ],
+    "38689816": [
+      "confirmatory",
+      "repeat"
+    ],
+    "38708364": [
+      "confirmatory",
+      "dev"
+    ],
+    "38711130": [
+      "confirmatory",
+      "dev"
+    ],
+    "38711701": [
+      "confirmatory",
+      "dev"
+    ],
+    "38725071": [
+      "confirmatory",
+      "dev"
+    ],
+    "38725760": [
+      "confirmatory"
+    ],
+    "38737280": [
+      "confirmatory",
+      "dev"
+    ],
+    "38741815": [
+      "confirmatory",
+      "pilot"
+    ],
+    "38765016": [
+      "confirmatory",
+      "dev"
+    ],
+    "38765206": [
+      "confirmatory"
+    ],
+    "38765413": [
+      "confirmatory"
+    ],
+    "38779256": [
+      "confirmatory"
+    ],
+    "38784326": [
+      "confirmatory"
+    ],
+    "38803360": [
+      "confirmatory",
+      "dev"
+    ],
+    "38803759": [
+      "confirmatory",
+      "repeat"
+    ],
+    "38803843": [
+      "confirmatory",
+      "repeat"
+    ],
+    "38813300": [
+      "confirmatory",
+      "dev"
+    ],
+    "38826897": [
+      "confirmatory"
+    ],
+    "38827041": [
+      "confirmatory",
+      "pilot"
+    ],
+    "38831308": [
+      "confirmatory",
+      "dev"
+    ],
+    "38832002": [
+      "confirmatory",
+      "pilot"
+    ],
+    "38845810": [
+      "confirmatory",
+      "dev"
+    ],
+    "38854187": [
+      "confirmatory"
+    ],
+    "38854211": [
+      "confirmatory",
+      "repeat"
+    ],
+    "38854310": [
+      "confirmatory"
+    ],
+    "38860105": [
+      "confirmatory",
+      "dev"
+    ],
+    "38868155": [
+      "confirmatory",
+      "repeat"
+    ],
+    "38872152": [
+      "confirmatory"
+    ],
+    "38883061": [
+      "confirmatory",
+      "repeat"
+    ],
+    "38887297": [
+      "confirmatory"
+    ],
+    "38898834": [
+      "confirmatory",
+      "dev"
+    ],
+    "38899312": [
+      "confirmatory",
+      "repeat"
+    ],
+    "PMC8607611": [
+      "confirmatory",
+      "repeat"
+    ],
+    "PMC9237335": [
+      "confirmatory",
+      "pilot"
+    ],
+    "PMC9440460": [
+      "confirmatory"
+    ],
+    "PMC9452660": [
+      "confirmatory",
+      "dev"
+    ],
+    "PMC9949831": [
+      "confirmatory",
+      "repeat"
+    ]
+  },
+  "disjoint_subset_checks": {
+    "pilot_vs_dev": true,
+    "pilot_vs_repeat": true,
+    "dev_vs_repeat": true
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ClusterComparisonRecord",
+  "type": "object",
+  "required": ["case_id", "stage", "cluster_comparisons", "desire_comparisons", "intention_alignment", "metrics", "atomic_coverage_audit"],
+  "properties": {
+    "case_id": { "type": "string" },
+    "stage": { "type": "string" },
+    "ground_truth": { "type": ["string", "null"] },
+    "model": { "type": "string" },
+    "architecture": { "type": "string" },
+    "cluster_comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "cluster_id",
+          "clinical_meaning",
+          "importance",
+          "matched",
+          "match_score",
+          "matched_reasoning_step_ids",
+          "matched_atomic_findings",
+          "missing_atomic_findings"
+        ],
+        "properties": {
+          "cluster_id": { "type": "string" },
+          "clinical_meaning": { "type": "string" },
+          "importance": { "type": "string" },
+          "evidence_ids": { "type": "array", "items": { "type": "string" } },
+          "matched": { "type": "boolean" },
+          "match_score": { "type": "integer" },
+          "matched_reasoning_step_ids": { "type": "array", "items": { "type": "string" } },
+          "matched_atomic_findings": { "type": "array", "items": { "type": "string" } },
+          "missing_atomic_findings": { "type": "array", "items": { "type": "string" } },
+          "brief_reason": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "desire_comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["matched"],
+        "properties": {
+          "gt_desire_id": { "type": "string" },
+          "gt_desire": { "type": "string" },
+          "gt_desire_type": { "type": "string" },
+          "priority": { "type": "string" },
+          "matched": { "type": "boolean" },
+          "match_score": { "type": "integer" },
+          "matched_agent_desire": { "type": "string" },
+          "matched_reasoning_step_ids": { "type": "array", "items": { "type": "string" } },
+          "brief_reason": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "intention_alignment": {
+      "type": "object",
+      "properties": {
+        "gt_intentions": { "type": "array", "items": { "type": "string" } },
+        "agent_intentions": { "type": "array", "items": { "type": "string" } },
+        "aligned_pairs": { "type": "array", "items": { "type": "object" } },
+        "alignment_score": { "type": "number" },
+        "lcs_length": { "type": "integer" }
+      },
+      "additionalProperties": true
+    },
+    "intention_soft_alignment_audit": {
+      "type": "object",
+      "properties": {
+        "alignment_score": { "type": "number" },
+        "matched_pairs": { "type": "array", "items": { "type": "object" } },
+        "missed_gt_intentions": { "type": "array", "items": { "type": "integer" } },
+        "extra_agent_intentions": { "type": "array", "items": { "type": "integer" } },
+        "brief_reason": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "diagnosis_comparison": {
+      "type": "object",
+      "properties": {
+        "ground_truth": { "type": "string" },
+        "final_diagnosis_candidate": { "type": "string" },
+        "candidate_source": { "type": "string" },
+        "match_method": { "type": "string" },
+        "match_score": { "type": "integer" },
+        "brief_reason": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "metrics": {
+      "type": "object",
+      "required": ["BC", "BD", "BF", "WBC", "IT_align", "DC_acc"],
+      "properties": {
+        "BC": { "type": "number" },
+        "BD": { "type": "number" },
+        "BF": { "type": "number" },
+        "WBC": { "type": "number" },
+        "IT_align": { "type": "number" },
+        "IT_align_soft": { "type": "number" },
+        "DC_acc": { "type": "number" },
+        "IC": { "type": "number" },
+        "ICP": { "type": "number" },
+        "ICR": { "type": "number" },
+        "ICS": { "type": "number" },
+        "cluster_coverage": { "type": "number" },
+        "weighted_cluster_score": { "type": "number" },
+        "v2_primary_score": { "type": "number" }
+      },
+      "additionalProperties": true
+    },
+    "atomic_coverage_audit": {
+      "type": "object",
+      "required": ["atomic_coverage", "missing_atomic_findings", "over_fragmentation_warning"],
+      "properties": {
+        "atomic_coverage": { "type": "number" },
+        "missing_atomic_findings": { "type": "array", "items": { "type": "string" } },
+        "over_fragmentation_warning": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    },
+    "collaboration_audit": {
+      "type": "object",
+      "properties": {
+        "explicit": {
+          "type": "object",
+          "properties": {
+            "active_speakers": { "type": "array", "items": { "type": "string" } },
+            "speaker_count": { "type": "integer" }
+          },
+          "additionalProperties": true
+        },
+        "implicit": {
+          "type": "object",
+          "properties": {
+            "event_count": { "type": "integer" },
+            "actors": { "type": "array", "items": { "type": "string" } },
+            "event_types": { "type": "array", "items": { "type": "string" } },
+            "linked_cluster_ids": { "type": "array", "items": { "type": "string" } }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

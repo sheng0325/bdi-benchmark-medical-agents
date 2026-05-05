@@ -1,0 +1,23 @@
+{
+  "extracted_path": "reports/pilot_grid_A/trial_009_eval_A_bo038_mb6_ck10_extracted.jsonl",
+  "case_jsonl_path": "data/bdi_cases.jsonl",
+  "output_path": "reports/pilot_grid_A/trial_009_eval_A_bo038_mb6_ck10_verified.jsonl",
+  "turns_total": 86,
+  "beliefs_total": 478,
+  "beliefs_supported": 456,
+  "beliefs_partial": 13,
+  "beliefs_unsupported": 9,
+  "supported_rate": 0.9539748953974896,
+  "partial_rate": 0.027196652719665274,
+  "unsupported_rate": 0.01882845188284519,
+  "verify_method": "llm_v1",
+  "api_model": "deepseek-chat",
+  "api_provider": "deepseek",
+  "retry_total": 0,
+  "retry_avg_per_turn": 0.0,
+  "json_repair_rate": 0.0,
+  "error_type_counts": {},
+  "pilot_case_count": 30,
+  "link_policy": "strict",
+  "quality_profile": "eval_balanced"
+}

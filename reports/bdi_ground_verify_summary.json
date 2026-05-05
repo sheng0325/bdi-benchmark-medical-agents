@@ -1,0 +1,13 @@
+{
+  "extracted_path": "data/bdi_extracted.jsonl",
+  "case_jsonl_path": "data/bdi_cases.jsonl",
+  "output_path": "data/bdi_verified.jsonl",
+  "turns_total": 992,
+  "beliefs_total": 3974,
+  "beliefs_supported": 353,
+  "beliefs_partial": 683,
+  "beliefs_unsupported": 2938,
+  "supported_rate": 0.08882737795671868,
+  "partial_rate": 0.17186713638651233,
+  "unsupported_rate": 0.739305485656769
+}

@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TurnBDIRecord",
+  "type": "object",
+  "required": [
+    "run_id",
+    "case_id",
+    "stage",
+    "turn_id",
+    "speaker_id",
+    "speaker_role",
+    "content",
+    "model",
+    "architecture",
+    "beliefs",
+    "desires",
+    "intentions",
+    "extract_confidence",
+    "parser_status"
+  ],
+  "properties": {
+    "run_id": { "type": "string" },
+    "case_id": { "type": "string" },
+    "stage": { "type": "string" },
+    "turn_id": { "type": "integer" },
+    "speaker_id": { "type": "string" },
+    "speaker_role": { "type": "string" },
+    "content": { "type": "string" },
+    "model": { "type": "string" },
+    "architecture": { "type": "string" },
+    "beliefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["belief_id", "text", "concept_id", "polarity", "certainty", "candidate_evidence_ids"],
+        "properties": {
+          "belief_id": { "type": "string" },
+          "text": { "type": "string" },
+          "concept_id": { "type": "string" },
+          "polarity": { "type": "string", "enum": ["affirm", "deny"] },
+          "certainty": { "type": "number" },
+          "candidate_evidence_ids": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": true
+      }
+    },
+    "desires": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["desire_id", "text", "desire_type", "priority", "status"],
+        "properties": {
+          "desire_id": { "type": "string" },
+          "text": { "type": "string" },
+          "desire_type": { "type": "string" },
+          "priority": { "type": "string" },
+          "status": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "intentions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["intention_label", "target_goal", "action_span", "rationale_short"],
+        "properties": {
+          "intention_label": { "type": "string" },
+          "target_goal": { "type": ["string", "null"] },
+          "action_span": { "type": ["string", "null"] },
+          "rationale_short": { "type": ["string", "null"] }
+        },
+        "additionalProperties": true
+      }
+    },
+    "extract_confidence": { "type": "number" },
+    "parser_status": { "type": "string", "enum": ["success", "error"] },
+    "extract_method": { "type": ["string", "null"] },
+    "api_model": { "type": ["string", "null"] },
+    "api_provider": { "type": ["string", "null"] },
+    "retry_count": { "type": ["integer", "null"] },
+    "json_repair_applied": { "type": ["boolean", "null"] },
+    "error_type": { "type": ["string", "null"] }
+  },
+  "additionalProperties": true
+}

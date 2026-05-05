@@ -1,0 +1,17 @@
+# BDI LLM provider config (OpenAI-compatible endpoint)
+# 
+# API 配置统一在 configs/config_list.json 管理
+# 这里只引用 model tag 并定义运行时参数
+#
+# 切换模型：修改 model_tag 为 config_list.json 中定义的 tag
+# 例如：zhongzhuan-deepseek-v3.2-001, deepseek-chat, qwen-max-latest 等
+
+model_tag: zhongzhuan-deepseek-v3.2-001
+config_list_path: configs/config_list.json
+
+# 运行时参数
+timeout: 120
+temperature: 0
+max_retries: 3
+max_output_tokens: 1800
+request_interval_sec: 0.0

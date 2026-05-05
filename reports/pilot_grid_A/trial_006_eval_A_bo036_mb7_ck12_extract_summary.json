@@ -1,0 +1,30 @@
+{
+  "raw_traces_path": "data/bdi_raw_traces.jsonl",
+  "case_jsonl_path": "data/bdi_cases.jsonl",
+  "output_path": "reports/pilot_grid_A/trial_006_eval_A_bo036_mb7_ck12_extracted.jsonl",
+  "turns_total": 86,
+  "turns_success": 86,
+  "turns_error": 0,
+  "intention_other_count": 0,
+  "intention_other_rate": 0.0,
+  "extract_method": "llm_v1",
+  "api_model": "deepseek-chat",
+  "api_provider": "deepseek",
+  "retry_total": 0,
+  "retry_avg_per_turn": 0.0,
+  "json_repair_rate": 0.0,
+  "error_type_counts": {},
+  "pilot_case_count": 30,
+  "evidence_context_top_k": 12,
+  "max_beliefs_per_turn": 7,
+  "belief_min_overlap": 0.36,
+  "filter_meta_beliefs": true,
+  "belief_count_raw_total": 772,
+  "belief_count_kept_total": 538,
+  "belief_drop_rate": 0.30310880829015546,
+  "belief_drop_reason_counts": {
+    "low_overlap": 227,
+    "no_evidence_id": 3
+  },
+  "quality_profile": "eval_balanced"
+}

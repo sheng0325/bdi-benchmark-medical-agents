@@ -1,0 +1,94 @@
+\section{Innovations and Expected Outcomes}
+
+\subsection{Innovations}
+The innovations of this thesis can be summarized at the theoretical, methodological, and application levels.
+
+\paragraph{Theoretical innovation.}
+At the theoretical level, the thesis introduces a BDI-inspired evaluation abstraction into the study of medical multi-agent diagnosis in a benchmark-centered rather than system-centered manner. Existing medical diagnostic evaluation has largely been organized around final-answer accuracy, preference judgments, or global usefulness scores. By contrast, this study treats diagnosis as a temporally extended collaborative process in which beliefs are formed and revised, goals are pursued and reprioritized, and intentions are stabilized or destabilized over time. The theoretical innovation therefore lies not simply in borrowing BDI vocabulary, but in operationalizing belief, desire, and intention as benchmark-relevant state variables for the analysis of medical diagnostic collaboration. This provides a more explicit conceptual bridge between multi-agent theory and clinically meaningful diagnostic process evaluation.\cite{rao1995bdi,de2020bdi,dennis2022explaining}
+
+The study also advances the notion that evidence linkage should be treated as a first-class property of benchmark design rather than as an optional interpretability supplement. In medicine, process legitimacy depends on whether intermediate reasoning is supported by case evidence. By linking beliefs to a sentence-level evidence bank and distinguishing supported from unsupported belief content, the benchmark reframes process evaluation as an evidentially constrained analysis rather than as a free-form reasoning narrative. This is theoretically important because it aligns benchmark design with the epistemic requirements of diagnosis rather than with generic dialogue quality.
+
+\paragraph{Methodological innovation.}
+At the methodological level, the thesis proposes an integrated benchmark construction framework that combines benchmark cases, structured annotation schema, evidence-grounded BDI extraction, agent-dialogue sidecar traces, and a multi-dimensional process metric system. The principal methodological innovation is the design of a fully auditable scoring chain:
+\[
+\mbox{case evidence} \rightarrow \mbox{verified BDI state} \rightarrow \mbox{agent interaction trace} \rightarrow \mbox{process metrics}.
+\]
+This design contrasts with evaluation approaches that score final outputs directly without exposing the intermediate state representation from which judgments are derived.
+
+A second methodological innovation is the introduction of sixteen coordinated process metrics spanning belief, desire, intention, and collaboration dimensions. While prior work has evaluated reasoning quality or safety in medicine, fewer studies have offered a unified metric system that jointly measures evidence use, subgoal evolution, intention stability, progress efficiency, and shared belief formation within medical multi-agent diagnosis. The benchmark therefore provides a structured language for comparing collaborative diagnostic systems beyond answer correctness alone.\cite{zhou2025automating,wang2025novel,yao2024tau}
+
+A third methodological innovation is the explicit integration of reliability and validity into the benchmark design. The thesis does not treat metric computation as sufficient evidence of benchmark quality. Instead, it proposes schema-validity checks, evidence-link completeness, transition-validity checks, repeat-run stability analysis, extraction-profile robustness analysis, and observable-label agreement analysis as part of the benchmark itself. This makes BDI-Bench not only a scoring tool but also a benchmarking methodology that can be audited, stress-tested, and critiqued on transparent technical grounds.
+
+\paragraph{Application value.}
+At the application level, the benchmark provides a practical evaluation instrument for the study of role-based, supervisory, or specialist-routed medical multi-agent systems. Because the current repository already contains the \texttt{MAC} family of architectures, BDI-Bench can serve as a concrete framework for comparing how variations in supervision, specialist selection, or interaction topology affect diagnostic process quality. The benchmark is also potentially reusable for future architectures, provided that they can produce sufficiently structured conversation traces. In this sense, the practical value of the benchmark lies in creating a reusable process-evaluation protocol rather than a one-off comparison table.
+
+The benchmark also has application value for research governance and model debugging. By exposing unsupported beliefs, unstable commitments, poor progress efficiency, or weak shared belief overlap, BDI-Bench can help researchers diagnose why a multi-agent system fails even when the final answer appears superficially plausible. This is especially valuable in medical AI, where transparency, auditability, and failure localization matter more than raw performance alone.\cite{agrawal2025evaluation,mehta2025evaluating}
+
+\subsection{Expected Outcomes}
+The expected outcomes of the thesis are organized into benchmark assets, methodological outputs, empirical outputs, and academic writing outputs. All outcomes described here are proposed or planned deliverables rather than completed results.
+
+\paragraph{Benchmark assets.}
+The first expected outcome is a benchmark asset package centered on BDI-Bench. This package is expected to include a benchmark-ready case file derived from the source rare-disease dataset, sentence-level evidence banks, verified BDI records, agent-dialogue sidecar traces, and merged case-level metric tables. Together, these assets will provide a reproducible substrate for future benchmark reuse, re-analysis, or methodological extension.
+
+\paragraph{Methodological outputs.}
+The second expected outcome is a documented benchmark methodology. This includes a written description of the benchmark construction process, the annotation schema, the BDI state mapping rules, the frozen intention-label inventory, the allowed-transition logic, the metric formulas, the boundary rules, and the validation procedures. If implemented cleanly, these materials will allow other researchers to understand how the benchmark works without relying on hidden judgment calls. In practical terms, this methodological output is as important as the benchmark scores themselves, because a benchmark without clearly stated assumptions has limited scientific value.
+
+\paragraph{Empirical outputs.}
+The third expected outcome is an empirical comparison of representative medical multi-agent diagnostic architectures under the BDI-Bench protocol. The planned empirical outputs include case-level and aggregate metric summaries for \texttt{MAC}, \texttt{MAC\_WS}, and \texttt{MAC\_WOEXPERT\_WOCRITIC}; paired stage comparisons between the initial and follow-up settings; repeat-run stability summaries on a planned subset; robustness comparisons across extraction profiles; and representative case studies that illustrate process-level differences. These empirical outputs are expected to show whether process-aware metrics can reveal distinctions that are not captured by final-answer-focused evaluation alone.
+
+\paragraph{Academic writing outputs.}
+The fourth expected outcome is the thesis manuscript itself, including a complete rationale, methodology, benchmark description, experimental analysis, discussion of limitations, and concluding reflections on process evaluation in medical multi-agent diagnosis. In addition, subject to the maturity of the empirical results, the work is expected to support at least one paper-style manuscript or benchmark summary centered on BDI-Bench as an evaluation framework for evidence-linked process assessment in medical multi-agent systems.
+
+\subsection{Academic Value and Practical Significance}
+The academic value of this thesis lies in contributing a process-oriented benchmark perspective to a research area that is currently dominated by outcome-level evaluation. By treating medical multi-agent diagnosis as an evidence-linked sequence of belief updates, goal transitions, intention commitments, and collaborative exchanges, the study offers a more fine-grained language for discussing diagnostic reasoning quality. This contribution is relevant not only to medical AI evaluation, but also to the broader study of agentic systems in domains where safety, transparency, and accountability are central.
+
+The thesis also has methodological significance for benchmark research. It demonstrates how an auditable benchmark can be built from layered representations rather than from a single opaque score. In doing so, it provides a concrete example of how benchmark construction, annotation schema design, metric formalization, and reliability analysis can be integrated into a unified evaluation framework. This is particularly important in the current literature, where the credibility of benchmark claims increasingly depends on whether evaluation constructs are explicitly defined and empirically defensible.\cite{zhou2025automating,wang2025novel,agrawal2025evaluation}
+
+From a practical research perspective, BDI-Bench can help researchers compare and debug medical multi-agent diagnostic systems with substantially greater interpretive resolution. Instead of asking only whether one architecture outperforms another on final diagnosis, the benchmark allows researchers to ask whether a system uses more of the available evidence, whether it pursues appropriate diagnostic subgoals, whether it changes intention too erratically, whether its extra turns produce progress, and whether its agents converge on a shared belief state. These are exactly the kinds of questions that matter when moving from generic language-model performance to more trustworthy diagnostic collaboration.
+
+At the same time, the practical significance of the thesis must be stated with appropriate restraint. The benchmark is intended to improve methodological evaluation and research accountability; it is not by itself evidence of clinical deployment readiness, physician equivalence, or prospective patient-care benefit. Its value lies in providing a stronger evaluative foundation for future medical multi-agent research, thereby supporting more disciplined model comparison, more interpretable failure analysis, and more transparent discussion of what current systems can and cannot claim.
+
+% ----------------------------------------------------------------
+% Concise LaTeX-ready outline for later revision
+% ----------------------------------------------------------------
+% \section{Research Objectives and Content}
+% \subsection{Overall Research Objective}
+% Evidence-linked, process-aware, BDI-inspired, auditable benchmark for medical multi-agent diagnosis.
+% \subsection{Specific Research Objectives}
+% Benchmark construction; annotation schema; BDI abstraction; metric design; comparative evaluation; reliability/validity.
+% \subsection{Research Content}
+% Case construction; trace representation; BDI mapping; metric system; comparative experiments; audit and validation.
+% \subsection{Key Problems to Be Solved}
+% Grounded belief extraction; clinically meaningful desire/intention abstraction; observable communication; architecture comparability; benchmark reliability.
+%
+% \section{Research Methodology}
+% \subsection{Overall Technical Route}
+% Source cases -> evidence bank -> normalized trace -> BDI extraction -> verification -> sidecar trace -> metrics -> statistics.
+% \subsection{Benchmark Construction Method}
+% Case selection, evidence-bank generation, split design, schema layering, auditable outputs.
+% \subsection{BDI Process State Modeling Method}
+% Belief state, desire state, intention labels, transition logic, disagreement/progress state.
+% \subsection{Evaluation Metric System Design}
+% 16 metrics across belief, desire, intention, and collaboration dimensions.
+% \subsection{Experimental Design and Comparison Scheme}
+% Paired architecture comparison, stage comparison, repeat-run stability, robustness checks, case studies.
+% \subsection{Statistical Analysis and Validation}
+% Friedman, Wilcoxon, bootstrap CI, Spearman rho, kappa, reliability rates.
+% \subsection{Feasibility Analysis}
+% Existing assets, bounded scope, layered pipeline, explicit non-clinical benchmark boundary.
+%
+% \section{Research Plan and Timeline}
+% \subsection{Overall Arrangement}
+% Phase-ordered implementation with dates to be filled by author.
+% \subsection{Phased Implementation Plan}
+% Phase I freeze assets; Phase II pilot calibration; Phase III formal runs; Phase IV analysis and writing.
+% \subsection{Risks and Countermeasures}
+% Extraction quality; annotation disagreement; reproducibility; metric computability; over-claiming; schedule balance.
+%
+% \section{Innovations and Expected Outcomes}
+% \subsection{Innovations}
+% Theoretical innovation, methodological innovation, application value.
+% \subsection{Expected Outcomes}
+% Benchmark assets, methodological documents, empirical outputs, thesis and manuscript outputs.
+% \subsection{Academic Value and Practical Significance}
+% Process evaluation, auditability, benchmark utility, and restrained practical claims.

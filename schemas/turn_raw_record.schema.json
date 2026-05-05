@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TurnRawRecord",
+  "type": "object",
+  "required": [
+    "run_id",
+    "case_id",
+    "stage",
+    "turn_id",
+    "speaker_id",
+    "speaker_role",
+    "content",
+    "timestamp",
+    "model",
+    "architecture"
+  ],
+  "properties": {
+    "run_id": { "type": "string" },
+    "case_id": { "type": "string" },
+    "stage": { "type": "string" },
+    "turn_id": { "type": "integer", "minimum": 1 },
+    "speaker_id": { "type": "string" },
+    "speaker_role": { "type": "string" },
+    "content": { "type": "string" },
+    "timestamp": { "type": ["string", "null"] },
+    "model": { "type": "string" },
+    "architecture": { "type": "string" }
+  },
+  "additionalProperties": true
+}
+

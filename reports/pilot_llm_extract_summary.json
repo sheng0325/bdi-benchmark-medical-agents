@@ -1,0 +1,30 @@
+{
+  "raw_traces_path": "data/bdi_raw_traces.jsonl",
+  "case_jsonl_path": "data/bdi_cases.jsonl",
+  "output_path": "data/pilot_bdi_extracted_llm_v1.jsonl",
+  "turns_total": 86,
+  "turns_success": 86,
+  "turns_error": 0,
+  "intention_other_count": 0,
+  "intention_other_rate": 0.0,
+  "extract_method": "llm_v1",
+  "api_model": "deepseek-chat",
+  "api_provider": "deepseek",
+  "retry_total": 1,
+  "retry_avg_per_turn": 0.011627906976744186,
+  "json_repair_rate": 0.0,
+  "error_type_counts": {},
+  "pilot_case_count": 30,
+  "evidence_context_top_k": 12,
+  "max_beliefs_per_turn": 5,
+  "belief_min_overlap": 0.45,
+  "filter_meta_beliefs": true,
+  "belief_count_raw_total": 422,
+  "belief_count_kept_total": 266,
+  "belief_drop_rate": 0.3696682464454976,
+  "belief_drop_reason_counts": {
+    "low_overlap": 149,
+    "meta_belief": 2
+  },
+  "quality_profile": "high_linkage"
+}

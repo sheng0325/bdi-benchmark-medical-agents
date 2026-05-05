@@ -1,0 +1,209 @@
+{
+  "version": "bdi_extraction_v1",
+  "generated_at_utc": "2026-03-01T09:24:23.100608+00:00",
+  "input": {
+    "verified_path": "reports/pilot_grid_A/trial_004_eval_A_bo036_mb6_ck12_verified.jsonl"
+  },
+  "totals": {
+    "turns": 86,
+    "beliefs": 477,
+    "runs": 30
+  },
+  "quality_metrics": {
+    "schema_valid_rate": 1.0,
+    "parser_success_rate": 1.0,
+    "speaker_recovery_rate": 1.0,
+    "evidence_link_rate": 0.9937106918238994,
+    "unsupported_belief_computable_rate": 1.0,
+    "unsupported_belief_rate": 0.016771488469601678,
+    "belief_avg_per_turn": 5.546511627906977,
+    "belief_drop_rate": 0.3375,
+    "intention_other_rate": 0.0,
+    "transition_valid_rate": 0.6785714285714286,
+    "retry_avg_per_turn": 0.011627906976744186,
+    "json_repair_rate": 0.0
+  },
+  "thresholds": {
+    "schema_valid_rate_min": 0.98,
+    "evidence_link_rate_min": 0.9,
+    "unsupported_belief_computable_rate_min": 1.0
+  },
+  "threshold_pass": {
+    "schema_valid_rate": true,
+    "evidence_link_rate": true,
+    "unsupported_belief_computable_rate": true
+  },
+  "stratified_turn_counts": {
+    "inital|MAC": {
+      "turns": 86,
+      "intentions": 86
+    }
+  },
+  "unsupported_rate_by_speaker": {
+    "Admin": 0.011904761904761904,
+    "Supervisor": 0.022900763358778626,
+    "Doctor0": 0.0,
+    "DoctorPanel": 0.0,
+    "Doctor1": 0.0
+  },
+  "evidence_link_rate_by_speaker": {
+    "Admin": 0.9940476190476191,
+    "Supervisor": 0.9923664122137404,
+    "Doctor0": 1.0,
+    "DoctorPanel": 1.0,
+    "Doctor1": 1.0
+  },
+  "evidence_link_rate_by_case_top_low": [
+    {
+      "case_id": "36011342",
+      "beliefs": 10,
+      "evidence_link_rate": 0.9,
+      "unsupported_belief_rate": 0.1
+    },
+    {
+      "case_id": "37705935",
+      "beliefs": 12,
+      "evidence_link_rate": 0.9166666666666666,
+      "unsupported_belief_rate": 0.16666666666666666
+    },
+    {
+      "case_id": "35578201",
+      "beliefs": 20,
+      "evidence_link_rate": 0.95,
+      "unsupported_belief_rate": 0.05
+    },
+    {
+      "case_id": "33994033",
+      "beliefs": 18,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "34989141",
+      "beliefs": 12,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "35265557",
+      "beliefs": 12,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.08333333333333333
+    },
+    {
+      "case_id": "35299703",
+      "beliefs": 17,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "35434097",
+      "beliefs": 12,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "35656589",
+      "beliefs": 18,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "35662770",
+      "beliefs": 18,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "35707598",
+      "beliefs": 18,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "35812661",
+      "beliefs": 19,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "36140728",
+      "beliefs": 16,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "36159802",
+      "beliefs": 18,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "36457447",
+      "beliefs": 12,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.08333333333333333
+    },
+    {
+      "case_id": "36504506",
+      "beliefs": 12,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "36530372",
+      "beliefs": 12,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "36575358",
+      "beliefs": 12,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    },
+    {
+      "case_id": "36582000",
+      "beliefs": 12,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.08333333333333333
+    },
+    {
+      "case_id": "36846631",
+      "beliefs": 12,
+      "evidence_link_rate": 1.0,
+      "unsupported_belief_rate": 0.0
+    }
+  ],
+  "no_link_belief_samples": [
+    {
+      "case_id": "35578201",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35578201",
+      "turn_id": 4,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35578201:t4:b1",
+      "belief_support": "unsupported",
+      "belief_text": "GSD I is less likely due to absence of lactic acidosis"
+    },
+    {
+      "case_id": "36011342",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36011342",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36011342:t2:b2",
+      "belief_support": "unsupported",
+      "belief_text": "findings to diagnose"
+    },
+    {
+      "case_id": "37705935",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37705935",
+      "turn_id": 1,
+      "speaker_id": "Admin",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:37705935:t1:b1",
+      "belief_support": "unsupported",
+      "belief_text": "4 days gestation"
+    }
+  ],
+  "low_confidence_samples": [],
+  "error_type_counts": {}
+}

@@ -1,0 +1,67 @@
+\documentclass{article}
+
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{pdfpages}
+\usepackage{setspace}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{caption}
+
+%\usepackage[final,nonatbib]{neurips_2024}
+
+\usepackage[style=gb7714-2015,backend=biber,sorting=none]{biblatex}
+
+\setmainfont{Times New Roman}
+\setsansfont{Helvetica}
+\setCJKmainfont{Songti SC}
+\addbibresource{misc/ref.bib}
+
+\title{
+BDI-Bench: Evidence-Linked Process Evaluation for\\
+Medical Multi-Agent Diagnostic Systems
+}
+
+\author{
+CHAN WEN SHENG\\
+School of Computer Science and Technology\\
+Beijing Institute of Technology
+}
+
+\date{
+Supervisor: 张艳导师\\
+\today
+}
+
+
+
+
+\begin{document}
+
+\maketitle
+
+% Fix citation labels to match the proposal's master reference sequence.
+\nocite{
+  singh2015improving,lee2023benefits,thirunavukarasu2023large,singhal2023large,
+  singhal2025toward,liu2025generalist,mcduff2025towards,griot2025large,
+  savage2024diagnostic,bedi2025testing,amann2020explainability,
+  mehta2025evaluating,chen2025enhancing,goodell2025large,sorka2025multi,
+  nori2025sequential,gaber2025evaluating,wu2025towards,zhou2025automating,
+  wang2025novel,agrawal2025evaluation,tordjman2025comparative,yao2024tau,
+  zheng2025processbench,andriushchenko2024agentharm,he2025red,
+  huang2024resilience,bratman2009intention,rao1995bdi,de2020bdi,
+  dennis2022explaining,yan2025multi,ouyang2024climedbench,yu2025cmqcic,
+  li2025acceptance}
+
+\input{sections/01_rationale}
+\input{sections/02_objectives}
+\input{sections/03_methodology}
+\input{sections/04_timeline}
+\input{sections/05_innovation}
+\input{sections/06_references}
+
+
+\end{document}

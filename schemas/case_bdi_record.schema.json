@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CaseBDIRecord",
+  "type": "object",
+  "required": [
+    "case_id",
+    "stage",
+    "ground_truth",
+    "input_sections",
+    "evidence_bank",
+    "gold_goals"
+  ],
+  "properties": {
+    "case_id": { "type": "string" },
+    "stage": { "type": "string", "enum": ["inital", "follow_up"] },
+    "ground_truth": { "type": ["string", "null"] },
+    "input_sections": {
+      "type": "object",
+      "properties": {
+        "Basic Information": { "type": ["string", "null"] },
+        "Clinical Presentation": { "type": ["string", "null"] },
+        "Physical Examination": { "type": ["string", "null"] },
+        "Past Medical History": { "type": ["string", "null"] },
+        "Initial Test Results": { "type": ["string", "null"] },
+        "Further Diagnostic Tests": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "evidence_bank": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["evidence_id", "section", "sentence_text", "char_start", "char_end", "source_field"],
+        "properties": {
+          "evidence_id": { "type": "string" },
+          "section": { "type": "string" },
+          "sentence_text": { "type": "string" },
+          "char_start": { "type": "integer" },
+          "char_end": { "type": "integer" },
+          "source_field": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "gold_goals": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "raw_payload": { "type": ["string", "null"] },
+    "parse_error": { "type": ["string", "null"] }
+  },
+  "additionalProperties": true
+}
+

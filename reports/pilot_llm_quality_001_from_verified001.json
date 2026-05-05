@@ -1,0 +1,1082 @@
+{
+  "version": "bdi_extraction_v1",
+  "generated_at_utc": "2026-02-28T17:09:35.124264+00:00",
+  "input": {
+    "verified_path": "data/pilot_bdi_verified_llm_v1_001.jsonl"
+  },
+  "totals": {
+    "turns": 86,
+    "beliefs": 579,
+    "runs": 30
+  },
+  "quality_metrics": {
+    "schema_valid_rate": 1.0,
+    "parser_success_rate": 1.0,
+    "speaker_recovery_rate": 1.0,
+    "evidence_link_rate": 0.7322970639032815,
+    "unsupported_belief_computable_rate": 1.0,
+    "unsupported_belief_rate": 0.3609671848013817,
+    "belief_avg_per_turn": 6.732558139534884,
+    "belief_drop_rate": 0.0,
+    "intention_other_rate": 0.0,
+    "transition_valid_rate": 0.6071428571428571,
+    "retry_avg_per_turn": 0.03488372093023256,
+    "json_repair_rate": 0.0
+  },
+  "thresholds": {
+    "schema_valid_rate_min": 0.98,
+    "evidence_link_rate_min": 0.9,
+    "unsupported_belief_computable_rate_min": 1.0
+  },
+  "threshold_pass": {
+    "schema_valid_rate": true,
+    "evidence_link_rate": false,
+    "unsupported_belief_computable_rate": true
+  },
+  "stratified_turn_counts": {
+    "inital|MAC": {
+      "turns": 86,
+      "intentions": 86
+    }
+  },
+  "unsupported_rate_by_speaker": {
+    "Admin": 0.0,
+    "Supervisor": 0.4180929095354523,
+    "Doctor0": 0.4461538461538462,
+    "DoctorPanel": 0.8571428571428571,
+    "Doctor1": 0.375
+  },
+  "evidence_link_rate_by_speaker": {
+    "Admin": 1.0,
+    "Supervisor": 0.6821515892420538,
+    "Doctor0": 0.6923076923076923,
+    "DoctorPanel": 0.42857142857142855,
+    "Doctor1": 0.875
+  },
+  "evidence_link_rate_by_case_top_low": [
+    {
+      "case_id": "38711130",
+      "beliefs": 7,
+      "evidence_link_rate": 0.42857142857142855,
+      "unsupported_belief_rate": 0.5714285714285714
+    },
+    {
+      "case_id": "36504506",
+      "beliefs": 10,
+      "evidence_link_rate": 0.5,
+      "unsupported_belief_rate": 0.6
+    },
+    {
+      "case_id": "36582000",
+      "beliefs": 7,
+      "evidence_link_rate": 0.5714285714285714,
+      "unsupported_belief_rate": 0.42857142857142855
+    },
+    {
+      "case_id": "35578201",
+      "beliefs": 29,
+      "evidence_link_rate": 0.5862068965517241,
+      "unsupported_belief_rate": 0.5172413793103449
+    },
+    {
+      "case_id": "37001142",
+      "beliefs": 21,
+      "evidence_link_rate": 0.6190476190476191,
+      "unsupported_belief_rate": 0.5238095238095238
+    },
+    {
+      "case_id": "35299703",
+      "beliefs": 28,
+      "evidence_link_rate": 0.6428571428571429,
+      "unsupported_belief_rate": 0.5
+    },
+    {
+      "case_id": "35656589",
+      "beliefs": 20,
+      "evidence_link_rate": 0.65,
+      "unsupported_belief_rate": 0.45
+    },
+    {
+      "case_id": "35812661",
+      "beliefs": 20,
+      "evidence_link_rate": 0.65,
+      "unsupported_belief_rate": 0.4
+    },
+    {
+      "case_id": "37377720",
+      "beliefs": 55,
+      "evidence_link_rate": 0.6545454545454545,
+      "unsupported_belief_rate": 0.43636363636363634
+    },
+    {
+      "case_id": "36984616",
+      "beliefs": 32,
+      "evidence_link_rate": 0.65625,
+      "unsupported_belief_rate": 0.375
+    },
+    {
+      "case_id": "37013596",
+      "beliefs": 22,
+      "evidence_link_rate": 0.6818181818181818,
+      "unsupported_belief_rate": 0.45454545454545453
+    },
+    {
+      "case_id": "37719537",
+      "beliefs": 19,
+      "evidence_link_rate": 0.6842105263157895,
+      "unsupported_belief_rate": 0.5263157894736842
+    },
+    {
+      "case_id": "33994033",
+      "beliefs": 16,
+      "evidence_link_rate": 0.6875,
+      "unsupported_belief_rate": 0.375
+    },
+    {
+      "case_id": "36140728",
+      "beliefs": 16,
+      "evidence_link_rate": 0.6875,
+      "unsupported_belief_rate": 0.3125
+    },
+    {
+      "case_id": "37128514",
+      "beliefs": 44,
+      "evidence_link_rate": 0.75,
+      "unsupported_belief_rate": 0.29545454545454547
+    },
+    {
+      "case_id": "37705935",
+      "beliefs": 17,
+      "evidence_link_rate": 0.7647058823529411,
+      "unsupported_belief_rate": 0.23529411764705882
+    },
+    {
+      "case_id": "35707598",
+      "beliefs": 18,
+      "evidence_link_rate": 0.7777777777777778,
+      "unsupported_belief_rate": 0.2777777777777778
+    },
+    {
+      "case_id": "35662770",
+      "beliefs": 19,
+      "evidence_link_rate": 0.7894736842105263,
+      "unsupported_belief_rate": 0.3157894736842105
+    },
+    {
+      "case_id": "36575358",
+      "beliefs": 16,
+      "evidence_link_rate": 0.8125,
+      "unsupported_belief_rate": 0.1875
+    },
+    {
+      "case_id": "36159802",
+      "beliefs": 22,
+      "evidence_link_rate": 0.8181818181818182,
+      "unsupported_belief_rate": 0.4090909090909091
+    }
+  ],
+  "no_link_belief_samples": [
+    {
+      "case_id": "33994033",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:33994033",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:33994033:t2:b5",
+      "belief_support": "unsupported",
+      "belief_text": "The presence of the scimitar sign is a pivotal finding that must be integrated into the diagnostic framework."
+    },
+    {
+      "case_id": "33994033",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:33994033",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:33994033:t2:b6",
+      "belief_support": "unsupported",
+      "belief_text": "We are not in consensus."
+    },
+    {
+      "case_id": "33994033",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:33994033",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:33994033:t3:b0",
+      "belief_support": "unsupported",
+      "belief_text": "Scimitar Syndrome is the most likely underlying diagnosis"
+    },
+    {
+      "case_id": "33994033",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:33994033",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:33994033:t3:b1",
+      "belief_support": "unsupported",
+      "belief_text": "This is classified as Group 1.4.4 (PAH associated with congenital heart disease)"
+    },
+    {
+      "case_id": "33994033",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:33994033",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:33994033:t3:b3",
+      "belief_support": "unsupported",
+      "belief_text": "All specialists are now in full agreement"
+    },
+    {
+      "case_id": "34989141",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:34989141",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:34989141:t2:b5",
+      "belief_support": "unsupported",
+      "belief_text": "The consanguineous marriage significantly increases the prior probability of an autosomal recessive disorder"
+    },
+    {
+      "case_id": "34989141",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:34989141",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:34989141:t2:b9",
+      "belief_support": "unsupported",
+      "belief_text": "Recommended tests are postnatal/post-procedure full-body radiographic skeletal survey, molecular genetic testing for SLC26A2 or a skeletal dysplasia gene panel, and consideration of fetal autopsy with histopathological examination."
+    },
+    {
+      "case_id": "35265557",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35265557",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35265557:t2:b6",
+      "belief_support": "unsupported",
+      "belief_text": "They (PMR and GCA) are often considered part of the same disease spectrum"
+    },
+    {
+      "case_id": "35265557",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35265557",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35265557:t2:b13",
+      "belief_support": "unsupported",
+      "belief_text": "Color Doppler Ultrasound (CDUS) of the temporal and axillary arteries is now a first-line diagnostic tool per EULAR guidelines"
+    },
+    {
+      "case_id": "35265557",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35265557",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35265557:t2:b14",
+      "belief_support": "unsupported",
+      "belief_text": "PET-CT or MR Angiography might be discussed to assess for large-vessel involvement (LV-GCA)"
+    },
+    {
+      "case_id": "35265557",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35265557",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35265557:t2:b16",
+      "belief_support": "unsupported",
+      "belief_text": "There are areas for refinement in the differential diagnosis list."
+    },
+    {
+      "case_id": "35265557",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35265557",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35265557:t2:b17",
+      "belief_support": "unsupported",
+      "belief_text": "Significant discussion is needed regarding the extent of recommended imaging for staging and follow-up."
+    },
+    {
+      "case_id": "35299703",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35299703",
+      "turn_id": 2,
+      "speaker_id": "Doctor0",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35299703:t2:b6",
+      "belief_support": "unsupported",
+      "belief_text": "The elevated troponin pattern is diagnostic of myocardial necrosis"
+    },
+    {
+      "case_id": "35299703",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35299703",
+      "turn_id": 2,
+      "speaker_id": "Doctor0",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35299703:t2:b8",
+      "belief_support": "unsupported",
+      "belief_text": "The most probable mechanism is a non-atherosclerotic coronary artery event"
+    },
+    {
+      "case_id": "35299703",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35299703",
+      "turn_id": 2,
+      "speaker_id": "Doctor0",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35299703:t2:b14",
+      "belief_support": "unsupported",
+      "belief_text": "The goal is to visualize the coronary artery anatomy to identify the specific vascular pathology"
+    },
+    {
+      "case_id": "35299703",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35299703",
+      "turn_id": 2,
+      "speaker_id": "Doctor0",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35299703:t2:b15",
+      "belief_support": "unsupported",
+      "belief_text": "Coronary Computed Tomography Angiography (CCTA) is ideal to non-invasively assess for coronary artery aneurysms, dissection, or other structural anomalies"
+    },
+    {
+      "case_id": "35299703",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35299703",
+      "turn_id": 2,
+      "speaker_id": "Doctor0",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35299703:t2:b16",
+      "belief_support": "unsupported",
+      "belief_text": "Invasive Coronary Angiography (ICA) remains the gold standard for defining coronary anatomy"
+    },
+    {
+      "case_id": "35299703",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35299703",
+      "turn_id": 2,
+      "speaker_id": "Doctor0",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35299703:t2:b17",
+      "belief_support": "unsupported",
+      "belief_text": "Intravascular imaging during ICA is critical"
+    },
+    {
+      "case_id": "35299703",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35299703",
+      "turn_id": 2,
+      "speaker_id": "Doctor0",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35299703:t2:b18",
+      "belief_support": "unsupported",
+      "belief_text": "Cardiac Magnetic Resonance Imaging (CMR) should be performed regardless of coronary findings"
+    },
+    {
+      "case_id": "35299703",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35299703",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35299703:t3:b2",
+      "belief_support": "unsupported",
+      "belief_text": "ACS is a clinical syndrome, not a specific pathological diagnosis; it is a placeholder in this context."
+    },
+    {
+      "case_id": "35299703",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35299703",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35299703:t3:b5",
+      "belief_support": "unsupported",
+      "belief_text": "The recommendation for CCTA as a 'first-line invasive test' is contradictory because CCTA is non-invasive."
+    },
+    {
+      "case_id": "35299703",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35299703",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35299703:t3:b7",
+      "belief_support": "unsupported",
+      "belief_text": "There are areas of disagreement regarding the primary etiology, optimal imaging modality, significance of inflammatory markers, and extent of systemic vascular workup."
+    },
+    {
+      "case_id": "35578201",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35578201",
+      "turn_id": 2,
+      "speaker_id": "Doctor0",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35578201:t2:b3",
+      "belief_support": "unsupported",
+      "belief_text": "Most likely diagnosis is Glycogen Storage Disease Type I (von Gierke disease) – specifically Type Ia or Type Ib"
+    },
+    {
+      "case_id": "35578201",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35578201",
+      "turn_id": 2,
+      "speaker_id": "Doctor0",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35578201:t2:b7",
+      "belief_support": "unsupported",
+      "belief_text": "Detailed Urine Organic Acids and Plasma Acylcarnitine Profile is typically normal in GSD I"
+    },
+    {
+      "case_id": "35578201",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35578201",
+      "turn_id": 2,
+      "speaker_id": "Doctor0",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35578201:t2:b8",
+      "belief_support": "unsupported",
+      "belief_text": "Liver Biopsy with Enzyme Activity Assay is historically the gold standard but now often reserved if genetic testing is inconclusive"
+    },
+    {
+      "case_id": "35578201",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35578201",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35578201:t3:b6",
+      "belief_support": "unsupported",
+      "belief_text": "Stating that a normal EMG makes GSD III 'less likely' may be an overstatement"
+    },
+    {
+      "case_id": "35578201",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35578201",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35578201:t3:b7",
+      "belief_support": "unsupported",
+      "belief_text": "In early childhood, the muscular involvement of GSD III is often subclinical"
+    },
+    {
+      "case_id": "35578201",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35578201",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35578201:t3:b9",
+      "belief_support": "unsupported",
+      "belief_text": "GSD III remains a top-tier differential, arguably as likely as GSD I given the clinical picture"
+    },
+    {
+      "case_id": "35578201",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35578201",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35578201:t3:b10",
+      "belief_support": "unsupported",
+      "belief_text": "We have not reached absolute consensus on diagnostic possibilities"
+    },
+    {
+      "case_id": "35578201",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35578201",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35578201:t3:b11",
+      "belief_support": "unsupported",
+      "belief_text": "Critical diagnostic possibilities (FAODs, Tyrosinemia) require explicit discussion and integration into testing plan"
+    },
+    {
+      "case_id": "35578201",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35578201",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35578201:t3:b12",
+      "belief_support": "unsupported",
+      "belief_text": "The recommended tests list needs refinement and prioritization agreed upon by all"
+    },
+    {
+      "case_id": "35578201",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35578201",
+      "turn_id": 4,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35578201:t4:b3",
+      "belief_support": "unsupported",
+      "belief_text": "Hereditary Tyrosinemia Type I can present without overt coagulopathy initially"
+    },
+    {
+      "case_id": "35578201",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35578201",
+      "turn_id": 4,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35578201:t4:b5",
+      "belief_support": "unsupported",
+      "belief_text": "GSD I is not excluded"
+    },
+    {
+      "case_id": "35578201",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35578201",
+      "turn_id": 4,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35578201:t4:b6",
+      "belief_support": "unsupported",
+      "belief_text": "We have consensus that the diagnostic process must follow the sequence: 1) Baseline critical labs (especially succinylacetone & acylcarnitines), 2) Provocative testing only if safe and indicated, 3) Genetic confirmation"
+    },
+    {
+      "case_id": "35656589",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35656589",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35656589:t2:b2",
+      "belief_support": "unsupported",
+      "belief_text": "The differential is no longer for the immunodeficiency itself"
+    },
+    {
+      "case_id": "35656589",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35656589",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35656589:t2:b5",
+      "belief_support": "unsupported",
+      "belief_text": "There is no absolute consensus on the nature of the acute decompensation."
+    },
+    {
+      "case_id": "35656589",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35656589",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35656589:t2:b7",
+      "belief_support": "unsupported",
+      "belief_text": "The life-threatening complication is not agreed upon."
+    },
+    {
+      "case_id": "35656589",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35656589",
+      "turn_id": 3,
+      "speaker_id": "DoctorPanel",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35656589:t3:b2",
+      "belief_support": "unsupported",
+      "belief_text": "The specialists agree that HLH is the predominant acute process."
+    },
+    {
+      "case_id": "35656589",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35656589",
+      "turn_id": 3,
+      "speaker_id": "DoctorPanel",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35656589:t3:b4",
+      "belief_support": "unsupported",
+      "belief_text": "All recommended tests are justified and agreed upon to confirm the pathophysiology, identify the trigger, and define the genetic basis for curative planning."
+    },
+    {
+      "case_id": "35656589",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35656589",
+      "turn_id": 3,
+      "speaker_id": "DoctorPanel",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35656589:t3:b5",
+      "belief_support": "unsupported",
+      "belief_text": "All specialists are in full agreement on the diagnostic framework (SCID -> HLH -> search for trigger, led by BCG-osis)."
+    },
+    {
+      "case_id": "35656589",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35656589",
+      "turn_id": 3,
+      "speaker_id": "DoctorPanel",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35656589:t3:b6",
+      "belief_support": "unsupported",
+      "belief_text": "No further diagnostic discussion is required."
+    },
+    {
+      "case_id": "35662770",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35662770",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35662770:t2:b4",
+      "belief_support": "unsupported",
+      "belief_text": "Olanzapine is a known porphyrinogenic agent."
+    },
+    {
+      "case_id": "35662770",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35662770",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35662770:t2:b9",
+      "belief_support": "unsupported",
+      "belief_text": "The initial workup did not include a spot urine for porphobilinogen (PBG) and delta-aminolevulinic acid (ALA), which is the critical first-line test for suspected acute porphyria."
+    },
+    {
+      "case_id": "35662770",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35662770",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35662770:t3:b1",
+      "belief_support": "unsupported",
+      "belief_text": "Olanzapine is the primary precipitating medication."
+    },
+    {
+      "case_id": "35662770",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35662770",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35662770:t3:b3",
+      "belief_support": "unsupported",
+      "belief_text": "All specialists are in full agreement."
+    },
+    {
+      "case_id": "35707598",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35707598",
+      "turn_id": 2,
+      "speaker_id": "Doctor0",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35707598:t2:b4",
+      "belief_support": "unsupported",
+      "belief_text": "Williams Syndrome is less likely due to absence of typical features like hypercalcemia and extreme sociability"
+    },
+    {
+      "case_id": "35707598",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35707598",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35707598:t3:b1",
+      "belief_support": "unsupported",
+      "belief_text": "Labeling the karyotype as fully diagnostic may be premature without considering the mechanism"
+    },
+    {
+      "case_id": "35707598",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35707598",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35707598:t3:b3",
+      "belief_support": "unsupported",
+      "belief_text": "This could be an unbalanced translocation from a balanced parental rearrangement"
+    },
+    {
+      "case_id": "35707598",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35707598",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35707598:t3:b6",
+      "belief_support": "unsupported",
+      "belief_text": "Consensus is not yet absolute on confirmatory testing strategy and final differential diagnosis list"
+    },
+    {
+      "case_id": "35812661",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35812661",
+      "turn_id": 4,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35812661:t4:b0",
+      "belief_support": "unsupported",
+      "belief_text": "This is not a static encephalopathy but an actively progressing condition"
+    },
+    {
+      "case_id": "35812661",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35812661",
+      "turn_id": 4,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35812661:t4:b5",
+      "belief_support": "unsupported",
+      "belief_text": "All specialists fully agree on the top diagnostic possibilities and their order of investigation."
+    },
+    {
+      "case_id": "35812661",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35812661",
+      "turn_id": 4,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35812661:t4:b6",
+      "belief_support": "unsupported",
+      "belief_text": "No further discussion is needed; the diagnostic plan is specific and justified."
+    },
+    {
+      "case_id": "35812661",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35812661",
+      "turn_id": 4,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35812661:t4:b7",
+      "belief_support": "unsupported",
+      "belief_text": "All major diagnostic categories (storage, mitochondrial, genetic/metabolic) are explored in the plan."
+    },
+    {
+      "case_id": "35812661",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35812661",
+      "turn_id": 4,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35812661:t4:b8",
+      "belief_support": "unsupported",
+      "belief_text": "All recommended tests are justified and agreed upon."
+    },
+    {
+      "case_id": "35812661",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35812661",
+      "turn_id": 4,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35812661:t4:b9",
+      "belief_support": "unsupported",
+      "belief_text": "The minor dysmorphism is non-specific."
+    },
+    {
+      "case_id": "35812661",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:35812661",
+      "turn_id": 4,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:35812661:t4:b10",
+      "belief_support": "unsupported",
+      "belief_text": "Management is supportive while awaiting test results."
+    },
+    {
+      "case_id": "36140728",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36140728",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36140728:t2:b4",
+      "belief_support": "unsupported",
+      "belief_text": "A comprehensive neuropsychiatric assessment is implied but not explicitly recommended"
+    },
+    {
+      "case_id": "36140728",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36140728",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36140728:t2:b6",
+      "belief_support": "unsupported",
+      "belief_text": "There are areas of disagreement regarding terminology, test scope, and screening necessity."
+    },
+    {
+      "case_id": "36140728",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36140728",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36140728:t2:b7",
+      "belief_support": "unsupported",
+      "belief_text": "The diagnostic statement and test list need refinement."
+    },
+    {
+      "case_id": "36140728",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36140728",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36140728:t3:b1",
+      "belief_support": "unsupported",
+      "belief_text": "The differential should focus on co-occurring and modifying conditions rather than alternative primary etiologies"
+    },
+    {
+      "case_id": "36140728",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36140728",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36140728:t3:b2",
+      "belief_support": "unsupported",
+      "belief_text": "All specialists are now in full agreement and no further discussion is needed"
+    },
+    {
+      "case_id": "36159802",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36159802",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36159802:t2:b4",
+      "belief_support": "unsupported",
+      "belief_text": "G6PC3 Deficiency (Dursun Syndrome) is less likely due to absence of cardiac/urogenital anomalies and prominent superficial veins"
+    },
+    {
+      "case_id": "36159802",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36159802",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36159802:t3:b0",
+      "belief_support": "unsupported",
+      "belief_text": "Shwachman-Diamond Syndrome (SDS) is the most parsimonious and leading diagnosis for the patient's condition."
+    },
+    {
+      "case_id": "36159802",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36159802",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36159802:t3:b6",
+      "belief_support": "unsupported",
+      "belief_text": "Pearson syndrome is less likely due to the absence of sideroblastic anemia and profound multi-lineage cytopenias."
+    },
+    {
+      "case_id": "36159802",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36159802",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36159802:t3:b10",
+      "belief_support": "unsupported",
+      "belief_text": "The specialist panel has reached full consensus on the diagnostic framework and the essential next steps."
+    },
+    {
+      "case_id": "36457447",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36457447",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36457447:t2:b1",
+      "belief_support": "unsupported",
+      "belief_text": "The MCUG findings are essential to differentiate between Patent Urachus, Urachal Cyst, and Umbilical-Enteric Fistula"
+    },
+    {
+      "case_id": "36457447",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36457447",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36457447:t2:b7",
+      "belief_support": "unsupported",
+      "belief_text": "We must also achieve consensus on the complete diagnostic pathway and the rationale for the chosen treatment."
+    },
+    {
+      "case_id": "36504506",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36504506",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36504506:t2:b1",
+      "belief_support": "unsupported",
+      "belief_text": "Hypogonadism does not explain the skeletal dysplasia."
+    },
+    {
+      "case_id": "36504506",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36504506",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36504506:t2:b5",
+      "belief_support": "unsupported",
+      "belief_text": "Homocystinuria (Cystathionine Beta-Synthase Deficiency) is the leading candidate diagnosis pending plasma homocysteine testing."
+    },
+    {
+      "case_id": "36504506",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36504506",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36504506:t2:b7",
+      "belief_support": "unsupported",
+      "belief_text": "There is disagreement on the relative priority of Homocystinuria vs. Marfan Syndrome vs. Klinefelter as the unifying diagnosis."
+    },
+    {
+      "case_id": "36504506",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36504506",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36504506:t2:b8",
+      "belief_support": "unsupported",
+      "belief_text": "There is disagreement on whether the skeletal deformity is the primary pathology driving the diagnosis or a secondary effect of hypogonadism."
+    },
+    {
+      "case_id": "36504506",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36504506",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36504506:t2:b9",
+      "belief_support": "unsupported",
+      "belief_text": "There is disagreement on the completeness and prioritization of the diagnostic test list."
+    },
+    {
+      "case_id": "36530372",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36530372",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36530372:t2:b0",
+      "belief_support": "unsupported",
+      "belief_text": "The constellation of findings is highly specific and classic for a specific genetic syndrome."
+    },
+    {
+      "case_id": "36575358",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36575358",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36575358:t2:b8",
+      "belief_support": "unsupported",
+      "belief_text": "Calcinosis universalis is a descriptive term, not a root diagnosis"
+    },
+    {
+      "case_id": "36575358",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36575358",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36575358:t2:b11",
+      "belief_support": "unsupported",
+      "belief_text": "We have not reached absolute consensus on the diagnosis"
+    },
+    {
+      "case_id": "36575358",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36575358",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36575358:t2:b12",
+      "belief_support": "unsupported",
+      "belief_text": "The discussion is NOT TERMINATED"
+    },
+    {
+      "case_id": "36582000",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36582000",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36582000:t2:b4",
+      "belief_support": "unsupported",
+      "belief_text": "Given the ambiguous karyotype and the strong syndromic presentation, standard cytogenetics is insufficient."
+    },
+    {
+      "case_id": "36582000",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36582000",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36582000:t2:b5",
+      "belief_support": "unsupported",
+      "belief_text": "The initial genetic finding is confusing and potentially misleading"
+    },
+    {
+      "case_id": "36582000",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36582000",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36582000:t2:b6",
+      "belief_support": "unsupported",
+      "belief_text": "The clinical picture strongly points towards a specific etiological pathway that has not been adequately explored"
+    },
+    {
+      "case_id": "36984616",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36984616",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36984616:t2:b2",
+      "belief_support": "unsupported",
+      "belief_text": "The diagnosis isn't complete without a confirmed cause"
+    },
+    {
+      "case_id": "36984616",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36984616",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36984616:t2:b4",
+      "belief_support": "unsupported",
+      "belief_text": "The diagnostic endpoint is clear."
+    },
+    {
+      "case_id": "36984616",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36984616",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36984616:t2:b5",
+      "belief_support": "unsupported",
+      "belief_text": "The pathway reveals potential areas for refinement in acute clinical reasoning."
+    },
+    {
+      "case_id": "36984616",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36984616",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36984616:t3:b0",
+      "belief_support": "unsupported",
+      "belief_text": "This is a complex case with several critical points requiring specialist input"
+    },
+    {
+      "case_id": "36984616",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36984616",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36984616:t3:b5",
+      "belief_support": "unsupported",
+      "belief_text": "The chronic elevation suggests possible underlying enzyme deficiency"
+    },
+    {
+      "case_id": "36984616",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36984616",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36984616:t3:b8",
+      "belief_support": "unsupported",
+      "belief_text": "The underlying cause and optimal management require further specialist consensus"
+    },
+    {
+      "case_id": "36984616",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36984616",
+      "turn_id": 4,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36984616:t4:b1",
+      "belief_support": "unsupported",
+      "belief_text": "The SpO2/PaO2 discordance was the critical finding mandating immediate co-oximetry, which should be the standard of care in such presentations."
+    },
+    {
+      "case_id": "36984616",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36984616",
+      "turn_id": 4,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36984616:t4:b8",
+      "belief_support": "unsupported",
+      "belief_text": "There are no remaining areas of substantive disagreement among the specialists."
+    },
+    {
+      "case_id": "36984616",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36984616",
+      "turn_id": 4,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36984616:t4:b11",
+      "belief_support": "unsupported",
+      "belief_text": "G6PD testing is post-treatment to guide future therapy"
+    },
+    {
+      "case_id": "36984616",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36984616",
+      "turn_id": 4,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36984616:t4:b12",
+      "belief_support": "unsupported",
+      "belief_text": "Clinical presentation strongly favors acquired cause over congenital"
+    },
+    {
+      "case_id": "36984616",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:36984616",
+      "turn_id": 4,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:36984616:t4:b13",
+      "belief_support": "unsupported",
+      "belief_text": "Consensus achieved among specialists on diagnosis, etiological mechanism, diagnostic test prioritization, and therapeutic intervention justification"
+    },
+    {
+      "case_id": "37001142",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37001142",
+      "turn_id": 2,
+      "speaker_id": "Doctor0",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:37001142:t2:b2",
+      "belief_support": "unsupported",
+      "belief_text": "The presence of glaucoma further supports a syndromic diagnosis."
+    },
+    {
+      "case_id": "37001142",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37001142",
+      "turn_id": 2,
+      "speaker_id": "Doctor0",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:37001142:t2:b6",
+      "belief_support": "unsupported",
+      "belief_text": "Other mitochondrial disorders (e.g., MERRF, Kearns-Sayre Syndrome) are less likely but not excluded."
+    },
+    {
+      "case_id": "37001142",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37001142",
+      "turn_id": 2,
+      "speaker_id": "Doctor0",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:37001142:t2:b8",
+      "belief_support": "unsupported",
+      "belief_text": "Friedreich Ataxia is strongly unlikely."
+    },
+    {
+      "case_id": "37001142",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37001142",
+      "turn_id": 2,
+      "speaker_id": "Doctor0",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:37001142:t2:b10",
+      "belief_support": "unsupported",
+      "belief_text": "Storage Diseases (e.g., Fabry Disease, Danon Disease) are less typical."
+    },
+    {
+      "case_id": "37001142",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37001142",
+      "turn_id": 2,
+      "speaker_id": "Doctor0",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:37001142:t2:b13",
+      "belief_support": "unsupported",
+      "belief_text": "Genetic testing is the cornerstone for definitive diagnosis"
+    },
+    {
+      "case_id": "37001142",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37001142",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:37001142:t3:b0",
+      "belief_support": "unsupported",
+      "belief_text": "Jumping to Sengers syndrome is premature because the patient has glaucoma, not cataracts, which is a significant phenotypic discrepancy."
+    },
+    {
+      "case_id": "37001142",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37001142",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:37001142:t3:b5",
+      "belief_support": "unsupported",
+      "belief_text": "There are significant areas requiring refinement in narrowing the syndromic diagnosis and ensuring the diagnostic workup is exhaustive and correctly prioritized."
+    },
+    {
+      "case_id": "37001142",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37001142",
+      "turn_id": 3,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:37001142:t3:b6",
+      "belief_support": "unsupported",
+      "belief_text": "The discussion is not terminated."
+    },
+    {
+      "case_id": "37013596",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37013596",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:37013596:t2:b1",
+      "belief_support": "unsupported",
+      "belief_text": "We lack the most critical piece of data: What were the specific CSF findings? (Cell count, protein, glucose, PCR, culture)"
+    },
+    {
+      "case_id": "37013596",
+      "run_id": "MAC:inital:deepseek-chat:4-10:1:37013596",
+      "turn_id": 2,
+      "speaker_id": "Supervisor",
+      "belief_id": "MAC:inital:deepseek-chat:4-10:1:37013596:t2:b3",
+      "belief_support": "unsupported",
+      "belief_text": "This pattern is highly atypical for classic congenital toxoplasmosis, which typically shows rising IgG titers"
+    }
+  ],
+  "low_confidence_samples": [],
+  "error_type_counts": {}
+}

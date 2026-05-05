@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GTClusterBDIRecord",
+  "type": "object",
+  "required": ["case_id", "stage", "ground_truth", "gt_evidence_clusters", "gt_desires", "gt_intentions", "extract_confidence"],
+  "properties": {
+    "case_id": { "type": "string" },
+    "stage": { "type": "string" },
+    "ground_truth": { "type": ["string", "null"] },
+    "gt_evidence_clusters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "cluster_id",
+          "clinical_meaning",
+          "evidence_ids",
+          "atomic_findings",
+          "expected_handling",
+          "importance"
+        ],
+        "properties": {
+          "cluster_id": { "type": "string" },
+          "clinical_meaning": { "type": "string" },
+          "evidence_ids": { "type": "array", "items": { "type": "string" } },
+          "atomic_findings": { "type": "array", "items": { "type": "string" } },
+          "expected_handling": { "type": "array", "items": { "type": "string" } },
+          "importance": { "type": "string", "enum": ["critical", "major", "minor"] }
+        },
+        "additionalProperties": true
+      }
+    },
+    "gt_desires": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["desire_id", "text", "desire_type", "priority"],
+        "properties": {
+          "desire_id": { "type": "string" },
+          "text": { "type": "string" },
+          "desire_type": { "type": "string" },
+          "priority": { "type": "string" },
+          "target_cluster_ids": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": true
+      }
+    },
+    "gt_intentions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["intention_label"],
+        "properties": {
+          "intention_index": { "type": "integer" },
+          "intention_label": { "type": "string" },
+          "rationale_short": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "extract_confidence": { "type": "number" }
+  },
+  "additionalProperties": true
+}

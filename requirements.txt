@@ -1,0 +1,8 @@
+# Core dependencies for this repository
+pyautogen==0.2.32
+pandas>=1.5,<3
+tqdm>=4.66,<5
+
+# Note:
+# self-refine.py / self_consistency_1102.py import `medcs`, but that package
+# is not included in this repository.

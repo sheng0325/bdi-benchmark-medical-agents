@@ -1,9 +1,7 @@
 import os
-import re
 import time
 import json
 import argparse
-from functools import wraps
 
 import os.path as osp
 from tqdm import tqdm
@@ -23,25 +21,31 @@ from utils import *
 
 
 def parse_args():
+    default_config = "configs/config_list.json"
+    config_parser = argparse.ArgumentParser(add_help=False)
+    config_parser.add_argument("--config", type=str, default=default_config)
+    config_args, _ = config_parser.parse_known_args()
+    model_tags = load_model_tags(config_args.config, fallback_tags=DEFAULT_MODEL_TAGS)
+
     parser = argparse.ArgumentParser(description="Medagents Setting")
     parser.add_argument(
         "--config",
         type=str,
-        default="configs/config_list.json",
+        default=default_config,
         help="the llm models' config file",
     )
     parser.add_argument(
         "--query_model_name",
         type=str,
         default="x_gpt4o",
-        choices=["x_gpt35_turbo", "x_gpt4_turbo", "x_gpt4o"],
+        choices=model_tags,
         help="the llm models",
     )
     parser.add_argument(
         "--model_name",
         type=str,
         default="x_gpt35_turbo",
-        choices=["x_gpt35_turbo", "x_gpt4_turbo", "x_gpt4o"],
+        choices=model_tags,
         help="the llm models",
     )
     parser.add_argument(
@@ -86,7 +90,7 @@ def parse_args():
 
 
 
-@simple_retry(max_attempts=100, delay=1)
+@simple_retry(max_attempts=100, delay=1, non_retry_exceptions=(NonRetryableCaseError,))
 def process_single_case(
     args, dataset, idx, output_dir, model_config, query_model_config
 ):
@@ -150,11 +154,36 @@ def process_single_case(
     result = coordinator.initiate_chat(
         consultant, message=consultant_message, max_turns=args.query_round
     )
-    top_k_specialists = prase_json(result.chat_history[-1]["content"])[
-        "top_k_specialists"
-    ]
-    assert len(top_k_specialists) == args.num_specialists
-    case_cost += result.cost["usage_including_cached_inference"]["total_cost"]
+    context = f"main_ws case {case_crl}"
+    chat_history = getattr(result, "chat_history", None) or []
+    if not chat_history:
+        raise NonRetryableCaseError(
+            f"{context} specialist selection: chat_history is empty."
+        )
+    latest_content = chat_history[-1].get("content") if isinstance(chat_history[-1], dict) else None
+    if not latest_content:
+        raise NonRetryableCaseError(
+            f"{context} specialist selection: last message content is empty. "
+            f"Recent messages: {summarize_chat_history(chat_history)}"
+        )
+    try:
+        specialist_payload = prase_json(latest_content)
+    except (TypeError, ValueError, json.JSONDecodeError) as exc:
+        truncated = latest_content.replace("\n", " ").strip()
+        if len(truncated) > 300:
+            truncated = f"{truncated[:297]}..."
+        raise NonRetryableCaseError(
+            f"{context} specialist selection: failed to parse JSON payload: {truncated}"
+        ) from exc
+    top_k_specialists = require_specialist_payload(
+        specialist_payload,
+        expected_count=args.num_specialists,
+        context=f"{context} specialist selection",
+    )
+    selection_cost = safe_total_cost_from_result_cost(getattr(result, "cost", None))
+    if selection_cost == 0:
+        print(f"[warn] {context} specialist selection: missing usage cost, defaulting to 0.")
+    case_cost += selection_cost
 
     Docs = []
     for specialist in top_k_specialists:
@@ -208,24 +237,26 @@ def process_single_case(
 
     #case cost
     for agent in agents:
-        case_cost += agent.client.total_usage_summary ['total_cost']
+        usage_summary = getattr(getattr(agent, "client", None), "total_usage_summary", None)
+        case_cost += safe_total_cost_from_summary(usage_summary)
         
     # Save the complete conversation
     conversation_path = osp.join(output_dir, conversation_name)
     with open(conversation_path, "w") as file:
         json.dump(output.chat_history, file, indent=4)
 
+    syn_report = require_final_diagnosis_message(
+        output.chat_history,
+        context=f"{context} final parse",
+    )
 
-    critic_output = [
-        item
-        for i, item in enumerate(output.chat_history)
-        if item.get("name") == None
-        and '"Most Likely Diagnosis":' in item.get("content")
-    ]
-
-    syn_report = critic_output[-1]["content"]
-
-    json_output = prase_json(syn_report)
+    try:
+        json_output = prase_json(syn_report)
+    except (TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise NonRetryableCaseError(
+            f"{context} final parse: final diagnosis payload is not valid JSON. "
+            f"Recent messages: {summarize_chat_history(output.chat_history)}"
+        ) from exc
 
     case_info["Type"] = case_type
     case_info["Crl"] = case_crl

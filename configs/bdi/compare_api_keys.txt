@@ -1,0 +1,8 @@
+# Compare pool API key tags.
+#
+# Add one configs/config_list.json tag per line, for example:
+# zhongzhuan-deepseek-v3.2-001
+# zhongzhuan-deepseek-v3.2-002
+#
+# Empty lines and comments are ignored. Inline comments are supported:
+# zhongzhuan-deepseek-v3.2-003  # worker 3

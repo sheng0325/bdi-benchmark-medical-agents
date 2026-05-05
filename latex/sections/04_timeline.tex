@@ -1,0 +1,48 @@
+\section{Research Plan and Timeline}
+
+\subsection{Overall Arrangement}
+The research plan is organized as a staged benchmark-development process rather than as a single monolithic experiment. This arrangement follows the methodological dependencies established in Sections 2 and 3. Benchmark construction must precede metric computation, metric computation must precede comparative analysis, and confirmatory reporting should only begin after the extraction, verification, and audit pipeline has reached an acceptable level of stability. Accordingly, the study will proceed through a sequence of benchmark specification, pilot calibration, confirmatory evaluation, validation and robustness analysis, and thesis writing.
+
+At the level of implementation logic, the overall arrangement can be summarized in four linked phases. The first phase concerns benchmark preparation, including case conversion, evidence-bank construction, schema confirmation, and protocol freezing. The second phase concerns pipeline calibration, including pilot extraction, verification quality checks, and adjustment of implementation details that do not change the benchmark definition itself. The third phase concerns formal benchmark execution, including the planned paired comparison of \texttt{MAC}, \texttt{MAC\_WS}, and \texttt{MAC\_WOEXPERT\_WOCRITIC} across the initial and follow-up stages. The fourth phase concerns statistical analysis, robustness checks, case-study writing, and integration into the thesis manuscript.
+
+The concrete month-level schedule is intentionally left open for manual completion by the author. The purpose of this section is therefore to provide a fill-in-ready structure that preserves methodological order and task correspondence without fixing dates prematurely. Suggested placeholder format is \textit{[Month X--Month Y]} or \textit{[Week X--Week Y]} depending on the final proposal style.
+
+\subsection{Phased Implementation Plan}
+\paragraph{Phase I: Benchmark specification and asset freezing.}
+\textit{[To be filled by author: time range.]}
+
+This phase corresponds primarily to the objectives of benchmark construction and BDI state formalization described in Sections 2.1--2.3 and to the methods in Sections 3.1--3.3. The main tasks are to finalize the benchmark case format, construct or verify the sentence-level evidence bank, confirm the frozen extraction settings, verify the intention-label set and allowed transition table, and ensure that the schema family for case, turn, verified, and agent-dialogue records is internally consistent. The intended deliverable of this phase is a frozen benchmark specification with traceable case assets and no unresolved ambiguity in the core annotation protocol.
+
+\paragraph{Phase II: Pilot calibration and quality inspection.}
+\textit{[To be filled by author: time range.]}
+
+This phase corresponds to the pilot and development functions described in Section 3.2 and to the validation concerns introduced in Sections 2.4 and 3.6. The main tasks are to run a planned pilot subset, inspect schema validity, inspect evidence-link completeness, identify extraction failure patterns, and determine whether the sidecar trace representation captures the required BDI and collaboration fields. If problems are found, revisions at this phase should be limited to implementation stabilization rather than conceptual redefinition of the benchmark. The intended deliverable is a benchmark pipeline that is stable enough for larger-scale execution.
+
+\paragraph{Phase III: Formal benchmark execution.}
+\textit{[To be filled by author: time range.]}
+
+This phase corresponds to the comparative evaluation objective in Section 2.2 and to the experimental design in Section 3.5. The main tasks are to generate or collect the required architecture traces, execute the benchmark on the planned confirmatory case set, compute all sixteen process metrics, and build a unified case-level analysis table. If computational resources permit, the planned repeat subset and selected development-phase ablations should also be completed in this phase. The intended deliverable is the full empirical result base for architecture comparison and stage comparison.
+
+\paragraph{Phase IV: Statistical analysis, validation, and writing.}
+\textit{[To be filled by author: time range.]}
+
+This phase corresponds to the reliability and validity objective in Section 2.2 and to the statistical framework in Section 3.6. The main tasks are to conduct paired statistical testing, estimate confidence intervals, summarize reliability rates, inspect inter-rater agreement if the observable-label audit is conducted, and prepare representative case studies. The thesis chapters will then be revised to integrate the benchmark rationale, methodology, results, limitations, and contributions into a coherent manuscript. The intended deliverable is the finalized thesis draft and any planned paper-style benchmark summary derived from it.
+
+\subsection{Risks and Countermeasures}
+\paragraph{Risk 1: Extraction quality may be insufficient for trustworthy metric computation.}
+Because BDI-Bench relies on extracted and verified intermediate states, poor extraction quality would directly affect downstream metrics. This risk is particularly relevant for subtle belief statements, implied desires, or turns containing multiple discourse functions. The primary countermeasure is to preserve the layered pipeline and to perform quality checks before confirmatory execution. Schema validity, evidence-link rate, and unsupported-belief computability should be inspected on pilot data first. If extraction failure concentrates on a specific field, the response should be field-level refinement and explicit documentation rather than silent metric omission.
+
+\paragraph{Risk 2: Annotation disagreement may weaken the credibility of observable labels.}
+Intention labels, receiver inference, disagreement extraction, and similar structural labels may not always yield perfect consistency, especially when a turn performs multiple functions simultaneously. The countermeasure is to keep the label system bounded, rely on the frozen transition logic, and evaluate a planned observable-label sample with independent review where feasible. Agreement should be reported transparently through exact agreement, macro-\(F_1\), and kappa-style measures. If disagreement remains substantial, the thesis should explicitly describe the ambiguity and avoid over-strong interpretation of the affected metric.
+
+\paragraph{Risk 3: Architecture reproducibility may be uneven across systems or stages.}
+The benchmark assumes that \texttt{MAC}, \texttt{MAC\_WS}, and \texttt{MAC\_WOEXPERT\_WOCRITIC} can all produce stable and comparable trace outputs under matched conditions. If one condition repeatedly fails, the comparison matrix may become unbalanced. The countermeasure is to verify run stability early in the pilot phase, preserve run manifests and raw conversation artifacts, and keep backbone and prompt conditions fixed during formal comparison. If a condition remains technically unstable, the thesis should report that limitation explicitly rather than masking it through selective omission.
+
+\paragraph{Risk 4: Some metrics may be non-computable for a subset of traces.}
+Metrics such as Goal Coverage, Plan Step Efficiency, or Shared Belief Overlap depend on the presence of specific fields such as gold goals, unresolved disagreement sets, or agent-attributed supported beliefs. Missing fields would reduce the effective sample size for those metrics. The countermeasure is to maintain computability flags in the analysis table, define boundary rules in advance, and report metric-specific computable counts together with the scores. This makes missingness visible and prevents accidental inflation of results through hidden case exclusion.
+
+\paragraph{Risk 5: The study may overstate methodological findings as clinical findings.}
+A common reviewer concern in medical AI is that benchmark results may be rhetorically extended into claims about clinical superiority or deployment readiness. This would be inappropriate for the present study because the benchmark evaluates process characteristics on benchmark cases rather than prospective patient care. The countermeasure is to maintain a strict interpretive boundary throughout the thesis: BDI-Bench is proposed as an evaluation framework for medical multi-agent diagnostic systems, not as evidence that any architecture is clinically deployable or physician-equivalent.
+
+\paragraph{Risk 6: Time allocation may become imbalanced between benchmark construction and result writing.}
+Benchmark studies can become delayed if too much time is spent refining the pipeline before the confirmatory run begins, or conversely if writing starts before the metric and audit layers are stable. The countermeasure is to preserve the staged structure described above, use the pilot phase as the main debugging window, freeze the benchmark definition before confirmatory execution, and reserve explicit writing time after the main analysis table has been completed. This risk is one of schedule management rather than scientific validity, but it is important because an otherwise strong benchmark design can underperform if implementation and writing are not sequenced properly.

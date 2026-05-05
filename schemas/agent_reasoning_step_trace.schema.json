@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentReasoningStepTrace",
+  "type": "object",
+  "required": ["trace_id", "run_id", "case_id", "stage", "reasoning_steps"],
+  "properties": {
+    "trace_id": { "type": "string" },
+    "run_id": { "type": "string" },
+    "case_id": { "type": "string" },
+    "stage": { "type": "string" },
+    "model": { "type": "string" },
+    "architecture": { "type": "string" },
+    "implicit_collaboration_events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "event_id",
+          "turn_id",
+          "event_index",
+          "actor_label",
+          "event_type",
+          "content",
+          "target_cluster_ids"
+        ],
+        "properties": {
+          "event_id": { "type": "string" },
+          "turn_id": { "type": "integer" },
+          "event_index": { "type": "integer" },
+          "source_sender_id": { "type": "string" },
+          "source_sender_role": { "type": "string" },
+          "actor_label": { "type": "string" },
+          "actor_role": { "type": "string" },
+          "event_type": { "type": "string" },
+          "content": { "type": "string" },
+          "target_cluster_ids": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": true
+      }
+    },
+    "reasoning_steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "step_id",
+          "turn_id",
+          "step_index",
+          "step_text",
+          "desires",
+          "intention_label",
+          "handled_cluster_ids"
+        ],
+        "properties": {
+          "step_id": { "type": "string" },
+          "turn_id": { "type": "integer" },
+          "step_index": { "type": "integer" },
+          "sender_id": { "type": "string" },
+          "sender_role": { "type": "string" },
+          "step_text": { "type": "string" },
+          "desires": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["text", "desire_type"],
+              "properties": {
+                "text": { "type": "string" },
+                "desire_type": { "type": "string" },
+                "target_uncertainty": { "type": "string" },
+                "target_cluster_ids": { "type": "array", "items": { "type": "string" } },
+                "priority": { "type": "string" },
+                "status": { "type": "string" }
+              },
+              "additionalProperties": true
+            }
+          },
+          "intention_label": { "type": "string" },
+          "handled_cluster_ids": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}
